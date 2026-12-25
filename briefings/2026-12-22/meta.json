@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-22",
+  "date_label": "2026. 12. 22 (화)",
+  "headline": "2026년 12월 22일(화) AI 연구·기술 데일리 브리핑",
+  "origin": "Gemini Scheduled Action (일일 AI 연구·기술 PNG 브리핑)",
+  "png": "briefings/2026-12-22/ai_daily_briefing_20261222.png",
+  "html": "briefings/2026-12-22/briefing.html",
+  "titles": [
+    "1. 앤스로픽 Claude Opus·Sonnet 5.6 출시 — 가격 동결·3D 제작",
+    "2. 오픈AI Voyager &amp; GPT-Ada 공개 — 칩·로봇 설계 연구 모델",
+    "3. AI 에이전트 팀 운영 실패 연구 — 가상 과금 무효, 문서 규칙 필수",
+    "4. AI 코딩 검증 언어 Rattle 공개 — 기계어까지 수학으로 검증"
+  ],
+  "notes": [
+    "Claude Opus·Sonnet 5.6: Terminal-Bench 4.1은 Opus 5.6이 69.2%→73%로 상승했으나 Sonnet 5.6은 68.8%→67.9%로 소폭 하락했으며, Claude 3D Builds는 일반 대화 대비 플랜 사용량 소모가 크고 12/21~1/3 유료 플랜 한도가 최대 2배 확대됩니다.",
+    "OpenAI Voyager(GPT-Ada): 올해 OpenAI의 51번째 공개 모델로 보안·안전성 리스크를 고려해 일부 기업·연구 파트너에게만 제한 제공됩니다.",
+    "멀티에이전트 연구 & Rattle: 두 결과 모두 앤스로픽 자체 연구·오픈소스 발표 기준이며, Rattle의 100ms 증분 빌드는 목표치이고 현재는 12코어 기준 표준 라이브러리 초기 검증 약 5분·전체 테스트 약 90분이 소요됩니다."
+  ],
+  "sources": "Anthropic 공식 발표·논문·GitHub · OpenAI Voyager 발표 (12/21)"
+}

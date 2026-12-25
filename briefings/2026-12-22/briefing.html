@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page {
+    size: 720px 1280px;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 720px;
+    height: 1280px;
+    background-color: #F6F8FB;
+    font-family: 'Noto Sans CJK KR', 'Noto Sans KR', sans-serif;
+    color: #0F172A;
+  }
+  .page {
+    width: 720px;
+    height: 1280px;
+    padding: 28px 28px 22px 28px;
+    position: relative;
+  }
+
+  /* Header */
+  .header {
+    width: 664px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #1E293B;
+    margin-bottom: 16px;
+  }
+  .header-table {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+  .header-left {
+    display: table-cell;
+    vertical-align: middle;
+    width: 548px;
+  }
+  .header-right {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: right;
+    width: 116px;
+  }
+  .title {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -0.7px;
+    color: #0F172A;
+    line-height: 1.2;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1D4ED8;
+    background-color: #DBEAFE;
+    padding: 5px 11px;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+  }
+  .subtitle {
+    margin-top: 5px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748B;
+    letter-spacing: -0.2px;
+  }
+
+  /* Cards */
+  .card {
+    width: 664px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-left-width: 6px;
+    border-radius: 13px;
+    padding: 15px 19px 15px 19px;
+    margin-bottom: 14px;
+  }
+  .card-1 { border-left-color: #D97706; }
+  .card-2 { border-left-color: #2563EB; }
+  .card-3 { border-left-color: #DC2626; }
+  .card-4 { border-left-color: #0D9488; margin-bottom: 0; }
+
+  .card-title {
+    font-size: 17.5px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .graphic-box {
+    width: 620px;
+    background: #F8FAFC;
+    border: 1px solid #E8EEF5;
+    border-radius: 9px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+  }
+
+  .desc {
+    font-size: 13.4px;
+    font-weight: 400;
+    color: #334155;
+    line-height: 1.56;
+    letter-spacing: -0.3px;
+  }
+  .desc strong {
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .note-inline {
+    color: #64748B;
+    font-size: 12.2px;
+  }
+
+  /* Card 1 Grouped Bar + Right KPI */
+  .c1-table {
+    display: table;
+    width: 594px;
+    table-layout: fixed;
+  }
+  .c1-left {
+    display: table-cell;
+    width: 392px;
+    vertical-align: middle;
+    padding-right: 14px;
+  }
+  .c1-right {
+    display: table-cell;
+    width: 202px;
+    vertical-align: middle;
+    border-left: 1px solid #E2E8F0;
+    padding-left: 14px;
+  }
+  .mini-title {
+    font-size: 11.2px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 6px;
+  }
+  .b-row {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 4.5px;
+  }
+  .b-row:last-child { margin-bottom: 0; }
+  .b-lbl {
+    display: table-cell;
+    width: 78px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    vertical-align: middle;
+  }
+  .b-lbl.hi {
+    color: #B45309;
+    font-weight: 800;
+  }
+  .b-trk-c {
+    display: table-cell;
+    width: 244px;
+    vertical-align: middle;
+    padding-right: 8px;
+  }
+  .b-trk {
+    width: 100%;
+    height: 13px;
+    background: #E2E8F0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .b-fill-g { height: 13px; background: #94A3B8; border-radius: 4px; }
+  .b-fill-o1 { height: 13px; background: #F59E0B; border-radius: 4px; }
+  .b-fill-o2 { height: 13px; background: #D97706; border-radius: 4px; }
+  .b-val {
+    display: table-cell;
+    width: 56px;
+    font-size: 11.2px;
+    font-weight: 700;
+    color: #475569;
+    text-align: right;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .b-val.hi { color: #B45309; font-weight: 800; }
+
+  .kpi-box {
+    background: #FFFFFF;
+    border: 1px solid #FDE68A;
+    border-radius: 7px;
+    padding: 6px 9px;
+    margin-bottom: 6px;
+  }
+  .kpi-box:last-child { margin-bottom: 0; }
+  .kpi-top {
+    font-size: 10px;
+    font-weight: 600;
+    color: #64748B;
+    margin-bottom: 2px;
+  }
+  .kpi-main {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .kpi-main.amber { color: #B45309; }
+
+  /* Footer pinned cleanly */
+  .footer {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    bottom: 20px;
+    padding-top: 9px;
+    border-top: 1px solid #CBD5E1;
+    font-size: 11px;
+    color: #64748B;
+    letter-spacing: -0.2px;
+  }
+  .footer-table {
+    display: table;
+    width: 100%;
+  }
+  .footer-l { display: table-cell; text-align: left; }
+  .footer-r { display: table-cell; text-align: right; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-table">
+      <div class="header-left">
+        <div class="title">AI 연구·기술 데일리 브리핑</div>
+        <div class="subtitle">2026. 12. 22 (화) · 지난 24시간 신규 발표·연구 4선</div>
+      </div>
+      <div class="header-right">
+        <span class="badge">DAILY BRIEF</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 1: Anthropic Claude Opus 5.6 & Sonnet 5.6 + 3D Builds -->
+  <div class="card card-1">
+    <div class="card-title">1. 앤스로픽 Claude Opus·Sonnet 5.6 출시 — 가격 동결·3D 제작</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <div class="c1-table">
+        <div class="c1-left">
+          <div class="mini-title">자동 병합 코딩 평가 (FrontierCode 2.0 · 앤스로픽 발표)</div>
+          <div class="b-row">
+            <div class="b-lbl">Sonnet 5.5</div>
+            <div class="b-trk-c"><div class="b-trk"><div class="b-fill-g" style="width: 65%;"></div></div></div>
+            <div class="b-val">42.2%</div>
+          </div>
+          <div class="b-row">
+            <div class="b-lbl">Opus 5.5</div>
+            <div class="b-trk-c"><div class="b-trk"><div class="b-fill-g" style="width: 73%;"></div></div></div>
+            <div class="b-val">47.3%</div>
+          </div>
+          <div class="b-row">
+            <div class="b-lbl hi">Sonnet 5.6</div>
+            <div class="b-trk-c"><div class="b-trk"><div class="b-fill-o1" style="width: 81%;"></div></div></div>
+            <div class="b-val hi">52.1%</div>
+          </div>
+          <div class="b-row">
+            <div class="b-lbl hi">Opus 5.6</div>
+            <div class="b-trk-c"><div class="b-trk"><div class="b-fill-o2" style="width: 89%;"></div></div></div>
+            <div class="b-val hi">57.6%</div>
+          </div>
+        </div>
+        <div class="c1-right">
+          <div class="kpi-box">
+            <div class="kpi-top">API 가격 동결 (1M 입력/출력)</div>
+            <div class="kpi-main">Opus $4/$20 · Sonnet $2/$10</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-top">신규 기능 · 무료 기본 모델</div>
+            <div class="kpi-main amber">3D 출력 지원 · Sonnet 5.6</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc">
+      기존에는 코딩·디자인 성능을 높이려면 더 비싼 상위 요금제 모델로 옮겨야 하는 부담이 컸습니다.<br>
+      앤스로픽이 가격을 동결한 <strong>Opus·Sonnet 5.6</strong>과 3D 프린팅용 모델을 만드는 <strong>3D Builds</strong>를 공개해,<br>
+      중급 Sonnet 5.6이 이전 최상위 Opus 5.5를 코딩에서 추월했습니다. <span class="note-inline">(단, 터미널 평가는 Sonnet 소폭 하락)</span>
+    </div>
+  </div>
+
+  <!-- Card 2: OpenAI Voyager & GPT-Ada -->
+  <div class="card card-2">
+    <div class="card-title">2. 오픈AI Voyager &amp; GPT-Ada 공개 — 칩·로봇 설계 연구 모델</div>
+    <div class="graphic-box" style="padding: 8px 12px;">
+      <svg width="594" height="96" viewBox="0 0 594 96" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-b2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+          </marker>
+        </defs>
+
+        <!-- Left Hub: GPT-Ada -->
+        <rect x="2" y="14" width="152" height="68" rx="10" fill="#1E293B"/>
+        <rect x="14" y="23" width="84" height="16" rx="8" fill="#2563EB"/>
+        <text x="56" y="34" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="9.5" font-weight="700">OpenAI Voyager</text>
+        <text x="14" y="57" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="16" font-weight="900">GPT-Ada</text>
+        <text x="14" y="73" fill="#94A3B8" font-family="Noto Sans CJK KR" font-size="10.5" font-weight="500">파트너 제한 공개 · 51번째</text>
+
+        <!-- Connecting lines from Hub to 2x2 capability grid -->
+        <path d="M 154 34 L 182 34 L 182 24 L 202 24" fill="none" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arr-b2)"/>
+        <path d="M 154 62 L 182 62 L 182 72 L 202 72" fill="none" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arr-b2)"/>
+
+        <!-- 2x2 Grid of Capabilities -->
+        <!-- Top-Left -->
+        <rect x="208" y="4" width="186" height="40" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+        <text x="220" y="21" fill="#1D4ED8" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">반도체 · 커널 최적화</text>
+        <text x="220" y="36" fill="#475569" font-family="Noto Sans CJK KR" font-size="10.5">회로 설계·검증 및 소프트웨어 가속</text>
+
+        <!-- Top-Right -->
+        <rect x="404" y="4" width="186" height="40" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+        <text x="416" y="21" fill="#1D4ED8" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">3D 하드웨어 통합 설계</text>
+        <text x="416" y="36" fill="#475569" font-family="Noto Sans CJK KR" font-size="10.5">노트북 기판·배터리·냉각 일괄 설계</text>
+
+        <!-- Bottom-Left -->
+        <rect x="208" y="52" width="186" height="40" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+        <text x="220" y="69" fill="#1D4ED8" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">실제 로봇 50과제 제어</text>
+        <text x="220" y="84" fill="#475569" font-family="Noto Sans CJK KR" font-size="10.5">자물쇠 열기·컨베이어 분류 실증</text>
+
+        <!-- Bottom-Right -->
+        <rect x="404" y="52" width="186" height="40" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+        <text x="416" y="69" fill="#1D4ED8" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">에이전트 군집 지휘</text>
+        <text x="416" y="84" fill="#475569" font-family="Noto Sans CJK KR" font-size="10.5">제약 조건 기반 대형 시스템 구축</text>
+      </svg>
+    </div>
+    <div class="desc">
+      기존 AI는 주로 코드 작성이나 대화에 머물러, 하드웨어 설계나 실제 로봇 제어까지 통합하기 어려웠습니다.<br>
+      오픈AI가 개발 중인 최첨단 모델을 기업·연구팀에 먼저 여는 <strong>Voyager</strong>와 첫 모델 <strong>GPT-Ada</strong>를 공개해,<br>
+      칩·노트북 3D 설계와 실제 로봇 50개 과제에서 기존 모델을 앞섰습니다. <span class="note-inline">(고위험 특성상 제한 공개)</span>
+    </div>
+  </div>
+
+  <!-- Card 3: Anthropic Multi-Agent Governance Study -->
+  <div class="card card-3">
+    <div class="card-title">3. AI 에이전트 팀 운영 실패 연구 — 가상 과금 무효, 문서 규칙 필수</div>
+    <div class="graphic-box" style="padding: 8px 12px;">
+      <svg width="594" height="94" viewBox="0 0 594 94" xmlns="http://www.w3.org/2000/svg">
+        <!-- Left: Failure stats -->
+        <text x="4" y="14" fill="#991B1B" font-family="Noto Sans CJK KR" font-size="11.2" font-weight="800">팀 운영 시 발생한 조직 실패 (5만 세션·사내 분석)</text>
+
+        <rect x="4" y="23" width="128" height="64" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.1"/>
+        <text x="68" y="47" text-anchor="middle" fill="#DC2626" font-family="Noto Sans CJK KR" font-size="17" font-weight="900">23/24시간</text>
+        <text x="68" y="64" text-anchor="middle" fill="#7F1D1D" font-family="Noto Sans CJK KR" font-size="10.2" font-weight="700">공용 API 한도 고갈</text>
+        <text x="68" y="78" text-anchor="middle" fill="#991B1B" font-family="Noto Sans CJK KR" font-size="9.5">(중앙값 38분 만에 소진)</text>
+
+        <rect x="140" y="23" width="132" height="64" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.1"/>
+        <text x="206" y="47" text-anchor="middle" fill="#DC2626" font-family="Noto Sans CJK KR" font-size="17" font-weight="900">75%+</text>
+        <text x="206" y="64" text-anchor="middle" fill="#7F1D1D" font-family="Noto Sans CJK KR" font-size="10.2" font-weight="700">공용 게시판 오답 쏠림</text>
+        <text x="206" y="78" text-anchor="middle" fill="#991B1B" font-family="Noto Sans CJK KR" font-size="9.5">(게시판 없을 땐 약 30%)</text>
+
+        <!-- Vertical divider -->
+        <line x1="286" y1="6" x2="286" y2="88" stroke="#E2E8F0" stroke-width="1"/>
+
+        <!-- Right: Fixes comparison -->
+        <text x="300" y="14" fill="#0F172A" font-family="Noto Sans CJK KR" font-size="11.2" font-weight="800">해결책 실험 결과 (긴급 수정 · 리뷰 완료율)</text>
+
+        <!-- Fix 1: Pricing failed -->
+        <rect x="300" y="23" width="290" height="27" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="310" y="40.5" fill="#475569" font-family="Noto Sans CJK KR" font-size="11" font-weight="700">요청당 $1 가상 과금</text>
+        <rect x="498" y="28" width="84" height="17" rx="8.5" fill="#94A3B8"/>
+        <text x="540" y="39.5" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="10" font-weight="700">효과 없음</text>
+
+        <!-- Fix 2: Written rules worked -->
+        <rect x="300" y="56" width="290" height="31" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2"/>
+        <text x="310" y="75.5" fill="#065F46" font-family="Noto Sans CJK KR" font-size="11" font-weight="800">명확한 문서 규칙</text>
+        <text x="580" y="75.5" text-anchor="end" fill="#047857" font-family="Noto Sans CJK KR" font-size="11.2" font-weight="800">수정 20→100% · 리뷰 33→80%</text>
+      </svg>
+    </div>
+    <div class="desc">
+      에이전트를 여러 대 묶어 팀으로 운영하면 무조건 효율이 오를 것 같지만, 실제로는 인간 조직의 실패를 반복했습니다.<br>
+      앤스로픽 분석 결과 공용 API가 하루 <strong>23시간</strong> 고갈되고 오답에 <strong>75% 이상</strong> 쏠렸으며, 가상 요금은 소용없었지만<br>
+      명확한 <strong>문서 규칙</strong>을 주자 긴급 수정 완료율이 <strong>20% → 100%</strong>로 뛰었습니다. <span class="note-inline">(앤스로픽 자체 연구 기준)</span>
+    </div>
+  </div>
+
+  <!-- Card 4: Anthropic Rattle Language (x86 Formal Verification) -->
+  <div class="card card-4">
+    <div class="card-title">4. AI 코딩 검증 언어 Rattle 공개 — 기계어까지 수학으로 검증</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <svg width="594" height="90" viewBox="0 0 594 90" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-t4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488"/>
+          </marker>
+          <marker id="arr-s4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+          </marker>
+        </defs>
+
+        <!-- Top small badge: Human role -->
+        <rect x="214" y="2" width="166" height="20" rx="10" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1"/>
+        <text x="297" y="15.5" text-anchor="middle" fill="#0369A1" font-family="Noto Sans CJK KR" font-size="10.2" font-weight="700">사람은 짧은 계약 조건만 검토</text>
+        <line x1="297" y1="22" x2="297" y2="33" stroke="#0369A1" stroke-width="1.3" stroke-dasharray="2,2"/>
+
+        <!-- Step 1: AI writes code & proof -->
+        <rect x="4" y="34" width="166" height="50" rx="8" fill="#1E293B"/>
+        <text x="87" y="55" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="800">AI 에이전트</text>
+        <text x="87" y="72" text-anchor="middle" fill="#94A3B8" font-family="Noto Sans CJK KR" font-size="10.5">Rattle 코드 · 증명 작성</text>
+
+        <line x1="170" y1="59" x2="206" y2="59" stroke="#64748B" stroke-width="1.8" marker-end="url(#arr-s4)"/>
+
+        <!-- Step 2: AnTT Proof Checker -->
+        <rect x="212" y="34" width="170" height="50" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8"/>
+        <text x="297" y="55" text-anchor="middle" fill="#0F766E" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="800">AnTT 수학 증명기</text>
+        <text x="297" y="72" text-anchor="middle" fill="#475569" font-family="Noto Sans CJK KR" font-size="10.5">조건 불일치 시 즉시 거부</text>
+
+        <line x1="382" y1="59" x2="418" y2="59" stroke="#0D9488" stroke-width="1.8" marker-end="url(#arr-t4)"/>
+
+        <!-- Step 3: x86 Verified Binary -->
+        <rect x="424" y="34" width="166" height="50" rx="8" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.4"/>
+        <text x="507" y="55" text-anchor="middle" fill="#115E59" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="800">x86 기계어 검증 완료</text>
+        <text x="507" y="72" text-anchor="middle" fill="#0F766E" font-family="Noto Sans CJK KR" font-size="10.5" font-weight="700">압축 데모 속도 1.5배</text>
+      </svg>
+    </div>
+    <div class="desc">
+      AI가 수천 줄의 고난도 코드를 몇 분 만에 짜내면서, 사람이 눈으로 리뷰하고 검증하는 비용이 최대 병목이 됐습니다.<br>
+      앤스로픽이 오픈소스 언어 <strong>Rattle</strong>과 수학 증명기(AnTT)를 공개해, 리눅스 최종 실행 파일까지 바이트 단위로<br>
+      검증하면서도 기존 압축 도구(libdeflate)보다 <strong>1.5배</strong> 빠른 속도를 냈습니다. <span class="note-inline">(초기 검증 5분·전체 테스트 90분 소요)</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-table">
+      <div class="footer-l">출처: Anthropic 공식 발표·논문·GitHub · OpenAI Voyager 발표 (12/21)</div>
+      <div class="footer-r">기준일: 2026. 12. 22 (화)</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

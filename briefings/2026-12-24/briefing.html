@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page {
+    size: 720px 1280px;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 720px;
+    height: 1280px;
+    background-color: #F6F8FB;
+    font-family: 'Noto Sans CJK KR', 'Noto Sans KR', sans-serif;
+    color: #0F172A;
+  }
+  .page {
+    width: 720px;
+    height: 1280px;
+    padding: 28px 28px 22px 28px;
+    position: relative;
+  }
+
+  /* Header */
+  .header {
+    width: 664px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #1E293B;
+    margin-bottom: 16px;
+  }
+  .header-table {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+  .header-left {
+    display: table-cell;
+    vertical-align: middle;
+    width: 548px;
+  }
+  .header-right {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: right;
+    width: 116px;
+  }
+  .title {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -0.7px;
+    color: #0F172A;
+    line-height: 1.2;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1D4ED8;
+    background-color: #DBEAFE;
+    padding: 5px 11px;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+  }
+  .subtitle {
+    margin-top: 5px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748B;
+    letter-spacing: -0.2px;
+  }
+
+  /* Cards */
+  .card {
+    width: 664px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-left-width: 6px;
+    border-radius: 13px;
+    padding: 15px 19px 15px 19px;
+    margin-bottom: 14px;
+  }
+  .card-1 { border-left-color: #D97706; }
+  .card-2 { border-left-color: #2563EB; }
+  .card-3 { border-left-color: #0D9488; }
+  .card-4 { border-left-color: #4F46E5; margin-bottom: 0; }
+
+  .card-title {
+    font-size: 17.3px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .graphic-box {
+    width: 620px;
+    background: #F8FAFC;
+    border: 1px solid #E8EEF5;
+    border-radius: 9px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+  }
+
+  .desc {
+    font-size: 13.3px;
+    font-weight: 400;
+    color: #334155;
+    line-height: 1.56;
+    letter-spacing: -0.3px;
+  }
+  .desc strong {
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .note-inline {
+    color: #64748B;
+    font-size: 12.1px;
+  }
+
+  /* Card 1 Layout */
+  .c1-table {
+    display: table;
+    width: 594px;
+    table-layout: fixed;
+  }
+  .c1-left {
+    display: table-cell;
+    width: 318px;
+    vertical-align: middle;
+    padding-right: 14px;
+  }
+  .c1-right {
+    display: table-cell;
+    width: 276px;
+    vertical-align: middle;
+    border-left: 1px solid #E2E8F0;
+    padding-left: 14px;
+  }
+  .mini-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 7px;
+    letter-spacing: -0.2px;
+  }
+  .p-row {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 6px;
+  }
+  .p-row:last-child { margin-bottom: 0; }
+  .p-lbl {
+    display: table-cell;
+    width: 64px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+    vertical-align: middle;
+  }
+  .p-trk-c {
+    display: table-cell;
+    width: 122px;
+    vertical-align: middle;
+    padding-right: 7px;
+  }
+  .p-trk {
+    width: 100%;
+    height: 14px;
+    background: #E2E8F0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .p-fill-a { height: 14px; background: #F59E0B; border-radius: 4px; }
+  .p-fill-b { height: 14px; background: #D97706; border-radius: 4px; }
+  .p-val {
+    display: table-cell;
+    width: 118px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #B45309;
+    text-align: right;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  /* Stacked bar for maintainer merge breakdown */
+  .stk-bar {
+    display: table;
+    width: 100%;
+    height: 22px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .stk-1 {
+    display: table-cell;
+    width: 17%;
+    background: #0D9488;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 800;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .stk-2 {
+    display: table-cell;
+    width: 49%;
+    background: #F59E0B;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 800;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .stk-3 {
+    display: table-cell;
+    width: 34%;
+    background: #64748B;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 800;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .legend-tbl {
+    display: table;
+    width: 100%;
+    font-size: 10px;
+    color: #475569;
+  }
+  .leg-c { display: table-cell; vertical-align: middle; }
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    margin-right: 3px;
+    vertical-align: middle;
+  }
+
+  /* Card 3 Dual Panel */
+  .c3-table {
+    display: table;
+    width: 594px;
+    table-layout: fixed;
+  }
+  .c3-left {
+    display: table-cell;
+    width: 286px;
+    background: #FFFFFF;
+    border: 1px solid #CCFBF1;
+    border-radius: 8px;
+    padding: 9px 11px;
+    vertical-align: middle;
+  }
+  .c3-spacer { display: table-cell; width: 14px; }
+  .c3-right {
+    display: table-cell;
+    width: 294px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 9px 11px;
+    vertical-align: middle;
+  }
+  .m-row {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 6px;
+  }
+  .m-row:last-child { margin-bottom: 0; }
+  .m-lbl {
+    display: table-cell;
+    width: 82px;
+    font-size: 10.8px;
+    font-weight: 700;
+    color: #475569;
+    vertical-align: middle;
+  }
+  .m-lbl.hi { color: #0F766E; font-weight: 800; }
+  .m-trk-c {
+    display: table-cell;
+    width: 112px;
+    vertical-align: middle;
+    padding-right: 6px;
+  }
+  .m-trk {
+    width: 100%;
+    height: 13px;
+    background: #F1F5F9;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .m-fill-g { height: 13px; background: #94A3B8; border-radius: 4px; }
+  .m-fill-t { height: 13px; background: #0D9488; border-radius: 4px; }
+  .m-val {
+    display: table-cell;
+    width: 72px;
+    font-size: 10.8px;
+    font-weight: 700;
+    color: #334155;
+    text-align: right;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .m-val.hi { color: #0F766E; font-weight: 800; }
+
+  /* Footer pinned cleanly */
+  .footer {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    bottom: 20px;
+    padding-top: 9px;
+    border-top: 1px solid #CBD5E1;
+    font-size: 11px;
+    color: #64748B;
+    letter-spacing: -0.2px;
+  }
+  .footer-table {
+    display: table;
+    width: 100%;
+  }
+  .footer-l { display: table-cell; text-align: left; }
+  .footer-r { display: table-cell; text-align: right; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-table">
+      <div class="header-left">
+        <div class="title">AI 연구·기술 데일리 브리핑</div>
+        <div class="subtitle">2026. 12. 24 (목) · 지난 24시간 신규 발표·연구 4선</div>
+      </div>
+      <div class="header-right">
+        <span class="badge">DAILY BRIEF</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 1: Anthropic OSS Scanner -->
+  <div class="card card-1">
+    <div class="card-title">1. 앤스로픽 AI 보안 스캐너 — 11주간 오픈소스 결함 2.1만 건 패치</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <div class="c1-table">
+        <div class="c1-left">
+          <div class="mini-title">594개 오픈소스 취약점 패치율 (10/8~12/15)</div>
+          <div class="p-row">
+            <div class="p-lbl">전체 보고</div>
+            <div class="p-trk-c"><div class="p-trk"><div class="p-fill-a" style="width: 25%;"></div></div></div>
+            <div class="p-val">21,337건 (25%)</div>
+          </div>
+          <div class="p-row">
+            <div class="p-lbl">고위험군</div>
+            <div class="p-trk-c"><div class="p-trk"><div class="p-fill-b" style="width: 36%;"></div></div></div>
+            <div class="p-val">4,378건 (36%)</div>
+          </div>
+        </div>
+        <div class="c1-right">
+          <div class="mini-title">개발자의 AI 제안 패치 채택 방식</div>
+          <div class="stk-bar">
+            <div class="stk-1">17%</div>
+            <div class="stk-2">49%</div>
+            <div class="stk-3">34%</div>
+          </div>
+          <div class="legend-tbl">
+            <div class="leg-c"><span class="dot" style="background:#0D9488;"></span>그대로 17%</div>
+            <div class="leg-c"><span class="dot" style="background:#F59E0B;"></span>일부수정 49%</div>
+            <div class="leg-c" style="text-align:right;"><span class="dot" style="background:#64748B;"></span>재작성 34%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc">
+      자원봉사자가 관리하는 오픈소스 소프트웨어는 보안 결함을 사람이 일일이 찾아 고치기 어려웠습니다.<br>
+      앤스로픽 무료 AI 스캐너가 11주간 <strong>8.5만 건</strong>을 보고해 <strong>2만 1,337건(고위험 36%)</strong>이 실제 패치됐으나,<br>
+      패치의 <strong>83%</strong>는 사람이 손봤고 보고서당 평균 79달러(총 870만 달러)가 들었습니다. <span class="note-inline">(자발 참여 프로젝트 기준)</span>
+    </div>
+  </div>
+
+  <!-- Card 2: Google DeepMind Real-Time Security Oversight Agent -->
+  <div class="card card-2">
+    <div class="card-title">2. 구글 딥마인드 실시간 감시 에이전트 — 해킹 공격 약 3배 차단</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <svg width="594" height="88" viewBox="0 0 594 88" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-s2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+          </marker>
+          <marker id="arr-g2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488"/>
+          </marker>
+          <marker id="arr-b2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+          </marker>
+        </defs>
+
+        <!-- Step 1: Agent Action -->
+        <rect x="2" y="21" width="122" height="46" rx="8" fill="#1E293B"/>
+        <text x="63" y="41" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">AI 에이전트</text>
+        <text x="63" y="57" text-anchor="middle" fill="#94A3B8" font-family="Noto Sans CJK KR" font-size="10">도구·명령 실행 직전</text>
+
+        <line x1="124" y1="44" x2="152" y2="44" stroke="#64748B" stroke-width="1.8" marker-end="url(#arr-s2)"/>
+
+        <!-- Step 2: Real-Time Oversight Layer -->
+        <rect x="158" y="15" width="136" height="58" rx="9" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+        <text x="226" y="39" text-anchor="middle" fill="#1D4ED8" font-family="Noto Sans CJK KR" font-size="12" font-weight="800">실시간 보안 감시</text>
+        <text x="226" y="57" text-anchor="middle" fill="#3B82F6" font-family="Noto Sans CJK KR" font-size="10" font-weight="600">사전 검사·위험 차단</text>
+
+        <!-- Upper Branch: Benign pass -->
+        <path d="M 294 33 C 316 33, 314 21, 336 21" fill="none" stroke="#0D9488" stroke-width="1.8" marker-end="url(#arr-g2)"/>
+        <rect x="342" y="4" width="248" height="34" rx="7" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2"/>
+        <text x="354" y="25" fill="#065F46" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="700">정상 내부 작업 흐름</text>
+        <rect x="504" y="10" width="76" height="22" rx="11" fill="#0D9488"/>
+        <text x="542" y="24.5" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="10.5" font-weight="800">약 99% 통과</text>
+
+        <!-- Lower Branch: Prompt injection cut -->
+        <path d="M 294 55 C 316 55, 314 67, 336 67" fill="none" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arr-b2)"/>
+        <rect x="342" y="50" width="248" height="34" rx="7" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.2"/>
+        <text x="354" y="71" fill="#1E3A8A" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="700">프롬프트 주입 공격</text>
+        <rect x="492" y="56" width="88" height="22" rx="11" fill="#2563EB"/>
+        <text x="536" y="70.5" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="10.5" font-weight="800">성공률 약 3배↓</text>
+      </svg>
+    </div>
+    <div class="desc">
+      AI 에이전트가 브라우저와 도구를 직접 다루면서, 숨겨진 악성 지시(프롬프트 주입)에 속아 정보를 유출할 위험이 컸습니다.<br>
+      구글 딥마인드가 실행 직전 행동을 검수하는 <strong>실시간 감시 에이전트</strong>를 도입해, 제3자 모의 해킹(Gray Swan)에서<br>
+      공격 성공률을 <strong>약 3배</strong> 낮추면서 정상 작업은 <strong>99%</strong> 통과시켰습니다. <span class="note-inline">(Gemini 3.8 Flash·초기 평가 기준)</span>
+    </div>
+  </div>
+
+  <!-- Card 3: Mistral Discovery & Mistral 5 Flash -->
+  <div class="card card-3">
+    <div class="card-title">3. 미스트랄 과학팀 출범 — 1달러 미만으로 국제수학올림피아드 만점</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <div class="c3-table">
+        <div class="c3-left">
+          <div class="mini-title">2026 IMO 42/42 만점 추론 비용 (자체 발표)</div>
+          <div class="m-row">
+            <div class="m-lbl">Claude Fable 5</div>
+            <div class="m-trk-c"><div class="m-trk"><div class="m-fill-g" style="width: 100%;"></div></div></div>
+            <div class="m-val">$51</div>
+          </div>
+          <div class="m-row">
+            <div class="m-lbl hi">Mistral 5 Flash</div>
+            <div class="m-trk-c"><div class="m-trk"><div class="m-fill-t" style="width: 4%;"></div></div></div>
+            <div class="m-val hi">$1 미만 (50배↓)</div>
+          </div>
+        </div>
+        <div class="c3-spacer"></div>
+        <div class="c3-right">
+          <div class="mini-title">과학·수학 벤치마크 (vs Claude Fable 5.1)</div>
+          <div class="m-row">
+            <div class="m-lbl">CritPt v2</div>
+            <div class="m-trk-c"><div class="m-trk"><div class="m-fill-t" style="width: 57%;"></div></div></div>
+            <div class="m-val hi">56.5% (+4%p)</div>
+          </div>
+          <div class="m-row">
+            <div class="m-lbl">Riemann</div>
+            <div class="m-trk-c"><div class="m-trk"><div class="m-fill-t" style="width: 74%;"></div></div></div>
+            <div class="m-val hi">74.4% (+3.2%p)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc">
+      고난도 수학·물리 연구에 최상위 AI를 활용하려면 한 번 실행에 수십 달러가 드는 추론 비용이 큰 장벽이었습니다.<br>
+      미스트랄이 CERN·ASML·삼성과 협력하는 과학팀(Discovery)을 출범하며 422B 모델(<strong>Mistral 5 Flash</strong>)로<br>
+      2026년 국제수학올림피아드 만점(42/42)을 <strong>1달러 미만</strong>에 달성했다고 밝혔습니다. <span class="note-inline">(미스트랄 자체 발표 수치)</span>
+    </div>
+  </div>
+
+  <!-- Card 4: Figure AI 'The Loop' -->
+  <div class="card card-4">
+    <div class="card-title">4. 피규어 AI '더 루프' 가동 — 휴머노이드 400대 5분마다 동시 진화</div>
+    <div class="graphic-box" style="padding: 8px 12px;">
+      <svg width="594" height="90" viewBox="0 0 594 90" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-i4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+          </marker>
+        </defs>
+
+        <!-- 4-step closed loop -->
+        <rect x="4" y="8" width="128" height="48" rx="8" fill="#1E293B"/>
+        <text x="68" y="28" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">F.03 로봇 400대</text>
+        <text x="68" y="45" text-anchor="middle" fill="#94A3B8" font-family="Noto Sans CJK KR" font-size="10">24시간 주방 자율 실습</text>
+
+        <line x1="132" y1="32" x2="156" y2="32" stroke="#4F46E5" stroke-width="1.8" marker-end="url(#arr-i4)"/>
+
+        <rect x="162" y="8" width="126" height="48" rx="8" fill="#FFFFFF" stroke="#A5B4FC" stroke-width="1.4"/>
+        <text x="225" y="28" text-anchor="middle" fill="#312E81" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">중앙 DB 동기화</text>
+        <text x="225" y="45" text-anchor="middle" fill="#4F46E5" font-family="Noto Sans CJK KR" font-size="10">성공·실패 경험 수집</text>
+
+        <line x1="288" y1="32" x2="312" y2="32" stroke="#4F46E5" stroke-width="1.8" marker-end="url(#arr-i4)"/>
+
+        <rect x="318" y="8" width="122" height="48" rx="8" fill="#FFFFFF" stroke="#A5B4FC" stroke-width="1.4"/>
+        <text x="379" y="28" text-anchor="middle" fill="#312E81" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">강화학습 개선</text>
+        <text x="379" y="45" text-anchor="middle" fill="#4F46E5" font-family="Noto Sans CJK KR" font-size="10">행동 정책 즉시 정교화</text>
+
+        <line x1="440" y1="32" x2="464" y2="32" stroke="#4F46E5" stroke-width="1.8" marker-end="url(#arr-i4)"/>
+
+        <rect x="470" y="8" width="120" height="48" rx="8" fill="#4F46E5"/>
+        <text x="530" y="28" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">전체 무선(OTA)</text>
+        <text x="530" y="45" text-anchor="middle" fill="#E0E7FF" font-family="Noto Sans CJK KR" font-size="10" font-weight="700">약 5분 주기 동시 배포</text>
+
+        <!-- Return feedback loop arrow -->
+        <path d="M 530 56 L 530 78 L 68 78 L 68 62" fill="none" stroke="#4F46E5" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr-i4)"/>
+        <rect x="218" y="68" width="158" height="19" rx="9.5" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+        <text x="297" y="80.5" text-anchor="middle" fill="#3730A3" font-family="Noto Sans CJK KR" font-size="10" font-weight="800">실전 군집 강화학습 순환 (5분 주기)</text>
+      </svg>
+    </div>
+    <div class="desc">
+      로봇을 가상 환경이나 사람 시연으로 한 대씩 가르치는 방식은 실제 주방의 다양한 변수에 대응하기 느렸습니다.<br>
+      피규어 AI가 3세대 휴머노이드 <strong>400대</strong>가 24시간 식기세척기 정리를 자율 실습하는 시설 <strong>'더 루프'</strong>를 공개해,<br>
+      수집한 성공·실패를 <strong>약 5분마다</strong> 무선(OTA)으로 전체 기체에 동시 반영합니다. <span class="note-inline">(정량 성공률 수치 미공개)</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-table">
+      <div class="footer-l">출처: Anthropic · Google DeepMind · Mistral AI · Figure AI (12/22~23 발표)</div>
+      <div class="footer-r">기준일: 2026. 12. 24 (목)</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

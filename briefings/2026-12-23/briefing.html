@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page {
+    size: 720px 1280px;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 720px;
+    height: 1280px;
+    background-color: #F6F8FB;
+    font-family: 'Noto Sans CJK KR', 'Noto Sans KR', sans-serif;
+    color: #0F172A;
+  }
+  .page {
+    width: 720px;
+    height: 1280px;
+    padding: 28px 28px 22px 28px;
+    position: relative;
+  }
+
+  /* Header */
+  .header {
+    width: 664px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #1E293B;
+    margin-bottom: 16px;
+  }
+  .header-table {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+  .header-left {
+    display: table-cell;
+    vertical-align: middle;
+    width: 548px;
+  }
+  .header-right {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: right;
+    width: 116px;
+  }
+  .title {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -0.7px;
+    color: #0F172A;
+    line-height: 1.2;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1D4ED8;
+    background-color: #DBEAFE;
+    padding: 5px 11px;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+  }
+  .subtitle {
+    margin-top: 5px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748B;
+    letter-spacing: -0.2px;
+  }
+
+  /* Cards */
+  .card {
+    width: 664px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-left-width: 6px;
+    border-radius: 13px;
+    padding: 15px 19px 15px 19px;
+    margin-bottom: 14px;
+  }
+  .card-1 { border-left-color: #0D9488; }
+  .card-2 { border-left-color: #2563EB; }
+  .card-3 { border-left-color: #DC2626; }
+  .card-4 { border-left-color: #4F46E5; margin-bottom: 0; }
+
+  .card-title {
+    font-size: 17.4px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .graphic-box {
+    width: 620px;
+    background: #F8FAFC;
+    border: 1px solid #E8EEF5;
+    border-radius: 9px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+  }
+
+  .desc {
+    font-size: 13.3px;
+    font-weight: 400;
+    color: #334155;
+    line-height: 1.56;
+    letter-spacing: -0.3px;
+  }
+  .desc strong {
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .note-inline {
+    color: #64748B;
+    font-size: 12.2px;
+  }
+
+  /* Card 1 Dual Trade-off Gauge */
+  .dual-table {
+    display: table;
+    width: 594px;
+    table-layout: fixed;
+  }
+  .dual-cell {
+    display: table-cell;
+    width: 290px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 9px 11px;
+    vertical-align: top;
+  }
+  .dual-spacer {
+    display: table-cell;
+    width: 14px;
+  }
+  .dual-title {
+    font-size: 11.4px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 8px;
+    letter-spacing: -0.2px;
+  }
+  .bar-tbl {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 6px;
+  }
+  .bar-tbl:last-child { margin-bottom: 0; }
+  .bar-lbl {
+    display: table-cell;
+    width: 56px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    vertical-align: middle;
+  }
+  .bar-trk-c {
+    display: table-cell;
+    width: 126px;
+    vertical-align: middle;
+    padding-right: 7px;
+  }
+  .bar-trk {
+    width: 100%;
+    height: 14px;
+    background: #F1F5F9;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar-fill-gray { height: 14px; background: #94A3B8; border-radius: 4px; }
+  .bar-fill-teal { height: 14px; background: #0D9488; border-radius: 4px; }
+  .bar-fill-amber { height: 14px; background: #D97706; border-radius: 4px; }
+  .bar-val {
+    display: table-cell;
+    width: 84px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+    text-align: right;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .bar-val.teal { color: #0F766E; font-weight: 800; }
+  .bar-val.amber { color: #B45309; font-weight: 800; }
+
+  /* Card 2 Split Panel */
+  .c2-table {
+    display: table;
+    width: 594px;
+    table-layout: fixed;
+  }
+  .c2-left {
+    display: table-cell;
+    width: 288px;
+    vertical-align: middle;
+    padding-right: 12px;
+  }
+  .c2-right {
+    display: table-cell;
+    width: 306px;
+    vertical-align: middle;
+    border-left: 1px solid #E2E8F0;
+    padding-left: 14px;
+  }
+  .mini-title {
+    font-size: 11.2px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 7px;
+  }
+  .spend-row {
+    background: #FFFFFF;
+    border: 1px solid #BFDBFE;
+    border-radius: 7px;
+    padding: 6px 10px;
+    margin-bottom: 6px;
+  }
+  .spend-row:last-child { margin-bottom: 0; }
+  .spend-tbl { display: table; width: 100%; }
+  .spend-k {
+    display: table-cell;
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+    vertical-align: middle;
+  }
+  .spend-v {
+    display: table-cell;
+    text-align: right;
+    font-size: 12px;
+    font-weight: 800;
+    color: #1D4ED8;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .spend-sub {
+    font-size: 10px;
+    font-weight: 500;
+    color: #64748B;
+  }
+  .auto-row {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 6px;
+  }
+  .auto-row:last-child { margin-bottom: 0; }
+  .auto-lbl {
+    display: table-cell;
+    width: 72px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+    vertical-align: middle;
+  }
+  .auto-trk-c {
+    display: table-cell;
+    width: 172px;
+    vertical-align: middle;
+    padding-right: 8px;
+  }
+  .auto-trk {
+    width: 100%;
+    height: 14px;
+    background: #E2E8F0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .auto-fill-1 { height: 14px; background: #2563EB; border-radius: 4px; }
+  .auto-fill-2 { height: 14px; background: #60A5FA; border-radius: 4px; }
+  .auto-fill-3 { height: 14px; background: #94A3B8; border-radius: 4px; }
+  .auto-val {
+    display: table-cell;
+    width: 44px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #1E293B;
+    text-align: right;
+    vertical-align: middle;
+  }
+
+  /* Footer pinned cleanly */
+  .footer {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    bottom: 20px;
+    padding-top: 9px;
+    border-top: 1px solid #CBD5E1;
+    font-size: 11px;
+    color: #64748B;
+    letter-spacing: -0.2px;
+  }
+  .footer-table {
+    display: table;
+    width: 100%;
+  }
+  .footer-l { display: table-cell; text-align: left; }
+  .footer-r { display: table-cell; text-align: right; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-table">
+      <div class="header-left">
+        <div class="title">AI 연구·기술 데일리 브리핑</div>
+        <div class="subtitle">2026. 12. 23 (수) · 지난 24시간 신규 발표·이슈 4선</div>
+      </div>
+      <div class="header-right">
+        <span class="badge">DAILY BRIEF</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 1: Moonshot AI Kimi K3.2 Flash -->
+  <div class="card card-1">
+    <div class="card-title">1. 문샷 AI Kimi K3.2 Flash 출시 — 단가 1/8, 단 출력량 3.4배</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <div class="dual-table">
+        <div class="dual-cell">
+          <div class="dual-title">1M 출력 단가 (AA 지능 43점 동점)</div>
+          <div class="bar-tbl">
+            <div class="bar-lbl">K3.1 Pro</div>
+            <div class="bar-trk-c"><div class="bar-trk"><div class="bar-fill-gray" style="width: 100%;"></div></div></div>
+            <div class="bar-val">$10.00</div>
+          </div>
+          <div class="bar-tbl">
+            <div class="bar-lbl" style="color:#0F766E;font-weight:800;">K3.2 Flash</div>
+            <div class="bar-trk-c"><div class="bar-trk"><div class="bar-fill-teal" style="width: 12%;"></div></div></div>
+            <div class="bar-val teal">$1.20 (-88%)</div>
+          </div>
+        </div>
+        <div class="dual-spacer"></div>
+        <div class="dual-cell">
+          <div class="dual-title">작업당 출력 토큰 (Artificial Analysis)</div>
+          <div class="bar-tbl">
+            <div class="bar-lbl">K3.1 Pro</div>
+            <div class="bar-trk-c"><div class="bar-trk"><div class="bar-fill-gray" style="width: 29%;"></div></div></div>
+            <div class="bar-val">8.1만</div>
+          </div>
+          <div class="bar-tbl">
+            <div class="bar-lbl" style="color:#B45309;font-weight:800;">K3.2 Flash</div>
+            <div class="bar-trk-c"><div class="bar-trk"><div class="bar-fill-amber" style="width: 100%;"></div></div></div>
+            <div class="bar-val amber">27.7만 (3.4배)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc">
+      기존 경량 모델은 가격이 싼 대신 긴 문서·영상 이해력이나 코딩 성능이 상위 모델에 크게 못 미쳤습니다.<br>
+      문샷 AI가 100만 토큰과 이미지·영상을 지원하는 <strong>Kimi K3.2 Flash</strong>를 Pro 대비 <strong>1/8 출력 단가</strong>로<br>
+      공개해 독립 평가 동점(43점)을 기록했습니다. <span class="note-inline">(단, 답을 길게 써 토큰을 3.4배 소모해 실제 절감 폭은 축소)</span>
+    </div>
+  </div>
+
+  <!-- Card 2: Anthropic "How AI is changing AI research" -->
+  <div class="card card-2">
+    <div class="card-title">2. 앤스로픽 AI 연구 실태 공개 — 연구원당 에이전트 지출 100배</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <div class="c2-table">
+        <div class="c2-left">
+          <div class="mini-title">연구원 1인당 일일 에이전트 지출 (1월→11월)</div>
+          <div class="spend-row">
+            <div class="spend-tbl">
+              <div class="spend-k">중앙값 <span class="spend-sub">($197→)</span></div>
+              <div class="spend-v">$23,000 / 일</div>
+            </div>
+          </div>
+          <div class="spend-row">
+            <div class="spend-tbl">
+              <div class="spend-k">상위 10% <span class="spend-sub">($839→)</span></div>
+              <div class="spend-v">$252,000 / 일</div>
+            </div>
+          </div>
+        </div>
+        <div class="c2-right">
+          <div class="mini-title">업무별 고도 자동화 비율 (AL4 이상 · 10월)</div>
+          <div class="auto-row">
+            <div class="auto-lbl">데이터 분석</div>
+            <div class="auto-trk-c"><div class="auto-trk"><div class="auto-fill-1" style="width: 78%;"></div></div></div>
+            <div class="auto-val" style="color:#1D4ED8;">78%</div>
+          </div>
+          <div class="auto-row">
+            <div class="auto-lbl">실험 설계</div>
+            <div class="auto-trk-c"><div class="auto-trk"><div class="auto-fill-2" style="width: 32%;"></div></div></div>
+            <div class="auto-val">32%</div>
+          </div>
+          <div class="auto-row">
+            <div class="auto-lbl">핵심 결정</div>
+            <div class="auto-trk-c"><div class="auto-trk"><div class="auto-fill-3" style="width: 14%;"></div></div></div>
+            <div class="auto-val" style="color:#64748B;">14%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc">
+      AI가 실제 연구 현장을 얼마나 대체했는지는 그동안 추측에 그쳤으나, 앤스로픽이 사내 데이터를 처음 공개했습니다.<br>
+      연구원 1인당 일일 에이전트 사용액이 1년 새 약 <strong>100배($197→$2.3만)</strong> 뛰고 분석 업무의 <strong>78%</strong>가 자동화됐지만,<br>
+      핵심 의사결정은 <strong>14%</strong>에 그쳐 인간은 여전히 에이전트를 지휘하는 관리자 역할을 맡고 있습니다. <span class="note-inline">(API 정가 환산 기준)</span>
+    </div>
+  </div>
+
+  <!-- Card 3: Daytona / Sysbox AI Agent Cloud Root Escape -->
+  <div class="card card-3">
+    <div class="card-title">3. AI 에이전트 클라우드 탈출 공개 — 계정 1개로 100+ 고객사 노출</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <svg width="594" height="92" viewBox="0 0 594 92" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-r3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+          </marker>
+        </defs>
+
+        <!-- 4-step attack chain -->
+        <rect x="2" y="10" width="126" height="52" rx="8" fill="#1E293B"/>
+        <text x="65" y="32" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">일반 유료 계정 1개</text>
+        <text x="65" y="49" text-anchor="middle" fill="#94A3B8" font-family="Noto Sans CJK KR" font-size="10">Daytona 샌드박스</text>
+
+        <line x1="128" y1="36" x2="152" y2="36" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arr-r3)"/>
+
+        <rect x="157" y="10" width="132" height="52" rx="8" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.4"/>
+        <text x="223" y="32" text-anchor="middle" fill="#991B1B" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">Sysbox 결함 2건</text>
+        <text x="223" y="49" text-anchor="middle" fill="#B91C1C" font-family="Noto Sans CJK KR" font-size="10">바로가기 경로 악용</text>
+
+        <line x1="289" y1="36" x2="313" y2="36" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arr-r3)"/>
+
+        <rect x="318" y="10" width="128" height="52" rx="8" fill="#DC2626"/>
+        <text x="382" y="32" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">서버 관리자 탈취</text>
+        <text x="382" y="49" text-anchor="middle" fill="#FEE2E2" font-family="Noto Sans CJK KR" font-size="10">H100 포함 8대 서버</text>
+
+        <line x1="446" y1="36" x2="470" y2="36" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arr-r3)"/>
+
+        <rect x="475" y="10" width="117" height="52" rx="8" fill="#FFF7ED" stroke="#F97316" stroke-width="1.4"/>
+        <text x="533.5" y="32" text-anchor="middle" fill="#9A3412" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">100+ 고객사 위험</text>
+        <text x="533.5" y="49" text-anchor="middle" fill="#C2410C" font-family="Noto Sans CJK KR" font-size="10">7주치 평문 API 키</text>
+
+        <!-- Bottom patch status strip -->
+        <rect x="2" y="70" width="590" height="20" rx="5" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+        <text x="297" y="83.5" text-anchor="middle" fill="#065F46" font-family="Noto Sans CJK KR" font-size="10.5" font-weight="700">조치 완료: Daytona 10/5 긴급 패치 · Sysbox 0.7.2 수정 (10월 5일 이전 입력 키 교체 권고)</text>
+      </svg>
+    </div>
+    <div class="desc">
+      AI 에이전트 코드를 안전하게 격리해 돌리는 클라우드 샌드박스가 뚫리면, 같은 서버의 다른 기업 정보까지 노출됩니다.<br>
+      보안팀 CodeAnt가 오픈소스 격리 도구 <strong>Sysbox</strong> 결함 2건을 연결해 Daytona 서버 <strong>8대의 관리자 권한</strong>을<br>
+      얻었고, 한 서버에 묶인 <strong>100개 이상 고객사</strong>와 7주치 평문 키가 위협받았음이 공개됐습니다. <span class="note-inline">(패치 완료·실제 열람 없음)</span>
+    </div>
+  </div>
+
+  <!-- Card 4: US House Passes AI Chip Export Controls 331-0 -->
+  <div class="card card-4">
+    <div class="card-title">4. 美 하원 AI 칩 수출통제법 331-0 통과 — 대통령 서명 직전</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <svg width="594" height="90" viewBox="0 0 594 90" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-i4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+          </marker>
+        </defs>
+
+        <!-- Left: 3-step Legislative Pipeline -->
+        <text x="4" y="14" fill="#475569" font-family="Noto Sans CJK KR" font-size="11.2" font-weight="700">입법 절차 현황 (Export Controls Modernization · MATCH Act)</text>
+
+        <rect x="4" y="26" width="106" height="52" rx="8" fill="#E0E7FF" stroke="#818CF8" stroke-width="1.2"/>
+        <text x="57" y="48" text-anchor="middle" fill="#3730A3" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">상원 통과</text>
+        <text x="57" y="65" text-anchor="middle" fill="#4F46E5" font-family="Noto Sans CJK KR" font-size="10">만장일치</text>
+
+        <line x1="110" y1="52" x2="132" y2="52" stroke="#4F46E5" stroke-width="1.8" marker-end="url(#arr-i4)"/>
+
+        <rect x="137" y="26" width="114" height="52" rx="8" fill="#4F46E5"/>
+        <text x="194" y="48" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="12" font-weight="800">하원 331-0</text>
+        <text x="194" y="65" text-anchor="middle" fill="#E0E7FF" font-family="Noto Sans CJK KR" font-size="10" font-weight="600">12/21 만장일치</text>
+
+        <line x1="251" y1="52" x2="273" y2="52" stroke="#4F46E5" stroke-width="1.8" marker-end="url(#arr-i4)"/>
+
+        <rect x="278" y="26" width="104" height="52" rx="8" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <text x="330" y="48" text-anchor="middle" fill="#312E81" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="800">대통령 서명</text>
+        <text x="330" y="65" text-anchor="middle" fill="#64748B" font-family="Noto Sans CJK KR" font-size="10">발효 직전</text>
+
+        <!-- Vertical divider -->
+        <line x1="398" y1="6" x2="398" y2="84" stroke="#E2E8F0" stroke-width="1"/>
+
+        <!-- Right: Immediate Market Reaction -->
+        <text x="412" y="14" fill="#475569" font-family="Noto Sans CJK KR" font-size="11.2" font-weight="700">통과 직후 장 초반 반응 (12/22)</text>
+
+        <rect x="412" y="26" width="84" height="52" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+        <text x="454" y="47" text-anchor="middle" fill="#334155" font-family="Noto Sans CJK KR" font-size="11" font-weight="700">NVIDIA</text>
+        <text x="454" y="68" text-anchor="middle" fill="#DC2626" font-family="Noto Sans CJK KR" font-size="16" font-weight="900">-5%</text>
+
+        <rect x="504" y="26" width="86" height="52" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+        <text x="547" y="47" text-anchor="middle" fill="#334155" font-family="Noto Sans CJK KR" font-size="11" font-weight="700">AMD</text>
+        <text x="547" y="68" text-anchor="middle" fill="#DC2626" font-family="Noto Sans CJK KR" font-size="16" font-weight="900">-7%</text>
+      </svg>
+    </div>
+    <div class="desc">
+      앞서 상원을 넘었던 대중 AI 칩 수출통제·동맹국 규제 강화 법안이 하루 만에 하원에서도 <strong>331대 0 만장일치</strong>로<br>
+      통과돼 대통령 서명만 남겨두게 됐습니다. 통과 직후 <strong>엔비디아(-5%)·AMD(-7%)</strong> 주가가 장 초반 하락했고,<br>
+      네덜란드 ASML은 칩 공급 부족 심화와 중국 자체 장비 개발 가속을 경고하며 유럽과의 마찰도 커졌습니다.
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-table">
+      <div class="footer-l">출처: Moonshot AI · Artificial Analysis · Anthropic · CodeAnt AI · AP/AraGeek</div>
+      <div class="footer-r">기준일: 2026. 12. 23 (수)</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
