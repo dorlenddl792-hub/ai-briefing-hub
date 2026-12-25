@@ -1,6 +1,6 @@
 {
   "hub_title": "일일 AI 연구·기술 PNG 브리핑",
-  "updated_kst": "2026-12-25 09:58 KST",
+  "updated_kst": "2026-12-25 09:59 KST",
   "total_briefings": 1,
   "briefings": [
     {
@@ -21,7 +21,7 @@
         "MS·클라우드플레어 & DualEntry: MS의 $30 추론 비용은 단일 공격 서버의 5일간 모델 호출비 추정치이며 표적 25곳은 침해 확정 수가 아니고, DualEntry 회계 평가는 101개 시뮬레이션 과제를 3회 반복(총 303회) 측정한 독립 벤치마크입니다."
       ],
       "sources": "Tencent Hunyuan · METR · Microsoft Security · Cloudflare · DualEntry",
-      "has_png": false,
+      "has_png": true,
       "has_html": true
     }
   ]
