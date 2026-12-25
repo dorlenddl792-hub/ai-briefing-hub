@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Briefing Hub — Daily Zero-Cost AI Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge">FREE · $0</span>
+        <h1>AI Briefing Hub</h1>
+        <p class="subtitle">매일 자동 수집되는 글로벌 AI 공식 발표 · 테크 미디어 · 커뮤니티 · 최신 논문 브리핑</p>
+      </div>
+      <div class="header-controls">
+        <label class="archive-select-wrap" for="archiveSelect">
+          <span class="control-label">날짜</span>
+          <select id="archiveSelect" aria-label="브리핑 날짜 선택">
+            <option value="latest">최신 브리핑</option>
+          </select>
+        </label>
+        <button id="themeToggle" class="icon-btn" type="button" title="테마 전환">☀️ / 🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-bar" aria-label="브리핑 요약 지표">
+      <div class="stat-card">
+        <span class="stat-label">마지막 업데이트</span>
+        <strong id="updatedAt" class="stat-value">로딩 중…</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">수집 기사/논문</span>
+        <strong id="totalItems" class="stat-value">-</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">정상 수집 소스</span>
+        <strong id="sourcesOk" class="stat-value">-</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">자동 갱신 주기</span>
+        <strong class="stat-value">매일 07:00 KST</strong>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="필터 및 검색">
+      <div class="category-tabs" id="categoryTabs" role="tablist">
+        <button class="tab active" data-category="all" type="button">전체 <span class="count" data-count="all">0</span></button>
+        <button class="tab" data-category="official" type="button">공식 블로그 <span class="count" data-count="official">0</span></button>
+        <button class="tab" data-category="media" type="button">테크 미디어 <span class="count" data-count="media">0</span></button>
+        <button class="tab" data-category="community" type="button">개발자 트렌드 <span class="count" data-count="community">0</span></button>
+        <button class="tab" data-category="papers" type="button">최신 논문 <span class="count" data-count="papers">0</span></button>
+      </div>
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="키워드 검색 (예: Gemini, OpenAI, Agent, Claude…)" aria-label="키워드 검색" />
+        <button id="clearFilters" class="ghost-btn" type="button" hidden>초기화</button>
+      </div>
+    </section>
+
+    <section class="topics-section" id="topicsSection" hidden>
+      <span class="topics-title">오늘의 핫 키워드</span>
+      <div class="topic-pills" id="topicPills"></div>
+    </section>
+
+    <section class="feed-grid" id="feedGrid" aria-live="polite">
+      <div class="empty-state">브리핑 데이터를 불러오는 중입니다…</div>
+    </section>
+
+    <details class="source-health">
+      <summary>데이터 소스 수집 상태 보기</summary>
+      <div id="sourceList" class="source-list"></div>
+    </details>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Powered by GitHub Actions &amp; GitHub Pages · 100% Free Open RSS / Public Feeds (No Paid APIs)</p>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
