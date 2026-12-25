@@ -7,12 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: '실행 모드 (auto: 오늘 미생성 시 자동 생성 / render_only: 기존 HTML→PNG 렌더링만 / force_generate: 오늘 브리핑 강제 재생성)'
+        description: '실행 모드 (auto: 오늘 미생성 시 자동 생성 / test_preview: 기존 12/25 보존하며 API 비교 테스트 / render_only: HTML→PNG 렌더링만 / force_generate: 오늘 강제 재생성)'
         required: false
         default: 'auto'
         type: choice
         options:
           - auto
+          - test_preview
           - render_only
           - force_generate
 

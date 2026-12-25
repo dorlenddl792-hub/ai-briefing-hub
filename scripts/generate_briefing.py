@@ -37,6 +37,8 @@ FREE_FEEDS: list[tuple[str, str]] = [
     ("Google DeepMind", "https://deepmind.google/blog/rss.xml"),
     ("Google AI Blog", "https://blog.google/technology/ai/rss/"),
     ("Hugging Face Blog", "https://huggingface.co/blog/feed.xml"),
+    ("Microsoft Security", "https://www.microsoft.com/en-us/security/blog/feed/"),
+    ("Cloudflare Blog", "https://blog.cloudflare.com/rss/"),
     ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/"),
     ("MIT Tech Review AI", "https://www.technologyreview.com/topic/artificial-intelligence/feed"),
     ("The Verge AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"),
@@ -44,6 +46,7 @@ FREE_FEEDS: list[tuple[str, str]] = [
     ("Simon Willison", "https://simonwillison.net/atom/everything/"),
     ("arXiv cs.AI", "https://export.arxiv.org/api/query?search_query=cat:cs.AI&sortBy=submittedDate&sortOrder=descending&max_results=8"),
     ("arXiv cs.CL", "https://export.arxiv.org/api/query?search_query=cat:cs.CL&sortBy=submittedDate&sortOrder=descending&max_results=8"),
+    ("arXiv cs.RO", "https://export.arxiv.org/api/query?search_query=cat:cs.RO&sortBy=submittedDate&sortOrder=descending&max_results=6"),
 ]
 
 HN_API = "https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story&numericFilters=points>25&hitsPerPage=12"
@@ -265,16 +268,17 @@ def build_generation_prompt(
 """
 
 
-def generate_today_briefing(force: bool = False) -> None:
+def generate_today_briefing(force: bool = False, test_preview: bool = False) -> None:
     now_kst = datetime.now(timezone.utc).astimezone(KST)
-    date_iso = now_kst.strftime("%Y-%m-%d")
-    date_compact = now_kst.strftime("%Y%m%d")
+    base_date_iso = now_kst.strftime("%Y-%m-%d")
+    date_iso = f"{base_date_iso}-api-test" if test_preview else base_date_iso
+    date_compact = now_kst.strftime("%Y%m%d") + ("_api_test" if test_preview else "")
     day_dir = BRIEFINGS_DIR / date_iso
     png_path = day_dir / f"ai_daily_briefing_{date_compact}.png"
     html_path = day_dir / "briefing.html"
     meta_path = day_dir / "meta.json"
 
-    if not force and html_path.exists() and png_path.exists():
+    if not force and not test_preview and html_path.exists() and png_path.exists():
         print(f"[SKIP] Briefing for {date_iso} already exists ({png_path.name}). Use --force to regenerate.")
         return
 
@@ -292,7 +296,7 @@ def generate_today_briefing(force: bool = False) -> None:
     feedback = ""
     last_err: Exception | None = None
     for attempt in range(1, 4):
-        print(f"[GEN] Attempt {attempt}/3 using model={model} (google_search={use_search})")
+        print(f"[GEN] Attempt {attempt}/3 using model={model} (google_search={use_search}, test_preview={test_preview})")
         prompt = build_generation_prompt(now_kst, candidates, recent_titles, feedback=feedback)
         raw = call_gemini_free(prompt, model=model, use_google_search=use_search)
         try:
@@ -307,11 +311,12 @@ def generate_today_briefing(force: bool = False) -> None:
             print(f"[QA PASS] {png_path.name}: {qa}")
 
             weekday_ko = WEEKDAYS_KO[now_kst.weekday()]
+            suffix = " · API 테스트" if test_preview else ""
             meta = {
                 "date": date_iso,
-                "date_label": payload.get("date_label") or now_kst.strftime(f"%Y. %m. %d ({weekday_ko})"),
-                "headline": payload.get("headline") or now_kst.strftime(f"%Y년 %m월 %d일({weekday_ko}) AI 연구·기술 데일리 브리핑"),
-                "origin": f"GitHub Actions ({model})",
+                "date_label": (payload.get("date_label") or now_kst.strftime(f"%Y. %m. %d ({weekday_ko})")) + suffix,
+                "headline": (payload.get("headline") or now_kst.strftime(f"%Y년 %m월 %d일({weekday_ko}) AI 연구·기술 데일리 브리핑")) + suffix,
+                "origin": f"GitHub Actions 무료 API ({model})",
                 "png": f"briefings/{date_iso}/{png_path.name}",
                 "html": f"briefings/{date_iso}/briefing.html",
                 "titles": payload.get("titles", []),
@@ -330,7 +335,7 @@ def generate_today_briefing(force: bool = False) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["auto", "render_only", "force_generate"], default="auto")
+    parser.add_argument("--mode", choices=["auto", "render_only", "force_generate", "test_preview"], default="auto")
     args = parser.parse_args()
 
     # 1) Render any existing HTML briefings missing a PNG (e.g., imported Gemini briefings)
@@ -343,6 +348,10 @@ def main() -> None:
         if not os.getenv("GEMINI_API_KEY", "").strip():
             sys.exit("ERROR: GEMINI_API_KEY secret is required for force_generate mode.")
         generate_today_briefing(force=True)
+    elif args.mode == "test_preview":
+        if not os.getenv("GEMINI_API_KEY", "").strip():
+            sys.exit("ERROR: GEMINI_API_KEY secret is required for test_preview mode.")
+        generate_today_briefing(force=True, test_preview=True)
 
     # 3) Always rebuild master archive index
     rebuild_index()
