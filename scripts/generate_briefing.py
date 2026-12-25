@@ -1,0 +1,352 @@
+#!/usr/bin/env python3
+"""
+Daily AI Research & Tech PNG Briefing Generator (100% Free Tier / $0).
+1) Collects fresh 24h-48h AI news/papers from free public RSS/Atom/HN/arXiv feeds
+2) Calls Gemini API free tier (`gemini-4-hydrogen` via official `google-genai` SDK)
+   using the user's exact Gemini Scheduled Action prompt & 720x1280 HTML/SVG design
+3) Renders 1080x1920 single-page PNG via WeasyPrint + pypdfium2 + pixel QA
+4) Archives HTML, PNG, metadata, and updates `data/briefings.json`
+"""
+
+from __future__ import annotations
+
+import argparse
+import email.utils
+import html as html_lib
+import json
+import os
+import re
+import ssl
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+from render_png import BRIEFINGS_DIR, DATA_DIR, KST, ROOT_DIR, rebuild_index, render_html_to_png, render_missing_pngs
+
+PROMPT_PATH = ROOT_DIR / "prompts" / "daily_briefing_prompt.txt"
+REFERENCE_HTML_PATH = BRIEFINGS_DIR / "2026-12-25" / "briefing.html"
+
+WEEKDAYS_KO = ["월", "화", "수", "목", "금", "토", "일"]
+USER_AGENT = "AI-Briefing-Hub/2.0 (+https://github.com/dorlenddl792-hub/ai-briefing-hub)"
+
+FREE_FEEDS: list[tuple[str, str]] = [
+    ("OpenAI News", "https://openai.com/news/rss.xml"),
+    ("Google DeepMind", "https://deepmind.google/blog/rss.xml"),
+    ("Google AI Blog", "https://blog.google/technology/ai/rss/"),
+    ("Hugging Face Blog", "https://huggingface.co/blog/feed.xml"),
+    ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/"),
+    ("MIT Tech Review AI", "https://www.technologyreview.com/topic/artificial-intelligence/feed"),
+    ("The Verge AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"),
+    ("VentureBeat AI", "https://venturebeat.com/category/ai/feed/"),
+    ("Simon Willison", "https://simonwillison.net/atom/everything/"),
+    ("arXiv cs.AI", "https://export.arxiv.org/api/query?search_query=cat:cs.AI&sortBy=submittedDate&sortOrder=descending&max_results=8"),
+    ("arXiv cs.CL", "https://export.arxiv.org/api/query?search_query=cat:cs.CL&sortBy=submittedDate&sortOrder=descending&max_results=8"),
+]
+
+HN_API = "https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story&numericFilters=points>25&hitsPerPage=12"
+
+
+def fetch_bytes(url: str, timeout: int = 16) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    ctx = ssl.create_default_context()
+    with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+        return resp.read()
+
+
+def clean_str(raw: str | None, max_len: int = 260) -> str:
+    if not raw:
+        return ""
+    s = html_lib.unescape(raw)
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s[:max_len]
+
+
+def local_tag(tag: str) -> str:
+    return tag.split("}", 1)[1].lower() if "}" in tag else tag.lower()
+
+
+def parse_dt(raw: str | None) -> datetime:
+    now = datetime.now(timezone.utc)
+    if not raw:
+        return now
+    raw = raw.strip()
+    try:
+        dt = email.utils.parsedate_to_datetime(raw)
+        return (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
+    except Exception:
+        pass
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        return (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
+    except Exception:
+        return now
+
+
+def collect_fresh_candidates() -> list[dict[str, str]]:
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=72)
+    items: list[dict[str, str]] = []
+
+    for name, url in FREE_FEEDS:
+        try:
+            root = ET.fromstring(fetch_bytes(url))
+            nodes = [el for el in root.iter() if local_tag(el.tag) in ("item", "entry")]
+            count = 0
+            for n in nodes[:8]:
+                title = ""
+                summary = ""
+                link = ""
+                pub = ""
+                for ch in n:
+                    t = local_tag(ch.tag)
+                    if t == "title" and not title:
+                        title = clean_str(ch.text, 160)
+                    elif t in ("description", "summary", "content") and not summary:
+                        summary = clean_str(ch.text, 280)
+                    elif t == "link" and not link:
+                        link = (ch.attrib.get("href") or ch.text or "").strip()
+                    elif t in ("pubdate", "published", "updated", "date") and not pub:
+                        pub = (ch.text or "").strip()
+                dt = parse_dt(pub)
+                if title and dt >= cutoff:
+                    items.append(
+                        {
+                            "source": name,
+                            "published_utc": dt.strftime("%Y-%m-%d %H:%M UTC"),
+                            "title": title,
+                            "summary": summary,
+                            "url": link,
+                        }
+                    )
+                    count += 1
+            print(f"[FEED OK] {name}: {count} recent items")
+        except Exception as exc:
+            print(f"[FEED WARN] {name}: {exc}")
+
+    try:
+        payload = json.loads(fetch_bytes(HN_API).decode("utf-8", errors="replace"))
+        for hit in payload.get("hits", [])[:8]:
+            title = clean_str(hit.get("title"), 160)
+            if title:
+                items.append(
+                    {
+                        "source": "Hacker News",
+                        "published_utc": (hit.get("created_at") or "")[:16].replace("T", " "),
+                        "title": title,
+                        "summary": f"points={hit.get('points', 0)}, comments={hit.get('num_comments', 0)}",
+                        "url": hit.get("url") or f"https://news.ycombinator.com/item?id={hit.get('objectID', '')}",
+                    }
+                )
+        print("[FEED OK] Hacker News AI")
+    except Exception as exc:
+        print(f"[FEED WARN] Hacker News: {exc}")
+
+    items.sort(key=lambda x: x["published_utc"], reverse=True)
+    return items[:65]
+
+
+def get_recent_titles(days: int = 5) -> list[str]:
+    idx_path = DATA_DIR / "briefings.json"
+    if not idx_path.exists():
+        return []
+    try:
+        data = json.loads(idx_path.read_text(encoding="utf-8"))
+        titles: list[str] = []
+        for entry in data.get("briefings", [])[:days]:
+            date_s = entry.get("date", "")
+            for t in entry.get("titles", []):
+                titles.append(f"[{date_s}] {t}")
+        return titles
+    except Exception:
+        return []
+
+
+def extract_json_object(text: str) -> dict[str, Any]:
+    cleaned = text.strip()
+    fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", cleaned, flags=re.DOTALL)
+    if fence:
+        cleaned = fence.group(1)
+    else:
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start != -1 and end != -1 and end > start:
+            cleaned = cleaned[start : end + 1]
+    return json.loads(cleaned)
+
+
+def call_gemini_free(prompt: str, model: str, use_google_search: bool = False) -> str:
+    from google import genai
+
+    client = genai.Client()
+    kwargs: dict[str, Any] = {
+        "model": model,
+        "input": prompt,
+    }
+    if use_google_search:
+        kwargs["tools"] = [{"type": "google_search"}]
+
+    interaction = client.interactions.create(**kwargs)
+    output_text = getattr(interaction, "output_text", None)
+    if not output_text:
+        # Fallback extraction from steps
+        parts: list[str] = []
+        for step in getattr(interaction, "steps", []) or []:
+            if getattr(step, "type", "") == "model_output":
+                for block in getattr(step, "content", []) or []:
+                    if getattr(block, "type", "") == "text" and getattr(block, "text", None):
+                        parts.append(block.text)
+        output_text = "\n".join(parts)
+    if not output_text:
+        raise RuntimeError("Gemini returned empty output_text.")
+    return output_text
+
+
+def build_generation_prompt(
+    today_kst: datetime,
+    candidates: list[dict[str, str]],
+    recent_titles: list[str],
+    feedback: str = "",
+) -> str:
+    user_prompt = PROMPT_PATH.read_text(encoding="utf-8").strip()
+    ref_html = REFERENCE_HTML_PATH.read_text(encoding="utf-8") if REFERENCE_HTML_PATH.exists() else ""
+
+    weekday_ko = WEEKDAYS_KO[today_kst.weekday()]
+    date_dot = today_kst.strftime(f"%Y. %m. %d ({weekday_ko})")
+    date_ko = today_kst.strftime(f"%Y년 %m월 %d일({weekday_ko})")
+
+    recent_block = "\n".join(f"- {t}" for t in recent_titles) if recent_titles else "- 없음"
+    cand_lines = "\n".join(
+        f"- [{c['source']} | {c['published_utc']}] {c['title']} :: {c['summary']} ({c['url']})"
+        for c in candidates
+    )
+
+    feedback_block = (
+        f"\n[이전 시안 렌더링 QA 오류 — 반드시 수정]\n{feedback}\n"
+        "카드 패딩/높이·SVG 높이를 미세 조정해 720px×1280px 정확히 1페이지 안에 들어가고 하단 footer와 충분한 여백(>=24px)을 유지하세요.\n"
+        if feedback
+        else ""
+    )
+
+    return f"""당신은 '일일 AI 연구·기술 PNG 브리핑' 편집장입니다.
+오늘 기준일: {date_ko} (표기: {date_dot})
+
+[사용자 원본 예약 지시사항 — 최우선 준수]
+{user_prompt}
+
+[직전 브리핑 기출 목록 — 중복 제외 필수]
+{recent_block}
+
+[최근 24~72시간 실시간 수집 후보 기사·논문 목록 — 반드시 실제 사실과 수치만 사용]
+{cand_lines}
+
+[HTML/CSS/SVG 디자인 절대 기준 템플릿 (720px × 1280px, scale=2 시 1080×1920)]
+아래 참조 HTML의 스타일 구조(@page 720px 1280px, #F6F8FB 배경, Noto Sans CJK KR, 4개 컬러 보더 카드, 하단 고정 footer, 카드당 맞춤형 SVG/HTML 인포그래픽 + 2~3문장 정량 해설)를 정확히 계승하되, 각 카드의 SVG/HTML 그래픽은 오늘 선정된 4건의 데이터 성격에 맞게 매번 다르게 설계하세요.
+주의: 외부 이미지/폰트 CDN 링크 없이 오직 인라인 CSS/SVG + `Noto Sans CJK KR`만 사용하세요.
+```html
+{ref_html}
+```
+{feedback_block}
+
+[출력 형식 — 오직 순수 JSON 객체 1개만 반환]
+{{
+  "date_label": "{date_dot}",
+  "headline": "{date_ko} AI 연구·기술 데일리 브리핑",
+  "titles": ["1. ...", "2. ...", "3. ...", "4. ..."],
+  "notes": [
+    "핵심 출처 및 보충 검증 조건 1줄",
+    "핵심 출처 및 보충 검증 조건 2줄"
+  ],
+  "sources": "출처1 · 출처2 · 출처3 · 출처4",
+  "html": "<!DOCTYPE html>...완성된 단일 HTML 문자열..."
+}}
+"""
+
+
+def generate_today_briefing(force: bool = False) -> None:
+    now_kst = datetime.now(timezone.utc).astimezone(KST)
+    date_iso = now_kst.strftime("%Y-%m-%d")
+    date_compact = now_kst.strftime("%Y%m%d")
+    day_dir = BRIEFINGS_DIR / date_iso
+    png_path = day_dir / f"ai_daily_briefing_{date_compact}.png"
+    html_path = day_dir / "briefing.html"
+    meta_path = day_dir / "meta.json"
+
+    if not force and html_path.exists() and png_path.exists():
+        print(f"[SKIP] Briefing for {date_iso} already exists ({png_path.name}). Use --force to regenerate.")
+        return
+
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        print("[INFO] GEMINI_API_KEY is not set. Skipping new AI generation; rendering any missing PNGs only.")
+        return
+
+    model = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip() or "gemini-4-hydrogen"
+    use_search = os.getenv("USE_GOOGLE_SEARCH", "false").lower() == "true"
+
+    candidates = collect_fresh_candidates()
+    recent_titles = get_recent_titles(days=5)
+
+    feedback = ""
+    last_err: Exception | None = None
+    for attempt in range(1, 4):
+        print(f"[GEN] Attempt {attempt}/3 using model={model} (google_search={use_search})")
+        prompt = build_generation_prompt(now_kst, candidates, recent_titles, feedback=feedback)
+        raw = call_gemini_free(prompt, model=model, use_google_search=use_search)
+        try:
+            payload = extract_json_object(raw)
+            html_str = payload["html"]
+            if "<!DOCTYPE html>" not in html_str and "<html" not in html_str:
+                raise ValueError("Returned html field is not a complete HTML document.")
+
+            day_dir.mkdir(parents=True, exist_ok=True)
+            html_path.write_text(html_str, encoding="utf-8")
+            qa = render_html_to_png(html_path, png_path, strict_qa=True)
+            print(f"[QA PASS] {png_path.name}: {qa}")
+
+            weekday_ko = WEEKDAYS_KO[now_kst.weekday()]
+            meta = {
+                "date": date_iso,
+                "date_label": payload.get("date_label") or now_kst.strftime(f"%Y. %m. %d ({weekday_ko})"),
+                "headline": payload.get("headline") or now_kst.strftime(f"%Y년 %m월 %d일({weekday_ko}) AI 연구·기술 데일리 브리핑"),
+                "origin": f"GitHub Actions ({model})",
+                "png": f"briefings/{date_iso}/{png_path.name}",
+                "html": f"briefings/{date_iso}/briefing.html",
+                "titles": payload.get("titles", []),
+                "notes": payload.get("notes", []),
+                "sources": payload.get("sources", ""),
+            }
+            meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+            return
+        except Exception as exc:
+            last_err = exc
+            feedback = str(exc)
+            print(f"[QA RETRY] Attempt {attempt} failed: {exc}")
+
+    raise RuntimeError(f"Failed to generate passing 1080x1920 briefing after 3 attempts: {last_err}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", choices=["auto", "render_only", "force_generate"], default="auto")
+    args = parser.parse_args()
+
+    # 1) Render any existing HTML briefings missing a PNG (e.g., imported Gemini briefings)
+    render_missing_pngs()
+
+    # 2) Generate today's new briefing if requested & GEMINI_API_KEY is available
+    if args.mode == "auto":
+        generate_today_briefing(force=False)
+    elif args.mode == "force_generate":
+        if not os.getenv("GEMINI_API_KEY", "").strip():
+            sys.exit("ERROR: GEMINI_API_KEY secret is required for force_generate mode.")
+        generate_today_briefing(force=True)
+
+    # 3) Always rebuild master archive index
+    rebuild_index()
+
+
+if __name__ == "__main__":
+    main()

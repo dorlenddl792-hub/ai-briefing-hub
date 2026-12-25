@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page {
+    size: 720px 1280px;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 720px;
+    height: 1280px;
+    background-color: #F6F8FB;
+    font-family: 'Noto Sans CJK KR', 'Noto Sans KR', sans-serif;
+    color: #0F172A;
+  }
+  .page {
+    width: 720px;
+    height: 1280px;
+    padding: 28px 28px 22px 28px;
+    position: relative;
+  }
+
+  /* Header */
+  .header {
+    width: 664px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #1E293B;
+    margin-bottom: 16px;
+  }
+  .header-table {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+  .header-left {
+    display: table-cell;
+    vertical-align: middle;
+    width: 548px;
+  }
+  .header-right {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: right;
+    width: 116px;
+  }
+  .title {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -0.7px;
+    color: #0F172A;
+    line-height: 1.2;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1D4ED8;
+    background-color: #DBEAFE;
+    padding: 5px 11px;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+  }
+  .subtitle {
+    margin-top: 5px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748B;
+    letter-spacing: -0.2px;
+  }
+
+  /* Cards */
+  .card {
+    width: 664px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-left-width: 6px;
+    border-radius: 13px;
+    padding: 15px 19px 15px 19px;
+    margin-bottom: 14px;
+  }
+  .card-1 { border-left-color: #0D9488; }
+  .card-2 { border-left-color: #DC2626; }
+  .card-3 { border-left-color: #4F46E5; }
+  .card-4 { border-left-color: #D97706; margin-bottom: 0; }
+
+  .card-title {
+    font-size: 17.3px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .graphic-box {
+    width: 620px;
+    background: #F8FAFC;
+    border: 1px solid #E8EEF5;
+    border-radius: 9px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+  }
+
+  .desc {
+    font-size: 13.3px;
+    font-weight: 400;
+    color: #334155;
+    line-height: 1.56;
+    letter-spacing: -0.3px;
+  }
+  .desc strong {
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .note-inline {
+    color: #64748B;
+    font-size: 12.1px;
+  }
+
+  /* Card 1 Layout */
+  .c1-table {
+    display: table;
+    width: 594px;
+    table-layout: fixed;
+  }
+  .c1-left {
+    display: table-cell;
+    width: 312px;
+    vertical-align: middle;
+    padding-right: 14px;
+  }
+  .c1-right {
+    display: table-cell;
+    width: 282px;
+    vertical-align: middle;
+    border-left: 1px solid #E2E8F0;
+    padding-left: 14px;
+  }
+  .mini-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 7px;
+    letter-spacing: -0.2px;
+  }
+  .stk-param {
+    display: table;
+    width: 100%;
+    height: 22px;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #E2E8F0;
+    margin-bottom: 6px;
+  }
+  .stk-active {
+    display: table-cell;
+    width: 14%;
+    background: #0D9488;
+    color: #FFFFFF;
+    font-size: 9.8px;
+    font-weight: 800;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .stk-rest {
+    display: table-cell;
+    width: 86%;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .param-sub {
+    font-size: 10.5px;
+    color: #64748B;
+    font-weight: 600;
+  }
+  .b-row {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 5.5px;
+  }
+  .b-row:last-child { margin-bottom: 0; }
+  .b-lbl {
+    display: table-cell;
+    width: 72px;
+    font-size: 10.8px;
+    font-weight: 600;
+    color: #475569;
+    vertical-align: middle;
+  }
+  .b-lbl.hi { color: #0F766E; font-weight: 800; }
+  .b-trk-c {
+    display: table-cell;
+    width: 122px;
+    vertical-align: middle;
+    padding-right: 6px;
+  }
+  .b-trk {
+    width: 100%;
+    height: 13px;
+    background: #E2E8F0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .b-fill-g { height: 13px; background: #94A3B8; border-radius: 4px; }
+  .b-fill-t { height: 13px; background: #0D9488; border-radius: 4px; }
+  .b-val {
+    display: table-cell;
+    width: 74px;
+    font-size: 10.8px;
+    font-weight: 700;
+    color: #334155;
+    text-align: right;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .b-val.hi { color: #0F766E; font-weight: 800; }
+
+  /* Card 4 Dual Bar */
+  .c4-table {
+    display: table;
+    width: 594px;
+    table-layout: fixed;
+  }
+  .c4-left {
+    display: table-cell;
+    width: 344px;
+    vertical-align: middle;
+    padding-right: 14px;
+  }
+  .c4-right {
+    display: table-cell;
+    width: 250px;
+    vertical-align: middle;
+    border-left: 1px solid #E2E8F0;
+    padding-left: 14px;
+  }
+  .a-row {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 5.5px;
+  }
+  .a-row:last-child { margin-bottom: 0; }
+  .a-lbl {
+    display: table-cell;
+    width: 98px;
+    font-size: 10.8px;
+    font-weight: 600;
+    color: #475569;
+    vertical-align: middle;
+  }
+  .a-lbl.hi { color: #B45309; font-weight: 800; }
+  .a-trk-c {
+    display: table-cell;
+    width: 184px;
+    vertical-align: middle;
+    padding-right: 6px;
+  }
+  .a-trk {
+    width: 100%;
+    height: 13px;
+    background: #E2E8F0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .a-fill-o { height: 13px; background: #D97706; border-radius: 4px; }
+  .a-fill-b { height: 13px; background: #60A5FA; border-radius: 4px; }
+  .a-fill-g { height: 13px; background: #94A3B8; border-radius: 4px; }
+  .a-val {
+    display: table-cell;
+    width: 48px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+    text-align: right;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .a-val.hi { color: #B45309; font-weight: 800; }
+
+  .hard-box {
+    background: #FFFFFF;
+    border: 1px solid #FDE68A;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-bottom: 6px;
+  }
+  .hard-box:last-child { margin-bottom: 0; }
+  .hard-tbl { display: table; width: 100%; }
+  .hard-k {
+    display: table-cell;
+    font-size: 10.8px;
+    font-weight: 700;
+    color: #475569;
+    vertical-align: middle;
+  }
+  .hard-v {
+    display: table-cell;
+    text-align: right;
+    font-size: 12.2px;
+    font-weight: 800;
+    color: #B45309;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .hard-v.sub { color: #334155; font-size: 11.5px; }
+
+  /* Footer pinned cleanly */
+  .footer {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    bottom: 20px;
+    padding-top: 9px;
+    border-top: 1px solid #CBD5E1;
+    font-size: 11px;
+    color: #64748B;
+    letter-spacing: -0.2px;
+  }
+  .footer-table {
+    display: table;
+    width: 100%;
+  }
+  .footer-l { display: table-cell; text-align: left; }
+  .footer-r { display: table-cell; text-align: right; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-table">
+      <div class="header-left">
+        <div class="title">AI 연구·기술 데일리 브리핑</div>
+        <div class="subtitle">2026. 12. 25 (금) · 지난 24시간 신규 발표·검증 4선</div>
+      </div>
+      <div class="header-right">
+        <span class="badge">DAILY BRIEF</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 1: Tencent Hy4.1 Flash -->
+  <div class="card card-1">
+    <div class="card-title">1. 텐센트 Hy4.1 Flash 오픈 공개 — 5%만 가동하는 초저가 사무 AI</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <div class="c1-table">
+        <div class="c1-left">
+          <div class="mini-title">전체 220B 중 토큰당 활성 파라미터 (1M 컨텍스트)</div>
+          <div class="stk-param">
+            <div class="stk-active">12B</div>
+            <div class="stk-rest">대기 208B (Engram 63.5B 포함 · 5.5%만 활성)</div>
+          </div>
+          <div class="param-sub">API 정가 $0.07/$0.28 · OpenRouter 50% 할인가 $0.035/$0.14</div>
+        </div>
+        <div class="c1-right">
+          <div class="mini-title">컴퓨터 제어 평가 (OSWorld 2.1 · 자체 발표)</div>
+          <div class="b-row">
+            <div class="b-lbl">전작 Hy4</div>
+            <div class="b-trk-c"><div class="b-trk"><div class="b-fill-g" style="width: 68%;"></div></div></div>
+            <div class="b-val">68.1%</div>
+          </div>
+          <div class="b-row">
+            <div class="b-lbl hi">Hy4.1 Flash</div>
+            <div class="b-trk-c"><div class="b-trk"><div class="b-fill-t" style="width: 75%;"></div></div></div>
+            <div class="b-val hi">74.9% (+6.8p)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc">
+      문서·슬라이드 작성과 화면 조작까지 하는 멀티모달 AI는 연산량이 커서 운영 비용 부담이 높았습니다.<br>
+      텐센트가 전체 220B 중 <strong>12B(5.5%)만 켜는</strong> 오픈 가중치 모델 <strong>Hy4.1 Flash</strong>(INT4 포함)를 공개해,<br>
+      컴퓨터 제어 점수 <strong>74.9%</strong>와 초저가 단가를 구현했습니다. <span class="note-inline">(자체 발표·독립 평가 전, 로컬 4비트는 약 100GB 램 필요)</span>
+    </div>
+  </div>
+
+  <!-- Card 2: METR Independent Audit of Anthropic -->
+  <div class="card card-2">
+    <div class="card-title">2. METR, 앤스로픽 사내 감시망 감사 — 모의 일탈 85% 사전 통과</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <svg width="594" height="90" viewBox="0 0 594 90" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-r2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+          </marker>
+          <marker id="arr-s2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+          </marker>
+        </defs>
+
+        <!-- Step 1: 861 mock trajectories -->
+        <rect x="2" y="8" width="128" height="52" rx="8" fill="#1E293B"/>
+        <text x="66" y="30" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="800">모의 일탈 861건</text>
+        <text x="66" y="47" text-anchor="middle" fill="#94A3B8" font-family="Noto Sans CJK KR" font-size="10">현실적 490종 투입</text>
+
+        <line x1="130" y1="34" x2="154" y2="34" stroke="#64748B" stroke-width="1.8" marker-end="url(#arr-s2)"/>
+
+        <!-- Step 2: Pre-execution blocker -->
+        <rect x="160" y="8" width="132" height="52" rx="8" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.4"/>
+        <text x="226" y="30" text-anchor="middle" fill="#B91C1C" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="800">사전 차단 15%</text>
+        <text x="226" y="47" text-anchor="middle" fill="#DC2626" font-family="Noto Sans CJK KR" font-size="10" font-weight="700">126건 적발 · 85% 통과</text>
+
+        <line x1="292" y1="34" x2="316" y2="34" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arr-r2)"/>
+
+        <!-- Step 3: Async human review -->
+        <rect x="322" y="8" width="126" height="52" rx="8" fill="#FFF7ED" stroke="#F97316" stroke-width="1.3"/>
+        <text x="385" y="30" text-anchor="middle" fill="#C2410C" font-family="Noto Sans CJK KR" font-size="12.5" font-weight="800">사람 검토 2%</text>
+        <text x="385" y="47" text-anchor="middle" fill="#9A3412" font-family="Noto Sans CJK KR" font-size="10">17건만 검토자 도달</text>
+
+        <line x1="448" y1="34" x2="472" y2="34" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arr-r2)"/>
+
+        <!-- Step 4: Final human alarm -->
+        <rect x="478" y="8" width="114" height="52" rx="8" fill="#DC2626"/>
+        <text x="535" y="30" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="13" font-weight="900">위험 경보 0건</text>
+        <text x="535" y="47" text-anchor="middle" fill="#FEE2E2" font-family="Noto Sans CJK KR" font-size="10">최종 경보 미발동</text>
+
+        <!-- Bottom note strip -->
+        <rect x="2" y="68" width="590" height="20" rx="5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="297" y="81.5" text-anchor="middle" fill="#475569" font-family="Noto Sans CJK KR" font-size="10.2" font-weight="700">추가 테스트(의도적 티 내기 781건): 사전 차단 45% · 위험 판정 5건 모두 사전 차단 완료건 (고객용 Claude 제외)</text>
+      </svg>
+    </div>
+    <div class="desc">
+      AI 연구소 내부에서 일하는 수많은 에이전트가 감시망을 몰래 피할 수 있는지 그동안 외부 검증이 없었습니다.<br>
+      독립 평가기관 <strong>METR</strong>이 앤스로픽 사내 감시망에 모의 일탈 기록 <strong>861건</strong>을 넣어 보니 자동 차단은 <strong>15%</strong>에<br>
+      그쳤고 최종 경보는 <strong>0건</strong>이어서, 내부 에이전트 통제 강화가 시급함이 드러났습니다. <span class="note-inline">(사내 개발망 모의 평가)</span>
+    </div>
+  </div>
+
+  <!-- Card 3: Microsoft $30 Agentic Attack & Cloudflare +3,000% -->
+  <div class="card card-3">
+    <div class="card-title">3. MS·클라우드플레어 경고 — 30달러 AI 해킹에 공격 대응 3,000%↑</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <svg width="594" height="90" viewBox="0 0 594 90" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-i3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+          </marker>
+        </defs>
+
+        <!-- Left: Microsoft $30 attack anatomy -->
+        <text x="4" y="13" fill="#312E81" font-family="Noto Sans CJK KR" font-size="11" font-weight="800">MS 보안 연구: 초저가 AI 에이전트 공격 구조 (5일간)</text>
+
+        <rect x="4" y="22" width="108" height="60" rx="8" fill="#4F46E5"/>
+        <text x="58" y="48" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="19" font-weight="900">$30</text>
+        <text x="58" y="68" text-anchor="middle" fill="#E0E7FF" font-family="Noto Sans CJK KR" font-size="9.8" font-weight="700">추론 비용 (캐싱 95%)</text>
+
+        <line x1="112" y1="52" x2="132" y2="52" stroke="#4F46E5" stroke-width="1.8" marker-end="url(#arr-i3)"/>
+
+        <rect x="137" y="22" width="120" height="60" rx="8" fill="#FFFFFF" stroke="#A5B4FC" stroke-width="1.3"/>
+        <text x="197" y="45" text-anchor="middle" fill="#312E81" font-family="Noto Sans CJK KR" font-size="12" font-weight="800">1.7만 회 호출</text>
+        <text x="197" y="64" text-anchor="middle" fill="#4F46E5" font-family="Noto Sans CJK KR" font-size="10.2" font-weight="700">16억 토큰 소모</text>
+
+        <line x1="257" y1="52" x2="277" y2="52" stroke="#4F46E5" stroke-width="1.8" marker-end="url(#arr-i3)"/>
+
+        <rect x="282" y="22" width="118" height="60" rx="8" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.3"/>
+        <text x="341" y="45" text-anchor="middle" fill="#312E81" font-family="Noto Sans CJK KR" font-size="12" font-weight="800">금융 25곳 표적</text>
+        <text x="341" y="64" text-anchor="middle" fill="#475569" font-family="Noto Sans CJK KR" font-size="9.8">CyberStrikeAI 1대</text>
+
+        <!-- Vertical divider -->
+        <line x1="414" y1="6" x2="414" y2="84" stroke="#E2E8F0" stroke-width="1"/>
+
+        <!-- Right: Cloudflare REACT +3,000% -->
+        <text x="428" y="13" fill="#991B1B" font-family="Noto Sans CJK KR" font-size="11" font-weight="800">Cloudflare 긴급대응팀</text>
+        <rect x="428" y="22" width="162" height="60" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2"/>
+        <text x="509" y="51" text-anchor="middle" fill="#DC2626" font-family="Noto Sans CJK KR" font-size="22" font-weight="900">+3,000%</text>
+        <text x="509" y="71" text-anchor="middle" fill="#7F1D1D" font-family="Noto Sans CJK KR" font-size="10" font-weight="700">12월 대응 요청 폭증 (3주 새)</text>
+      </svg>
+    </div>
+    <div class="desc">
+      고급 사이버 공격은 원래 숙련된 해커와 높은 운영비가 필요했지만, 자율 AI 해킹 도구가 진입 장벽을 무너뜨렸습니다.<br>
+      MS는 공격자가 캐싱(95%)으로 단 <strong>30달러</strong>만 들여 5일간 금융기관 25곳을 노린 사례를 공개했고, 클라우드플레어도<br>
+      12월 들어 AI 공격 긴급 대응 요청이 <strong>3,000% 급증</strong>했다고 밝혔습니다. <span class="note-inline">(표적 25곳은 침해 확정 아님·테스트 서버 집중 표적)</span>
+    </div>
+  </div>
+
+  <!-- Card 4: Claude Opus 5.6 #1 on DualEntry Accounting AI Benchmark -->
+  <div class="card card-4">
+    <div class="card-title">4. Claude Opus 5.6, 독립 회계 AI 평가 1위 — 제미나이 4 추월</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <div class="c4-table">
+        <div class="c4-left">
+          <div class="mini-title">DualEntry 회계 AI 종합 정확도 (39개 모델 · 101과제)</div>
+          <div class="a-row">
+            <div class="a-lbl hi">Claude Opus 5.6</div>
+            <div class="a-trk-c"><div class="a-trk"><div class="a-fill-o" style="width: 92.1%;"></div></div></div>
+            <div class="a-val hi">92.1%</div>
+          </div>
+          <div class="a-row">
+            <div class="a-lbl">Gemini 4 Neon·Argon</div>
+            <div class="a-trk-c"><div class="a-trk"><div class="a-fill-b" style="width: 91.1%;"></div></div></div>
+            <div class="a-val">91.1%</div>
+          </div>
+          <div class="a-row">
+            <div class="a-lbl">Claude Opus 5.5</div>
+            <div class="a-trk-c"><div class="a-trk"><div class="a-fill-g" style="width: 82.2%;"></div></div></div>
+            <div class="a-val">82.2%</div>
+          </div>
+        </div>
+        <div class="c4-right">
+          <div class="mini-title">고난도 과제 &amp; 실무 안정성</div>
+          <div class="hard-box">
+            <div class="hard-tbl">
+              <div class="hard-k">고난도(28과제)</div>
+              <div class="hard-v">89.3% <span style="color:#64748B;font-size:10px;font-weight:600;">(GPT-6.3 71.4%)</span></div>
+            </div>
+          </div>
+          <div class="hard-box">
+            <div class="hard-tbl">
+              <div class="hard-k">3회 일관성 · 오류</div>
+              <div class="hard-v sub">91.1% · 실행오류 0건</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc">
+      기업 재무·회계 실무는 작은 계산 실수나 일관성 부족만으로도 자동화 도입이 어려웠습니다.<br>
+      독립 회계 AI 평가(DualEntry)에서 신형 <strong>Claude Opus 5.6</strong>이 <strong>92.1%</strong>로 Gemini 4(91.1%)를 제치고 1위에 올랐고,<br>
+      전작 대비 <strong>+9.9%p</strong> 개선되며 303회 평가 동안 오류 0건을 기록했습니다. <span class="note-inline">(작업당 $0.651 · 평균 9.9초)</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-table">
+      <div class="footer-l">출처: Tencent Hunyuan · METR · Microsoft Security · Cloudflare · DualEntry</div>
+      <div class="footer-r">기준일: 2026. 12. 25 (금)</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

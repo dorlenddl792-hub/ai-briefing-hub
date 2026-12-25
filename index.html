@@ -3,86 +3,93 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Briefing Hub — Daily Zero-Cost AI Intelligence</title>
+  <title>일일 AI 연구·기술 PNG 브리핑 아카이브</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-badge">FREE · $0</span>
-        <h1>AI Briefing Hub</h1>
-        <p class="subtitle">매일 자동 수집되는 글로벌 AI 공식 발표 · 테크 미디어 · 커뮤니티 · 최신 논문 브리핑</p>
+        <span class="pill">DAILY BRIEF · 1080×1920 PNG</span>
+        <h1>일일 AI 연구·기술 브리핑 아카이브</h1>
       </div>
-      <div class="header-controls">
-        <label class="archive-select-wrap" for="archiveSelect">
-          <span class="control-label">날짜</span>
-          <select id="archiveSelect" aria-label="브리핑 날짜 선택">
-            <option value="latest">최신 브리핑</option>
-          </select>
-        </label>
-        <button id="themeToggle" class="icon-btn" type="button" title="테마 전환">☀️ / 🌙</button>
+      <div class="topbar-actions">
+        <span id="metaStats" class="meta-stats">아카이브 로딩 중…</span>
+        <button id="promptBtn" class="btn-outline" type="button">예약 프롬프트 양식</button>
+        <button id="themeToggle" class="btn-outline" type="button" title="테마 전환">☀️ / 🌙</button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <section class="stats-bar" aria-label="브리핑 요약 지표">
-      <div class="stat-card">
-        <span class="stat-label">마지막 업데이트</span>
-        <strong id="updatedAt" class="stat-value">로딩 중…</strong>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <input id="searchInput" type="search" placeholder="날짜·제목·키워드 검색…" aria-label="브리핑 검색" />
+        <label class="fav-filter">
+          <input id="onlyFav" type="checkbox" />
+          <span>즐겨찾기만</span>
+        </label>
       </div>
-      <div class="stat-card">
-        <span class="stat-label">수집 기사/논문</span>
-        <strong id="totalItems" class="stat-value">-</strong>
+      <div id="archiveList" class="archive-list" role="list">
+        <div class="empty-msg">목록을 불러오는 중입니다…</div>
       </div>
-      <div class="stat-card">
-        <span class="stat-label">정상 수집 소스</span>
-        <strong id="sourcesOk" class="stat-value">-</strong>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">자동 갱신 주기</span>
-        <strong class="stat-value">매일 07:00 KST</strong>
-      </div>
-    </section>
+    </aside>
 
-    <section class="toolbar" aria-label="필터 및 검색">
-      <div class="category-tabs" id="categoryTabs" role="tablist">
-        <button class="tab active" data-category="all" type="button">전체 <span class="count" data-count="all">0</span></button>
-        <button class="tab" data-category="official" type="button">공식 블로그 <span class="count" data-count="official">0</span></button>
-        <button class="tab" data-category="media" type="button">테크 미디어 <span class="count" data-count="media">0</span></button>
-        <button class="tab" data-category="community" type="button">개발자 트렌드 <span class="count" data-count="community">0</span></button>
-        <button class="tab" data-category="papers" type="button">최신 논문 <span class="count" data-count="papers">0</span></button>
+    <main class="viewer">
+      <div id="viewerToolbar" class="viewer-toolbar" hidden>
+        <div>
+          <div id="viewDate" class="view-date"></div>
+          <div id="viewOrigin" class="view-origin"></div>
+        </div>
+        <div class="toolbar-btns">
+          <div class="segmented" role="group" aria-label="보기 형식">
+            <button id="modePng" class="seg-btn active" type="button">PNG 1장</button>
+            <button id="modeHtml" class="seg-btn" type="button">HTML 원본</button>
+          </div>
+          <button id="favBtn" class="btn-outline" type="button">☆ 즐겨찾기</button>
+          <button id="zoomBtn" class="btn-outline" type="button">확대 보기</button>
+          <a id="downloadBtn" class="btn-primary" href="#" download>PNG 저장</a>
+        </div>
       </div>
-      <div class="search-box">
-        <input id="searchInput" type="search" placeholder="키워드 검색 (예: Gemini, OpenAI, Agent, Claude…)" aria-label="키워드 검색" />
-        <button id="clearFilters" class="ghost-btn" type="button" hidden>초기화</button>
-      </div>
-    </section>
 
-    <section class="topics-section" id="topicsSection" hidden>
-      <span class="topics-title">오늘의 핫 키워드</span>
-      <div class="topic-pills" id="topicPills"></div>
-    </section>
+      <section id="stageWrap" class="stage-wrap">
+        <div class="empty-msg">브리핑을 불러오는 중입니다…</div>
+      </section>
 
-    <section class="feed-grid" id="feedGrid" aria-live="polite">
-      <div class="empty-state">브리핑 데이터를 불러오는 중입니다…</div>
-    </section>
+      <section id="notesCard" class="notes-card" hidden>
+        <div class="notes-head">
+          <h2>핵심 출처 및 보충 검증 조건</h2>
+          <button id="copyNotesBtn" class="btn-ghost" type="button">텍스트 복사</button>
+        </div>
+        <ul id="notesList" class="notes-list"></ul>
+        <div id="sourcesLine" class="sources-line"></div>
+      </section>
+    </main>
+  </div>
 
-    <details class="source-health">
-      <summary>데이터 소스 수집 상태 보기</summary>
-      <div id="sourceList" class="source-list"></div>
-    </details>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <p>Powered by GitHub Actions &amp; GitHub Pages · 100% Free Open RSS / Public Feeds (No Paid APIs)</p>
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="modal" hidden>
+    <div class="modal-backdrop" data-close="lightbox"></div>
+    <div class="lightbox-body">
+      <button class="modal-close" type="button" data-close="lightbox" aria-label="닫기">✕</button>
+      <img id="lightboxImg" src="" alt="확대된 AI 브리핑 PNG" />
     </div>
-  </footer>
+  </div>
+
+  <!-- Prompt Modal -->
+  <div id="promptModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="promptModal"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>제미나이 예약 브리핑 원본 프롬프트 (매일 오전 07:00 KST)</h3>
+        <button class="modal-close-inline" type="button" data-close="promptModal">닫기</button>
+      </div>
+      <pre id="promptText" class="prompt-pre">불러오는 중…</pre>
+    </div>
+  </div>
 
   <script src="./app.js" defer></script>
 </body>

@@ -2,9 +2,19 @@ name: Daily AI Briefing Update
 
 on:
   schedule:
-    # 매일 오전 07:00 KST (22:00 UTC) 자동 실행
+    # 매일 오전 07:00 KST (22:00 UTC) 자동 실행 (제미나이 예약 시간과 동일)
     - cron: '0 22 * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: '실행 모드 (auto: 오늘 미생성 시 자동 생성 / render_only: 기존 HTML→PNG 렌더링만 / force_generate: 오늘 브리핑 강제 재생성)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - render_only
+          - force_generate
 
 permissions:
   contents: write
@@ -20,22 +30,37 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install Noto Sans CJK KR & WeasyPrint system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libgdk-pixbuf-2.0-0 libcairo2
+          fc-cache -f
+
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Fetch free daily AI feeds
-        run: python scripts/fetch_briefing.py
+      - name: Install Python dependencies
+        run: pip install --quiet -r requirements.txt
 
-      - name: Commit and push updated briefing data
+      - name: Generate & render 1080x1920 AI PNG briefing
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
+          USE_GOOGLE_SEARCH: ${{ vars.USE_GOOGLE_SEARCH || 'false' }}
+        run: |
+          MODE="${{ github.event.inputs.mode || 'auto' }}"
+          python scripts/generate_briefing.py --mode "$MODE"
+
+      - name: Commit and push updated briefings
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
+          git add briefings/ data/
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore(briefing): update daily AI briefing ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git commit -m "chore(briefing): update daily AI PNG briefing ($(date -u +'%Y-%m-%d %H:%M UTC'))"
             git push origin HEAD:main
           fi

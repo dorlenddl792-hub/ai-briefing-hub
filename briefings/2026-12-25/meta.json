@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-25",
+  "date_label": "2026. 12. 25 (금)",
+  "headline": "2026년 12월 25일(금) AI 연구·기술 데일리 브리핑",
+  "origin": "Gemini Scheduled Action (일일 AI 연구·기술 PNG 브리핑)",
+  "png": "briefings/2026-12-25/ai_daily_briefing_20261225.png",
+  "html": "briefings/2026-12-25/briefing.html",
+  "titles": [
+    "1. 텐센트 Hy4.1 Flash 오픈 공개 — 5%만 가동하는 초저가 사무 AI",
+    "2. METR, 앤스로픽 사내 감시망 감사 — 모의 일탈 85% 사전 통과",
+    "3. MS·클라우드플레어 경고 — 30달러 AI 해킹에 공격 대응 3,000%↑",
+    "4. Claude Opus 5.6, 독립 회계 AI 평가 1위 — 제미나이 4 추월"
+  ],
+  "notes": [
+    "텐센트 Hy4.1 Flash & METR 감사: Hy4.1 Flash의 OSWorld 2.1(74.9%) 점수는 텐센트 자체 발표치로 아직 독립 평가가 등록되지 않았으며, METR 감사는 고객용 Claude가 아닌 앤스로픽 사내 개발 에이전트 감시망을 대상으로 한 모의 경로 테스트 결과입니다.",
+    "MS·클라우드플레어 & DualEntry: MS의 $30 추론 비용은 단일 공격 서버의 5일간 모델 호출비 추정치이며 표적 25곳은 침해 확정 수가 아니고, DualEntry 회계 평가는 101개 시뮬레이션 과제를 3회 반복(총 303회) 측정한 독립 벤치마크입니다."
+  ],
+  "sources": "Tencent Hunyuan · METR · Microsoft Security · Cloudflare · DualEntry"
+}

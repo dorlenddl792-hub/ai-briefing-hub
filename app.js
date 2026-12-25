@@ -1,45 +1,43 @@
 (() => {
+  const FAV_KEY = "ai-briefing-favorites-v1";
+  const THEME_KEY = "ai-briefing-theme-v2";
+
   const state = {
-    data: null,
-    category: "all",
+    briefings: [],
+    selectedDate: null,
+    viewMode: "png",
     query: "",
-    activeTopic: "",
+    onlyFav: false,
+    favorites: new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")),
   };
 
   const els = {
-    updatedAt: document.getElementById("updatedAt"),
-    totalItems: document.getElementById("totalItems"),
-    sourcesOk: document.getElementById("sourcesOk"),
-    categoryTabs: document.getElementById("categoryTabs"),
+    metaStats: document.getElementById("metaStats"),
     searchInput: document.getElementById("searchInput"),
-    clearFilters: document.getElementById("clearFilters"),
-    topicsSection: document.getElementById("topicsSection"),
-    topicPills: document.getElementById("topicPills"),
-    feedGrid: document.getElementById("feedGrid"),
-    sourceList: document.getElementById("sourceList"),
-    archiveSelect: document.getElementById("archiveSelect"),
+    onlyFav: document.getElementById("onlyFav"),
+    archiveList: document.getElementById("archiveList"),
+    viewerToolbar: document.getElementById("viewerToolbar"),
+    viewDate: document.getElementById("viewDate"),
+    viewOrigin: document.getElementById("viewOrigin"),
+    modePng: document.getElementById("modePng"),
+    modeHtml: document.getElementById("modeHtml"),
+    favBtn: document.getElementById("favBtn"),
+    zoomBtn: document.getElementById("zoomBtn"),
+    downloadBtn: document.getElementById("downloadBtn"),
+    stageWrap: document.getElementById("stageWrap"),
+    notesCard: document.getElementById("notesCard"),
+    notesList: document.getElementById("notesList"),
+    sourcesLine: document.getElementById("sourcesLine"),
+    copyNotesBtn: document.getElementById("copyNotesBtn"),
+    lightbox: document.getElementById("lightbox"),
+    lightboxImg: document.getElementById("lightboxImg"),
+    promptBtn: document.getElementById("promptBtn"),
+    promptModal: document.getElementById("promptModal"),
+    promptText: document.getElementById("promptText"),
     themeToggle: document.getElementById("themeToggle"),
   };
 
-  const CATEGORY_LABELS = {
-    official: "공식 블로그",
-    media: "테크 미디어",
-    community: "커뮤니티",
-    papers: "최신 논문",
-  };
-
-  function initTheme() {
-    const saved = localStorage.getItem("ai-briefing-theme");
-    if (saved) document.documentElement.setAttribute("data-theme", saved);
-    els.themeToggle.addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("data-theme");
-      const next = current === "light" ? "dark" : "light";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("ai-briefing-theme", next);
-    });
-  }
-
-  function escapeHtml(str) {
+  function esc(str) {
     return String(str ?? "")
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
@@ -47,172 +45,254 @@
       .replaceAll('"', "&quot;");
   }
 
-  async function loadArchiveIndex() {
-    try {
-      const res = await fetch(`./data/archive_index.json?t=${Date.now()}`);
-      if (!res.ok) return;
-      const idx = await res.json();
-      const dates = idx.dates || [];
-      els.archiveSelect.innerHTML = `<option value="latest">최신 브리핑</option>`;
-      dates.forEach((d) => {
-        const opt = document.createElement("option");
-        opt.value = d;
-        opt.textContent = d;
-        els.archiveSelect.appendChild(opt);
-      });
-    } catch {
-      // ignore archive index error
-    }
+  function saveFavs() {
+    localStorage.setItem(FAV_KEY, JSON.stringify([...state.favorites]));
   }
 
-  async function loadBriefing(target = "latest") {
-    const path =
-      target === "latest"
-        ? `./data/briefing.json?t=${Date.now()}`
-        : `./data/history/${encodeURIComponent(target)}.json`;
-    els.feedGrid.innerHTML = `<div class="empty-state">브리핑 데이터를 불러오는 중입니다…</div>`;
-    try {
-      const res = await fetch(path);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      state.data = await res.json();
-      renderSummary();
-      renderTopics();
-      renderSources();
-      renderFeed();
-    } catch (err) {
-      els.feedGrid.innerHTML = `<div class="empty-state">데이터를 불러오지 못했습니다 (${escapeHtml(err.message)}). GitHub Actions 실행 후 새로고침해 주세요.</div>`;
-    }
-  }
-
-  function renderSummary() {
-    const d = state.data;
-    els.updatedAt.textContent = d.updated_kst || "-";
-    els.totalItems.textContent = `${d.total_items ?? 0}건`;
-    els.sourcesOk.textContent = `${d.sources_ok ?? 0} / ${d.sources_total ?? 0}`;
-
-    const counts = d.category_counts || {};
-    document.querySelectorAll("[data-count]").forEach((node) => {
-      const key = node.getAttribute("data-count");
-      node.textContent = counts[key] ?? 0;
+  function initTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved) document.documentElement.setAttribute("data-theme", saved);
+    els.themeToggle.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(THEME_KEY, next);
     });
   }
 
-  function renderTopics() {
-    const topics = state.data?.trending_topics || [];
-    if (!topics.length) {
-      els.topicsSection.hidden = true;
-      return;
-    }
-    els.topicsSection.hidden = false;
-    els.topicPills.innerHTML = topics
-      .map((t) => {
-        const active = state.activeTopic === t.topic ? " active" : "";
-        return `<button class="topic-pill${active}" type="button" data-topic="${escapeHtml(t.topic)}">#${escapeHtml(t.topic)} (${t.count})</button>`;
-      })
-      .join("");
+  function getSelected() {
+    return state.briefings.find((b) => b.date === state.selectedDate) || null;
   }
 
-  function renderSources() {
-    const sources = state.data?.sources || [];
-    els.sourceList.innerHTML = sources
-      .map((s) => {
-        const cls = s.ok ? "status-ok" : "status-fail";
-        const label = s.ok ? `OK (${s.count}건)` : "FAIL";
-        return `
-          <div class="source-item">
-            <span>${escapeHtml(s.name)}</span>
-            <span class="${cls}" title="${escapeHtml(s.error || "")}">${label}</span>
-          </div>
-        `;
-      })
-      .join("");
-  }
-
-  function renderFeed() {
-    const items = state.data?.items || [];
+  function filteredBriefings() {
     const q = state.query.trim().toLowerCase();
-    const topic = state.activeTopic.toLowerCase();
-
-    const filtered = items.filter((item) => {
-      if (state.category !== "all" && item.category !== state.category) return false;
-      const hay = `${item.title} ${item.summary} ${item.source_name}`.toLowerCase();
-      if (q && !hay.includes(q)) return false;
-      if (topic && !hay.includes(topic)) return false;
-      return true;
+    return state.briefings.filter((b) => {
+      if (state.onlyFav && !state.favorites.has(b.date)) return false;
+      if (!q) return true;
+      const hay = [b.date, b.date_label, b.headline, b.sources, ...(b.titles || []), ...(b.notes || [])]
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
     });
+  }
 
-    els.clearFilters.hidden = !(state.category !== "all" || q || topic);
-
-    if (!filtered.length) {
-      els.feedGrid.innerHTML = `<div class="empty-state">조건에 맞는 브리핑 항목이 없습니다. 필터를 초기화해 보세요.</div>`;
+  function renderList() {
+    const list = filteredBriefings();
+    if (!list.length) {
+      els.archiveList.innerHTML = `<div class="empty-msg">조건에 맞는 브리핑이 없습니다.</div>`;
       return;
     }
-
-    els.feedGrid.innerHTML = filtered
-      .map((item) => {
-        const catClass = `cat-${item.category}`;
-        const catLabel = CATEGORY_LABELS[item.category] || item.category;
+    els.archiveList.innerHTML = list
+      .map((b) => {
+        const active = b.date === state.selectedDate ? " active" : "";
+        const star = state.favorites.has(b.date) ? `<span class="archive-star">★</span>` : "";
+        const titles = (b.titles || []).slice(0, 4).map((t) => `<li>${esc(t)}</li>`).join("");
         return `
-          <a class="card" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
-            <div class="card-meta">
-              <span class="source-tag ${catClass}">${escapeHtml(item.source_name)}</span>
-              <span class="card-date">${escapeHtml(item.published_kst)}</span>
+          <button class="archive-item${active}" type="button" data-date="${esc(b.date)}">
+            <div class="archive-item-top">
+              <span class="archive-date">${esc(b.date_label || b.date)}</span>
+              ${star}
             </div>
-            <h2 class="card-title">${escapeHtml(item.title)}</h2>
-            <p class="card-summary">${escapeHtml(item.summary)}</p>
-            <div class="card-footer">
-              <span>${escapeHtml(catLabel)}</span>
-              <span>원문 보기 ↗</span>
-            </div>
-          </a>
+            <ul class="archive-titles">${titles}</ul>
+          </button>
         `;
       })
       .join("");
+  }
+
+  function scaleHtmlFrame() {
+    const shell = els.stageWrap.querySelector(".html-frame-shell");
+    const frame = els.stageWrap.querySelector(".html-frame");
+    if (!shell || !frame) return;
+    const scale = shell.clientWidth / 720;
+    frame.style.transform = `scale(${scale})`;
+  }
+
+  function renderViewer() {
+    const item = getSelected();
+    if (!item) {
+      els.viewerToolbar.hidden = true;
+      els.notesCard.hidden = true;
+      els.stageWrap.innerHTML = `<div class="empty-msg">왼쪽 목록에서 브리핑 날짜를 선택하세요.</div>`;
+      return;
+    }
+
+    els.viewerToolbar.hidden = false;
+    els.viewDate.textContent = item.headline || item.date_label || item.date;
+    els.viewOrigin.textContent = `생성 출처: ${item.origin || "AI Briefing Hub"} · 기준일 ${item.date_label || item.date}`;
+
+    const isFav = state.favorites.has(item.date);
+    els.favBtn.textContent = isFav ? "★ 즐겨찾기됨" : "☆ 즐겨찾기";
+
+    const canPng = Boolean(item.has_png && item.png);
+    const canHtml = Boolean(item.has_html && item.html);
+    if (state.viewMode === "png" && !canPng && canHtml) {
+      state.viewMode = "html";
+    }
+
+    els.modePng.classList.toggle("active", state.viewMode === "png");
+    els.modeHtml.classList.toggle("active", state.viewMode === "html");
+    els.modePng.disabled = !canPng;
+    els.modeHtml.disabled = !canHtml;
+
+    if (canPng) {
+      const pngUrl = `./${item.png}`;
+      els.downloadBtn.href = pngUrl;
+      els.downloadBtn.setAttribute("download", item.png.split("/").pop());
+      els.downloadBtn.hidden = false;
+      els.zoomBtn.hidden = state.viewMode !== "png";
+    } else {
+      els.downloadBtn.hidden = true;
+      els.zoomBtn.hidden = true;
+    }
+
+    if (state.viewMode === "png" && canPng) {
+      const pngUrl = `./${item.png}?t=${encodeURIComponent(item.date)}`;
+      els.stageWrap.innerHTML = `
+        <img id="activePng" class="briefing-png" src="${esc(pngUrl)}" alt="${esc(item.headline || item.date)}" />
+      `;
+      document.getElementById("activePng")?.addEventListener("click", () => openLightbox(pngUrl));
+    } else if (canHtml) {
+      els.stageWrap.innerHTML = `
+        <div class="html-frame-shell">
+          <iframe class="html-frame" src="./${esc(item.html)}" title="${esc(item.headline || item.date)}"></iframe>
+        </div>
+      `;
+      requestAnimationFrame(scaleHtmlFrame);
+    } else {
+      els.stageWrap.innerHTML = `<div class="empty-msg">이 날짜의 PNG/HTML 파일을 찾을 수 없습니다.</div>`;
+    }
+
+    const notes = item.notes || [];
+    if (notes.length || item.sources) {
+      els.notesCard.hidden = false;
+      els.notesList.innerHTML = notes.map((n) => `<li>${esc(n)}</li>`).join("");
+      els.sourcesLine.textContent = item.sources ? `출처: ${item.sources}` : "";
+    } else {
+      els.notesCard.hidden = true;
+    }
+  }
+
+  function openLightbox(src) {
+    els.lightboxImg.src = src;
+    els.lightbox.hidden = false;
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).hidden = true;
+  }
+
+  async function loadAll() {
+    try {
+      const res = await fetch(`./data/briefings.json?t=${Date.now()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      state.briefings = data.briefings || [];
+      els.metaStats.textContent = `총 ${state.briefings.length}회 저장 · 최근 갱신 ${data.updated_kst || "-"}`;
+
+      const hashDate = location.hash.replace(/^#/, "");
+      if (hashDate && state.briefings.some((b) => b.date === hashDate)) {
+        state.selectedDate = hashDate;
+      } else if (state.briefings.length) {
+        state.selectedDate = state.briefings[0].date;
+      }
+      renderList();
+      renderViewer();
+    } catch (err) {
+      els.archiveList.innerHTML = `<div class="empty-msg">인덱스를 불러오지 못했습니다 (${esc(err.message)}).</div>`;
+      els.stageWrap.innerHTML = `<div class="empty-msg">GitHub Actions 실행 후 새로고침해 주세요.</div>`;
+    }
   }
 
   function bindEvents() {
-    els.categoryTabs.addEventListener("click", (e) => {
-      const btn = e.target.closest(".tab");
+    els.archiveList.addEventListener("click", (e) => {
+      const btn = e.target.closest(".archive-item");
       if (!btn) return;
-      state.category = btn.dataset.category;
-      els.categoryTabs.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-      btn.classList.add("active");
-      renderFeed();
+      state.selectedDate = btn.dataset.date;
+      history.replaceState(null, "", `#${state.selectedDate}`);
+      renderList();
+      renderViewer();
     });
 
     els.searchInput.addEventListener("input", (e) => {
       state.query = e.target.value;
-      renderFeed();
+      renderList();
     });
 
-    els.topicPills.addEventListener("click", (e) => {
-      const pill = e.target.closest(".topic-pill");
-      if (!pill) return;
-      const topic = pill.dataset.topic;
-      state.activeTopic = state.activeTopic === topic ? "" : topic;
-      renderTopics();
-      renderFeed();
+    els.onlyFav.addEventListener("change", (e) => {
+      state.onlyFav = e.target.checked;
+      renderList();
     });
 
-    els.clearFilters.addEventListener("click", () => {
-      state.category = "all";
-      state.query = "";
-      state.activeTopic = "";
-      els.searchInput.value = "";
-      els.categoryTabs.querySelectorAll(".tab").forEach((t) => {
-        t.classList.toggle("active", t.dataset.category === "all");
-      });
-      renderTopics();
-      renderFeed();
+    els.modePng.addEventListener("click", () => {
+      state.viewMode = "png";
+      renderViewer();
     });
 
-    els.archiveSelect.addEventListener("change", (e) => {
-      loadBriefing(e.target.value);
+    els.modeHtml.addEventListener("click", () => {
+      state.viewMode = "html";
+      renderViewer();
     });
+
+    els.favBtn.addEventListener("click", () => {
+      if (!state.selectedDate) return;
+      if (state.favorites.has(state.selectedDate)) state.favorites.delete(state.selectedDate);
+      else state.favorites.add(state.selectedDate);
+      saveFavs();
+      renderList();
+      renderViewer();
+    });
+
+    els.zoomBtn.addEventListener("click", () => {
+      const item = getSelected();
+      if (item?.png) openLightbox(`./${item.png}`);
+    });
+
+    els.copyNotesBtn.addEventListener("click", async () => {
+      const item = getSelected();
+      if (!item) return;
+      const text = [
+        item.headline,
+        ...(item.titles || []),
+        "",
+        ...(item.notes || []).map((n) => `• ${n}`),
+        item.sources ? `출처: ${item.sources}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        els.copyNotesBtn.textContent = "복사 완료 ✓";
+        setTimeout(() => (els.copyNotesBtn.textContent = "텍스트 복사"), 1600);
+      } catch {
+        // ignore clipboard denial
+      }
+    });
+
+    els.promptBtn.addEventListener("click", async () => {
+      els.promptModal.hidden = false;
+      try {
+        const res = await fetch(`./prompts/daily_briefing_prompt.txt?t=${Date.now()}`);
+        els.promptText.textContent = res.ok ? await res.text() : "프롬프트 파일을 찾을 수 없습니다.";
+      } catch {
+        els.promptText.textContent = "프롬프트 파일을 불러오지 못했습니다.";
+      }
+    });
+
+    document.querySelectorAll("[data-close]").forEach((el) => {
+      el.addEventListener("click", () => closeModal(el.getAttribute("data-close")));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeModal("lightbox");
+        closeModal("promptModal");
+      }
+    });
+
+    window.addEventListener("resize", scaleHtmlFrame);
   }
 
   initTheme();
   bindEvents();
-  loadArchiveIndex();
-  loadBriefing("latest");
+  loadAll();
 })();
