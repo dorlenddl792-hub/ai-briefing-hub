@@ -1,7 +1,7 @@
 {
   "date_kst": "2026-12-25",
-  "updated_utc": "2026-12-25T00:40:55.556315+00:00",
-  "updated_kst": "2026-12-25 09:40 KST",
+  "updated_utc": "2026-12-25T00:42:29.368473+00:00",
+  "updated_kst": "2026-12-25 09:42 KST",
   "total_items": 75,
   "sources_ok": 10,
   "sources_total": 10,
@@ -169,24 +169,24 @@
     {
       "title": "Anthropic took $265.62, locked my account 48h later, and refused any refund [pdf]",
       "url": "https://rockdesk.io/Evidence_Packet_TS-01a2a3d0.pdf",
-      "summary": "Hacker News 커뮤니티 화제 글 — 추천 94점 · 댓글 32개",
+      "summary": "Hacker News 커뮤니티 화제 글 — 추천 95점 · 댓글 32개",
       "source_id": "hackernews",
       "source_name": "Hacker News (AI)",
       "category": "community",
       "published_utc": "2026-12-24T22:16:21+00:00",
       "published_kst": "2026-12-25 07:16 KST",
-      "points": 94
+      "points": 95
     },
     {
       "title": "A full 0-click AirDrop chain from a TLS bug",
       "url": "https://calif.io/research/airdrop",
-      "summary": "Hacker News 커뮤니티 화제 글 — 추천 96점 · 댓글 26개",
+      "summary": "Hacker News 커뮤니티 화제 글 — 추천 98점 · 댓글 26개",
       "source_id": "hackernews",
       "source_name": "Hacker News (AI)",
       "category": "community",
       "published_utc": "2026-12-24T21:42:31+00:00",
       "published_kst": "2026-12-25 06:42 KST",
-      "points": 96
+      "points": 98
     },
     {
       "title": "Tell HN: Merry Christmas",
@@ -202,13 +202,13 @@
     {
       "title": "Silicon Valley Is Debating Whether AI Should Rule Us",
       "url": "https://www.theatlantic.com/technology/2026/12/ai-handover-coevolution/689797/",
-      "summary": "Hacker News 커뮤니티 화제 글 — 추천 44점 · 댓글 17개",
+      "summary": "Hacker News 커뮤니티 화제 글 — 추천 45점 · 댓글 17개",
       "source_id": "hackernews",
       "source_name": "Hacker News (AI)",
       "category": "community",
       "published_utc": "2026-12-24T18:55:36+00:00",
       "published_kst": "2026-12-25 03:55 KST",
-      "points": 44
+      "points": 45
     },
     {
       "title": "Meta Has Created a Circular Dead Internet of AI Advertising Hell",
