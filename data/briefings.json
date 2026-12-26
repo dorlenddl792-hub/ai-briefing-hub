@@ -1,8 +1,29 @@
 {
   "hub_title": "일일 AI 연구·기술 PNG 브리핑",
-  "updated_kst": "2026-12-26 16:18 KST",
-  "total_briefings": 5,
+  "updated_kst": "2026-12-26 16:28 KST",
+  "total_briefings": 6,
   "briefings": [
+    {
+      "date": "2026-12-26-api-test",
+      "date_label": "2026. 12. 26 (토) · API 테스트",
+      "headline": "2026년 12월 26일(토) AI 연구·기술 데일리 브리핑 · API 테스트",
+      "origin": "GitHub Actions 무료 API (gemini-4-hydrogen)",
+      "png": "briefings/2026-12-26-api-test/ai_daily_briefing_20261226_api_test.png",
+      "html": "briefings/2026-12-26-api-test/briefing.html",
+      "titles": [
+        "1. Claude Opus 5.6 지능 지수 1위 — 사내선 '과잉 방어' 역풍",
+        "2. LLM이 직접 가중치 짜는 '반복 블록' — 장기 알고리즘 추론",
+        "3. 동급 통제 비교서 '세계-행동 모델'이 기존 로봇 제어 압도",
+        "4. 스킬·메모리·MCP 조합 공격 규명 — 에이전트 단일 방어 한계"
+      ],
+      "notes": [
+        "출처: Artificial Analysis · Simon Willison(Sholto Douglas) · The Verge · arXiv (2612.41432, 2612.41454, 2612.41397)",
+        "검증 조건: 1번은 내부 연구진 발언 및 보도 기준(세부 점수 미공개), 2~4번은 아카이브 초기 연구 논문 초록 기준"
+      ],
+      "sources": "Artificial Analysis · Sholto Douglas · The Verge · arXiv",
+      "has_png": true,
+      "has_html": true
+    },
     {
       "date": "2026-12-26",
       "date_label": "2026. 12. 26 (토)",
@@ -21,7 +42,7 @@
         "바이두 샤오다 & 바이트댄스: 바이두의 Dazi 7,000개사 및 모델(30배)·샌드박스(130배) 증가 배수는 사측 자체 발표치(절대 규모 미공개)이며, 우융후이 퇴사 및 70명 이탈은 외신·현지 매체 보도 기준(사측 공식 확인 전)입니다."
       ],
       "sources": "OneLittleWeb · RSIBench(UBC/CMU/Google) · Baidu · The Information/SCMP",
-      "has_png": false,
+      "has_png": true,
       "has_html": true
     },
     {
