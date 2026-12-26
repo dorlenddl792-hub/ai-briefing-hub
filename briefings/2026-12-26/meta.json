@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "date_label": "2026. 12. 26 (토)",
+  "headline": "2026년 12월 26일(토) AI 연구·기술 데일리 브리핑",
+  "origin": "Gemini Scheduled Action (일일 AI 연구·기술 PNG 브리핑)",
+  "png": "briefings/2026-12-26/ai_daily_briefing_20261226.png",
+  "html": "briefings/2026-12-26/briefing.html",
+  "titles": [
+    "1. 빅3 AI 웹 트래픽 지각변동 — 클로드 +508%·제미나이 +353%",
+    "2. RSIBench 연구 — AI가 실행 구조를 고치면 성능 4.4배 더 상승",
+    "3. 바이두 24시간 무인 에이전트 '샤오다' 공개 — 샌드박스 130배 폭증",
+    "4. 바이트댄스 AI 수장 우융후이 퇴사 — 연매출 $7.5B 속 인력 70명 이탈"
+  ],
+  "notes": [
+    "빅3 웹 트래픽 & RSIBench: OneLittleWeb 데이터(12/4 수집)는 웹사이트 방문만 집계해 API·모바일 앱 사용량은 제외되며, RSIBench 수치(평균 +3.75%p, 실행 모듈 +8.14%p vs 프롬프트 +1.87%p)는 저자 보고 기준이며 GPT-5.5는 훈련 점수 상승과 달리 미공개 평가에서 -8.33%p 과적합을 보였습니다.",
+    "바이두 샤오다 & 바이트댄스: 바이두의 Dazi 7,000개사 및 모델(30배)·샌드박스(130배) 증가 배수는 사측 자체 발표치(절대 규모 미공개)이며, 우융후이 퇴사 및 70명 이탈은 외신·현지 매체 보도 기준(사측 공식 확인 전)입니다."
+  ],
+  "sources": "OneLittleWeb · RSIBench(UBC/CMU/Google) · Baidu · The Information/SCMP"
+}

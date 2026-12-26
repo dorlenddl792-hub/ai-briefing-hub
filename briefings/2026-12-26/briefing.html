@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page {
+    size: 720px 1280px;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 720px;
+    height: 1280px;
+    background-color: #F6F8FB;
+    font-family: 'Noto Sans CJK KR', 'Noto Sans KR', sans-serif;
+    color: #0F172A;
+  }
+  .page {
+    width: 720px;
+    height: 1280px;
+    padding: 28px 28px 22px 28px;
+    position: relative;
+  }
+
+  /* Header */
+  .header {
+    width: 664px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #1E293B;
+    margin-bottom: 16px;
+  }
+  .header-table {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+  .header-left {
+    display: table-cell;
+    vertical-align: middle;
+    width: 548px;
+  }
+  .header-right {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: right;
+    width: 116px;
+  }
+  .title {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -0.7px;
+    color: #0F172A;
+    line-height: 1.2;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1D4ED8;
+    background-color: #DBEAFE;
+    padding: 5px 11px;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+  }
+  .subtitle {
+    margin-top: 5px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748B;
+    letter-spacing: -0.2px;
+  }
+
+  /* Cards */
+  .card {
+    width: 664px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-left-width: 6px;
+    border-radius: 13px;
+    padding: 15px 19px 15px 19px;
+    margin-bottom: 14px;
+  }
+  .card-1 { border-left-color: #2563EB; }
+  .card-2 { border-left-color: #0D9488; }
+  .card-3 { border-left-color: #4F46E5; }
+  .card-4 { border-left-color: #DC2626; margin-bottom: 0; }
+
+  .card-title {
+    font-size: 17.3px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .graphic-box {
+    width: 620px;
+    background: #F8FAFC;
+    border: 1px solid #E8EEF5;
+    border-radius: 9px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+  }
+
+  .desc {
+    font-size: 13.3px;
+    font-weight: 400;
+    color: #334155;
+    line-height: 1.56;
+    letter-spacing: -0.3px;
+  }
+  .desc strong {
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .note-inline {
+    color: #64748B;
+    font-size: 12.1px;
+  }
+
+  /* Card 1 Layout */
+  .c1-table {
+    display: table;
+    width: 594px;
+    table-layout: fixed;
+  }
+  .c1-left {
+    display: table-cell;
+    width: 374px;
+    vertical-align: middle;
+    padding-right: 14px;
+  }
+  .c1-right {
+    display: table-cell;
+    width: 220px;
+    vertical-align: middle;
+    border-left: 1px solid #E2E8F0;
+    padding-left: 14px;
+  }
+  .mini-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 7px;
+    letter-spacing: -0.2px;
+  }
+  .t-row {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 5.5px;
+  }
+  .t-row:last-child { margin-bottom: 0; }
+  .t-lbl {
+    display: table-cell;
+    width: 64px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+    vertical-align: middle;
+  }
+  .t-trk-c {
+    display: table-cell;
+    width: 174px;
+    vertical-align: middle;
+    padding-right: 7px;
+  }
+  .t-trk {
+    width: 100%;
+    height: 13px;
+    background: #E2E8F0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .t-fill-g { height: 13px; background: #64748B; border-radius: 4px; }
+  .t-fill-b { height: 13px; background: #2563EB; border-radius: 4px; }
+  .t-fill-o { height: 13px; background: #D97706; border-radius: 4px; }
+  .t-val {
+    display: table-cell;
+    width: 122px;
+    font-size: 10.8px;
+    font-weight: 700;
+    color: #334155;
+    text-align: right;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .t-val.b { color: #1D4ED8; font-weight: 800; }
+  .t-val.o { color: #B45309; font-weight: 800; }
+
+  .share-box {
+    background: #FFFFFF;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .share-head {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+  .share-num {
+    font-size: 16px;
+    font-weight: 900;
+    color: #DC2626;
+    letter-spacing: -0.4px;
+    margin-bottom: 4px;
+  }
+  .share-sub {
+    font-size: 10px;
+    color: #64748B;
+    line-height: 1.35;
+  }
+
+  /* Card 3 Layout */
+  .c3-table {
+    display: table;
+    width: 594px;
+    table-layout: fixed;
+  }
+  .c3-left {
+    display: table-cell;
+    width: 368px;
+    vertical-align: middle;
+    padding-right: 14px;
+  }
+  .c3-right {
+    display: table-cell;
+    width: 226px;
+    vertical-align: middle;
+    border-left: 1px solid #E2E8F0;
+    padding-left: 14px;
+  }
+  .m-row {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 7px;
+  }
+  .m-row:last-child { margin-bottom: 0; }
+  .m-lbl {
+    display: table-cell;
+    width: 96px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+    vertical-align: middle;
+  }
+  .m-trk-c {
+    display: table-cell;
+    width: 172px;
+    vertical-align: middle;
+    padding-right: 8px;
+  }
+  .m-trk {
+    width: 100%;
+    height: 15px;
+    background: #E2E8F0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .m-fill-g { height: 15px; background: #94A3B8; border-radius: 4px; }
+  .m-fill-i { height: 15px; background: #4F46E5; border-radius: 4px; }
+  .m-val {
+    display: table-cell;
+    width: 86px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #334155;
+    text-align: right;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .m-val.i { color: #4338CA; }
+
+  .kpi-chip {
+    background: #FFFFFF;
+    border: 1px solid #C7D2FE;
+    border-radius: 7px;
+    padding: 5.5px 9px;
+    margin-bottom: 5.5px;
+  }
+  .kpi-chip:last-child { margin-bottom: 0; }
+  .kpi-tbl { display: table; width: 100%; }
+  .kpi-k {
+    display: table-cell;
+    font-size: 10.8px;
+    font-weight: 600;
+    color: #475569;
+  }
+  .kpi-v {
+    display: table-cell;
+    text-align: right;
+    font-size: 12px;
+    font-weight: 800;
+    color: #3730A3;
+  }
+
+  /* Footer pinned cleanly */
+  .footer {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    bottom: 20px;
+    padding-top: 9px;
+    border-top: 1px solid #CBD5E1;
+    font-size: 11px;
+    color: #64748B;
+    letter-spacing: -0.2px;
+  }
+  .footer-table {
+    display: table;
+    width: 100%;
+  }
+  .footer-l { display: table-cell; text-align: left; }
+  .footer-r { display: table-cell; text-align: right; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-table">
+      <div class="header-left">
+        <div class="title">AI 연구·기술 데일리 브리핑</div>
+        <div class="subtitle">2026. 12. 26 (토) · 지난 24시간 신규 발표·동향 4선</div>
+      </div>
+      <div class="header-right">
+        <span class="badge">DAILY BRIEF</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 1: Big 3 Web Traffic Shift (OneLittleWeb) -->
+  <div class="card card-1">
+    <div class="card-title">1. 빅3 AI 웹 트래픽 지각변동 — 클로드 +508%·제미나이 +353%</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <div class="c1-table">
+        <div class="c1-left">
+          <div class="mini-title">연간 웹사이트 방문량 및 전년 대비 증가율 (OneLittleWeb)</div>
+          <div class="t-row">
+            <div class="t-lbl">ChatGPT</div>
+            <div class="t-trk-c"><div class="t-trk"><div class="t-fill-g" style="width: 100%;"></div></div></div>
+            <div class="t-val">515.5억 (+36.9%)</div>
+          </div>
+          <div class="t-row">
+            <div class="t-lbl" style="color:#1D4ED8;">Gemini</div>
+            <div class="t-trk-c"><div class="t-trk"><div class="t-fill-b" style="width: 23%;"></div></div></div>
+            <div class="t-val b">116.8억 (+353.4%)</div>
+          </div>
+          <div class="t-row">
+            <div class="t-lbl" style="color:#B45309;">Claude</div>
+            <div class="t-trk-c"><div class="t-trk"><div class="t-fill-o" style="width: 14%;"></div></div></div>
+            <div class="t-val o">70.9억 (+508.0%)</div>
+          </div>
+        </div>
+        <div class="c1-right">
+          <div class="share-box">
+            <div class="share-head">챗GPT 챗봇 웹 점유율</div>
+            <div class="share-num">77.0% → 63.8%</div>
+            <div class="share-sub">전체 AI 툴 증가분 336억 중<br><strong>빅3가 86%(289억) 흡수</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc">
+      그동안 AI 웹 시장은 챗GPT 독주 체제였으나, 최근 1년간 경쟁 모델로의 사용자 이동이 숫자로 확인됐습니다.<br>
+      전체 AI 방문이 <strong>1,442억 회(+30.4%)</strong>로 늘며 클로드(<strong>+508%</strong>·4위)와 제미나이(<strong>+353%</strong>·2위)가 급성장했고,<br>
+      챗GPT의 챗봇 점유율은 <strong>77% → 63.8%</strong>로 내려왔습니다. <span class="note-inline">(웹사이트 방문 집계 기준·API와 모바일 앱 제외)</span>
+    </div>
+  </div>
+
+  <!-- Card 2: RSIBench (Self-Improving Agents) -->
+  <div class="card card-2">
+    <div class="card-title">2. RSIBench 연구 — AI가 실행 구조를 고치면 성능 4.4배 더 상승</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <svg width="594" height="90" viewBox="0 0 594 90" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-t2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488"/>
+          </marker>
+        </defs>
+
+        <!-- Left: 3-step self-revision loop -->
+        <text x="4" y="13" fill="#0F766E" font-family="Noto Sans CJK KR" font-size="11" font-weight="800">에이전트 자가 수정 실험 (5라운드 · 100과제)</text>
+
+        <rect x="4" y="23" width="94" height="44" rx="7" fill="#1E293B"/>
+        <text x="51" y="42" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="11" font-weight="800">18개 모듈 수정</text>
+        <text x="51" y="57" text-anchor="middle" fill="#94A3B8" font-family="Noto Sans CJK KR" font-size="9.5">Pi 프레임워크</text>
+
+        <line x1="98" y1="45" x2="116" y2="45" stroke="#0D9488" stroke-width="1.7" marker-end="url(#arr-t2)"/>
+
+        <rect x="121" y="23" width="88" height="44" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.3"/>
+        <text x="165" y="42" text-anchor="middle" fill="#0F766E" font-family="Noto Sans CJK KR" font-size="11" font-weight="800">퇴보 검사</text>
+        <text x="165" y="57" text-anchor="middle" fill="#475569" font-family="Noto Sans CJK KR" font-size="9.5">상승 시만 채택</text>
+
+        <line x1="209" y1="45" x2="227" y2="45" stroke="#0D9488" stroke-width="1.7" marker-end="url(#arr-t2)"/>
+
+        <rect x="232" y="23" width="96" height="44" rx="7" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.3"/>
+        <text x="280" y="42" text-anchor="middle" fill="#115E59" font-family="Noto Sans CJK KR" font-size="11" font-weight="800">미공개 평가</text>
+        <text x="280" y="57" text-anchor="middle" fill="#0F766E" font-family="Noto Sans CJK KR" font-size="9.5" font-weight="700">7종 평균 +3.75p</text>
+
+        <text x="4" y="83" fill="#64748B" font-family="Noto Sans CJK KR" font-size="9.8" font-weight="600">※ 30라운드 확장 시 4라운드 이후 정체 (26라운드 채택 0건)</text>
+
+        <!-- Vertical divider -->
+        <line x1="342" y1="6" x2="342" y2="84" stroke="#E2E8F0" stroke-width="1"/>
+
+        <!-- Right: Execution vs Prompt gain comparison -->
+        <text x="356" y="13" fill="#0F172A" font-family="Noto Sans CJK KR" font-size="11" font-weight="800">수정 영역별 미공개 점수 상승폭</text>
+
+        <text x="356" y="38" fill="#0F766E" font-family="Noto Sans CJK KR" font-size="11" font-weight="800">실행 모듈</text>
+        <rect x="414" y="26" width="114" height="16" rx="4" fill="#0D9488"/>
+        <text x="534" y="38.5" fill="#0F766E" font-family="Noto Sans CJK KR" font-size="11.5" font-weight="900">+8.14%p</text>
+
+        <text x="356" y="64" fill="#475569" font-family="Noto Sans CJK KR" font-size="11" font-weight="600">프롬프트만</text>
+        <rect x="414" y="52" width="26" height="16" rx="4" fill="#94A3B8"/>
+        <text x="446" y="64.5" fill="#475569" font-family="Noto Sans CJK KR" font-size="11" font-weight="700">+1.87%p</text>
+
+        <text x="356" y="83" fill="#64748B" font-family="Noto Sans CJK KR" font-size="9.8" font-weight="600">1위: Claude Opus 5 (+8.33%p · 4영역 전승)</text>
+      </svg>
+    </div>
+    <div class="desc">
+      에이전트가 스스로 자기 설정을 고쳐 성능을 높이는 '자가 개선'이 실제로 새 문제에도 통하는지 검증이 부족했습니다.<br>
+      구글·CMU·워털루 공동 연구(<strong>RSIBench</strong>) 결과 최첨단 모델 7종 모두 미공개 평가가 올랐으며, 프롬프트(+1.87%p)보다<br>
+      <strong>실행 루프·도구 코드(+8.14%p)</strong>를 고칠 때 효과가 4배 넘게 컸습니다. <span class="note-inline">(저자 보고·4라운드 이후 정체·5라운드 $1,369)</span>
+    </div>
+  </div>
+
+  <!-- Card 3: Baidu Xiaoda & Dazi 7,000 Firms / 130x Sandbox -->
+  <div class="card card-3">
+    <div class="card-title">3. 바이두 24시간 무인 에이전트 '샤오다' 공개 — 샌드박스 130배 폭증</div>
+    <div class="graphic-box" style="padding: 9px 12px;">
+      <div class="c3-table">
+        <div class="c3-left">
+          <div class="mini-title">최근 1년간 고객 사용량 증가 배수 (바이두 자체 발표)</div>
+          <div class="m-row">
+            <div class="m-lbl">Qianfan 모델 호출</div>
+            <div class="m-trk-c"><div class="m-trk"><div class="m-fill-g" style="width: 23%;"></div></div></div>
+            <div class="m-val">30배 ↑</div>
+          </div>
+          <div class="m-row">
+            <div class="m-lbl" style="color:#3730A3;">클라우드 샌드박스</div>
+            <div class="m-trk-c"><div class="m-trk"><div class="m-fill-i" style="width: 100%;"></div></div></div>
+            <div class="m-val i">130배+ ↑</div>
+          </div>
+        </div>
+        <div class="c3-right">
+          <div class="kpi-chip">
+            <div class="kpi-tbl">
+              <div class="kpi-k">Dazi 도입 기업</div>
+              <div class="kpi-v">7,000+ (70산업)</div>
+            </div>
+          </div>
+          <div class="kpi-chip">
+            <div class="kpi-tbl">
+              <div class="kpi-k">Xiaoda 데스크톱</div>
+              <div class="kpi-v">24시간 무인 감시</div>
+            </div>
+          </div>
+          <div class="kpi-chip">
+            <div class="kpi-tbl">
+              <div class="kpi-k">2027 인력 양성</div>
+              <div class="kpi-v">엔지니어 1만 명</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc">
+      기업용 AI가 단순 질문 답변에 머물러 실제 반복 업무를 끝까지 처리하고 앱으로 굳히는 데 한계가 있었습니다.<br>
+      바이두가 24시간 업무를 감시해 지시 없이 다단계 실행하는 <strong>샤오다(Xiaoda)</strong> 베타와 앱 빌더(Miaoda) 통합판을<br>
+      공개했고, 1년간 모델 호출(30배)보다 에이전트 실행용 <strong>샌드박스가 130배</strong> 넘게 늘었습니다. <span class="note-inline">(사측 집계·독립 검증 전)</span>
+    </div>
+  </div>
+
+  <!-- Card 4: ByteDance AI Chief Wu Yonghui Exit & Split Reality -->
+  <div class="card card-4">
+    <div class="card-title">4. 바이트댄스 AI 수장 우융후이 퇴사 — 연매출 $7.5B 속 인력 70명 이탈</div>
+    <div class="graphic-box" style="padding: 8px 12px;">
+      <svg width="594" height="90" viewBox="0 0 594 90" xmlns="http://www.w3.org/2000/svg">
+        <!-- Left Box: Commercial & Video Strength -->
+        <rect x="2" y="4" width="284" height="82" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+        <text x="14" y="22" fill="#1D4ED8" font-family="Noto Sans CJK KR" font-size="11.2" font-weight="800">상업화 · 영상 AI 성과</text>
+
+        <rect x="14" y="30" width="126" height="46" rx="6" fill="#FFFFFF" stroke="#DBEAFE" stroke-width="1"/>
+        <text x="77" y="51" text-anchor="middle" fill="#1E40AF" font-family="Noto Sans CJK KR" font-size="15.5" font-weight="900">500억 위안</text>
+        <text x="77" y="68" text-anchor="middle" fill="#475569" font-family="Noto Sans CJK KR" font-size="9.8" font-weight="600">모델 연매출 ($7.5B↑)</text>
+
+        <rect x="148" y="30" width="126" height="46" rx="6" fill="#FFFFFF" stroke="#DBEAFE" stroke-width="1"/>
+        <text x="211" y="51" text-anchor="middle" fill="#1E40AF" font-family="Noto Sans CJK KR" font-size="15.5" font-weight="900">글로벌 2위</text>
+        <text x="211" y="68" text-anchor="middle" fill="#475569" font-family="Noto Sans CJK KR" font-size="9.8" font-weight="600">Seedance 2.6 영상</text>
+
+        <!-- VS center badge -->
+        <circle cx="297" cy="45" r="13" fill="#1E293B"/>
+        <text x="297" y="49" text-anchor="middle" fill="#FFFFFF" font-family="Noto Sans CJK KR" font-size="10" font-weight="900">VS</text>
+
+        <!-- Right Box: LLM Gap & Talent Exodus -->
+        <rect x="308" y="4" width="284" height="82" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2"/>
+        <text x="320" y="22" fill="#B91C1C" font-family="Noto Sans CJK KR" font-size="11.2" font-weight="800">언어모델 부진 · 조직 이탈</text>
+
+        <rect x="320" y="30" width="126" height="46" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1"/>
+        <text x="383" y="51" text-anchor="middle" fill="#DC2626" font-family="Noto Sans CJK KR" font-size="15.5" font-weight="900">약 70명 이탈</text>
+        <text x="383" y="68" text-anchor="middle" fill="#7F1D1D" font-family="Noto Sans CJK KR" font-size="9.8" font-weight="600">1년간 Seed 핵심 인력</text>
+
+        <rect x="454" y="30" width="126" height="46" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1"/>
+        <text x="517" y="51" text-anchor="middle" fill="#DC2626" font-family="Noto Sans CJK KR" font-size="15.5" font-weight="900">웹개발 28위</text>
+        <text x="517" y="68" text-anchor="middle" fill="#7F1D1D" font-family="Noto Sans CJK KR" font-size="9.8" font-weight="600">Seed 2.2 Turbo 부진</text>
+      </svg>
+    </div>
+    <div class="desc">
+      구글 딥마인드 출신 우융후이 영입으로 기초 모델을 강화하려던 바이트댄스가 추론·코딩 경쟁에서 고전해 왔습니다.<br>
+      CEO 량루보가 AI 조직(Seed)을 직할 개편한 지 2주 만에 우융후이가 퇴사했고, 1년간 핵심 인력 약 <strong>70명</strong>이<br>
+      이탈해 연매출 <strong>500억 위안($7.5B)</strong> 성장과 별개로 언어모델 격차가 드러났습니다. <span class="note-inline">(외신·현지 보도, 사측 미확인)</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-table">
+      <div class="footer-l">출처: OneLittleWeb · RSIBench(UBC/CMU/Google) · Baidu · The Information/SCMP</div>
+      <div class="footer-r">기준일: 2026. 12. 26 (토)</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
