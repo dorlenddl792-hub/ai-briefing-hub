@@ -3,13 +3,44 @@
   const PROFILES_KEY = "ai-hub-profiles-v3";
   const ACTIVE_PROFILE_KEY = "ai-hub-active-profile-v3";
 
-  const CANONICAL_LEVELS = [
-    "Lv.1 모델 기초",
-    "Lv.2 비용·경량화",
-    "Lv.3 에이전트·도구",
-    "Lv.4 평가·벤치마크",
-    "Lv.5 보안·통제",
+  const AI_STAGES = [
+    {
+      id: "brain",
+      step: "STEP 01",
+      title: "두뇌 (모델·학습)",
+      q: "어떻게 생각하고 기억할까?",
+      icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 11L15.7 7.2M8.3 13L15.7 16.8"/></svg>`,
+    },
+    {
+      id: "hands",
+      step: "STEP 02",
+      title: "손발 (에이전트·실행)",
+      q: "어떻게 도구를 쓰고 스스로 일할까?",
+      icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg>`,
+    },
+    {
+      id: "shield",
+      step: "STEP 03",
+      title: "안전장치 (격리·보안)",
+      q: "사고를 어떻게 막고 통제할까?",
+      icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l1.8 1.8 3.5-3.8"/></svg>`,
+    },
+    {
+      id: "score",
+      step: "STEP 04",
+      title: "성적표 (비용·검증)",
+      q: "얼마나 싸고, 진짜 잘할까?",
+      icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>`,
+    },
   ];
+
+  const STAGE_FROM_LEVEL = {
+    "Lv.1 모델 기초": "brain",
+    "Lv.2 비용·경량화": "score",
+    "Lv.3 에이전트·도구": "hands",
+    "Lv.4 평가·벤치마크": "score",
+    "Lv.5 보안·통제": "shield",
+  };
 
   const RADAR_AXES = [
     "에이전트 보안",
@@ -19,7 +50,37 @@
     "피지컬·인프라",
   ];
 
+  const RADAR_SHORT = {
+    "에이전트 보안": "보안",
+    "프론티어·평가": "프론티어",
+    "초저가·경량화": "초저가",
+    "자율 에이전트": "에이전트",
+    "피지컬·인프라": "인프라",
+  };
+
   const PLAYER_COLS = ["Anthropic", "Google", "OpenAI", "중국·오픈소스"];
+
+  const SIGNAL_RULES = [
+    { key: "보안", label: "보안·감시", terms: ["보안", "감시", "스캐너", "취약점", "해킹", "metr", "프롬프트 주입", "탈출"] },
+    { key: "Claude", label: "Claude 5.6", terms: ["claude", "클로드", "opus", "sonnet", "앤스로픽"] },
+    { key: "Flash", label: "초저가 Flash", terms: ["flash", "초저가", "moe", "단가", "hy4.1", "kimi", "미스트랄"] },
+    { key: "샌드박스", label: "샌드박스", terms: ["샌드박스", "sandbox", "샤오다", "daytona", "격리"] },
+    { key: "Gemini", label: "Gemini", terms: ["gemini", "제미나이", "딥마인드", "google"] },
+    { key: "에이전트", label: "자율 에이전트", terms: ["에이전트", "하네스", "rsibench", "멀티에이전트", "무인"] },
+    { key: "칩·로봇", label: "칩·로봇", terms: ["칩", "수출", "휴머노이드", "로봇", "피규어", "voyager"] },
+  ];
+
+  const STORY_KEYWORDS = [
+    ["anthropic", "앤스로픽", "claude", "클로드", "opus", "sonnet"],
+    ["google", "구글", "deepmind", "딥마인드", "gemini", "제미나이"],
+    ["openai", "오픈ai", "chatgpt", "챗gpt", "gpt"],
+    ["샌드박스", "sandbox", "daytona", "sysbox", "격리", "샤오다"],
+    ["보안", "해킹", "감시", "스캐너", "취약점", "프롬프트 주입", "metr"],
+    ["flash", "초저가", "경량", "moe", "단가", "토큰", "kimi", "hy4.1", "미스트랄"],
+    ["에이전트", "하네스", "루프", "멀티에이전트", "rsibench", "자가"],
+    ["벤치마크", "평가", "회계", "과적합", "dualentry", "terminal-bench"],
+    ["휴머노이드", "로봇", "피규어", "칩", "수출", "바이트댄스", "바이두"],
+  ];
 
   const state = {
     activeTab: "daily",
@@ -28,17 +89,15 @@
     weekly: [],
     selectedDate: null,
     calYear: 2026,
-    calMonth: 11, // 0-indexed (11 = Dec)
+    calMonth: 11,
     dateQuery: "",
     onlyFav: false,
     radarPeriod: "7",
+    activeSignal: "all",
     selectedWeekIdx: 0,
-    glossaryView: "browse", // "browse" (spread-out cards) | "detail" (2-col map + study sheet)
     selectedConceptId: null,
-    glossLevelFilter: "all",
     glossFilter: "all",
     glossQuery: "",
-    detailMapQuery: "",
     pendingHighlightCard: null,
     favorites: new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")),
     profiles: JSON.parse(localStorage.getItem(PROFILES_KEY) || '{"기본":[]}'),
@@ -79,11 +138,7 @@
     articleModal: document.getElementById("articleModal"),
     artBadge: document.getElementById("artBadge"),
     artTitle: document.getElementById("artTitle"),
-    artEvidence: document.getElementById("artEvidence"),
-    artSourceName: document.getElementById("artSourceName"),
-    artUrlPreview: document.getElementById("artUrlPreview"),
     artPrimaryUrl: document.getElementById("artPrimaryUrl"),
-    artSecondaryUrl: document.getElementById("artSecondaryUrl"),
     artStoryWrap: document.getElementById("artStoryWrap"),
     artStoryList: document.getElementById("artStoryList"),
     artRelatedWrap: document.getElementById("artRelatedWrap"),
@@ -95,9 +150,12 @@
     sideMiniCards: document.getElementById("sideMiniCards"),
     openGlossaryBtn: document.getElementById("openGlossaryBtn"),
     periodBar: document.getElementById("periodBar"),
+    radarKpiStrip: document.getElementById("radarKpiStrip"),
+    radarSignals: document.getElementById("radarSignals"),
     radarTotalMeta: document.getElementById("radarTotalMeta"),
     radarSvgWrap: document.getElementById("radarSvgWrap"),
     radarBars: document.getElementById("radarBars"),
+    radarHeatmap: document.getElementById("radarHeatmap"),
     weekSelect: document.getElementById("weekSelect"),
     weeklyList: document.getElementById("weeklyList"),
     playerShareLine: document.getElementById("playerShareLine"),
@@ -105,17 +163,8 @@
     sideProgress: document.getElementById("sideProgress"),
     sideProgressBar: document.getElementById("sideProgressBar"),
     glossSearch: document.getElementById("glossSearch"),
-    glossaryBrowse: document.getElementById("glossaryBrowse"),
-    glossaryDetailWrap: document.getElementById("glossaryDetailWrap"),
-    backToGalleryBtn: document.getElementById("backToGalleryBtn"),
-    detailMapRail: document.getElementById("detailMapRail"),
-    detailMapProgress: document.getElementById("detailMapProgress"),
-    detailMapSearch: document.getElementById("detailMapSearch"),
-    detailMapList: document.getElementById("detailMapList"),
-    mobMapToggle: document.getElementById("mobMapToggle"),
-    levelPills: document.getElementById("levelPills"),
-    glossarySections: document.getElementById("glossarySections"),
-    studySheet: document.getElementById("studySheet"),
+    pipelineGrid: document.getElementById("pipelineGrid"),
+    studyPanel: document.getElementById("studyPanel"),
     profileModal: document.getElementById("profileModal"),
     profileChips: document.getElementById("profileChips"),
     newProfileInput: document.getElementById("newProfileInput"),
@@ -145,6 +194,31 @@
     localStorage.setItem(FAV_KEY, JSON.stringify([...state.favorites]));
     localStorage.setItem(PROFILES_KEY, JSON.stringify(state.profiles));
     localStorage.setItem(ACTIVE_PROFILE_KEY, state.activeProfile);
+  }
+
+  function conceptStage(c) {
+    if (c.stage && AI_STAGES.some((s) => s.id === c.stage)) return c.stage;
+    return STAGE_FROM_LEVEL[c.level] || "brain";
+  }
+
+  function conceptShort(c) {
+    return (c.term || "").split(" (")[0];
+  }
+
+  function conceptHook(c) {
+    return c.hook || c.subtitle || c.analogy || "";
+  }
+
+  function sortConceptsRecentFirst(list) {
+    return [...list].sort((a, b) => {
+      const da = (a.seen_dates && a.seen_dates[0]) || "";
+      const db = (b.seen_dates && b.seen_dates[0]) || "";
+      if (da !== db) return db.localeCompare(da);
+      const fa = (a.seen_dates || []).length;
+      const fb = (b.seen_dates || []).length;
+      if (fa !== fb) return fb - fa;
+      return (a.term || "").localeCompare(b.term || "", "ko");
+    });
   }
 
   function toggleLearned(id) {
@@ -194,7 +268,7 @@
       if (tab === "daily" && state.selectedDate) history.replaceState(null, "", `#${state.selectedDate}`);
       else if (tab === "radar") history.replaceState(null, "", "#radar");
       else if (tab === "glossary") {
-        history.replaceState(null, "", state.glossaryView === "detail" && state.selectedConceptId ? `#concept/${state.selectedConceptId}` : "#glossary");
+        history.replaceState(null, "", state.selectedConceptId ? `#concept/${state.selectedConceptId}` : "#glossary");
       }
     }
     if (tab === "daily") requestAnimationFrame(scaleHtmlFrame);
@@ -208,19 +282,8 @@
     els.conceptCountBadge.textContent = total;
     els.topProgress.textContent = `내 학습 ${done} / ${total}`;
     els.profileName.textContent = state.activeProfile;
-    els.sideProgress.textContent = `${done} / ${total}`;
+    els.sideProgress.textContent = `${done} / ${total} 학습`;
     els.sideProgressBar.style.width = `${pct}%`;
-    if (els.detailMapProgress) els.detailMapProgress.textContent = `${done} / ${total}`;
-  }
-
-  function sortedConcepts() {
-    const rank = Object.fromEntries(CANONICAL_LEVELS.map((lv, i) => [lv, i]));
-    return [...state.concepts].sort((a, b) => {
-      const ra = a.level in rank ? rank[a.level] : 99;
-      const rb = b.level in rank ? rank[b.level] : 99;
-      if (ra !== rb) return ra - rb;
-      return (a.term || "").localeCompare(b.term || "", "ko");
-    });
   }
 
   function getSelectedBriefing() {
@@ -251,9 +314,7 @@
 
     const firstDow = new Date(y, m, 1).getDay();
     const daysInMonth = new Date(y, m + 1, 0).getDate();
-    const dows = ["일", "월", "화", "수", "목", "금", "토"]
-      .map((d) => `<div class="cal-dow">${d}</div>`)
-      .join("");
+    const dows = ["일", "월", "화", "수", "목", "금", "토"].map((d) => `<div class="cal-dow">${d}</div>`).join("");
     const blanks = Array.from({ length: firstDow }, () => `<div></div>`).join("");
 
     let cells = "";
@@ -274,9 +335,7 @@
     const list = state.briefings.filter((b) => {
       if (state.onlyFav && !state.favorites.has(b.date)) return false;
       if (q) {
-        const hay = [b.date, b.date_label, ...(b.tags || []), ...(b.titles || []), ...(b.notes || [])]
-          .join(" ")
-          .toLowerCase();
+        const hay = [b.date, b.date_label, ...(b.tags || []), ...(b.titles || []), ...(b.notes || [])].join(" ").toLowerCase();
         return hay.includes(q);
       }
       return b.date.startsWith(monthPrefix);
@@ -325,27 +384,14 @@
       return;
     }
 
-    // PC Desktop: Fit BOTH width AND height cleanly into 1 screen (ZERO vertical scrollbar!)
     const availH = Math.max(460, els.stageWrap.clientHeight - 2);
-    const scale = Math.min(availW / nativeW, availH / nativeH, 1.15);
+    const scale = Math.min(availW / nativeW, availH / nativeH, 1.18);
     shell.style.width = `${Math.floor(nativeW * scale)}px`;
     shell.style.height = `${Math.floor(nativeH * scale)}px`;
     frame.style.width = `${nativeW}px`;
     frame.style.height = `${nativeH}px`;
     frame.style.transform = `scale(${scale})`;
   }
-
-  const STORY_KEYWORDS = [
-    ["anthropic", "앤스로픽", "claude", "클로드", "opus", "sonnet"],
-    ["google", "구글", "deepmind", "딥마인드", "gemini", "제미나이"],
-    ["openai", "오픈ai", "chatgpt", "챗gpt", "gpt"],
-    ["샌드박스", "sandbox", "daytona", "sysbox", "격리", "샤오다"],
-    ["보안", "해킹", "감시", "스캐너", "취약점", "프롬프트 주입", "metr"],
-    ["flash", "초저가", "경량", "moe", "단가", "토큰", "kimi", "hy4.1", "미스트랄"],
-    ["에이전트", "하네스", "루프", "멀티에이전트", "rsibench", "자가"],
-    ["벤치마크", "평가", "회계", "과적합", "dualentry", "terminal-bench"],
-    ["휴머노이드", "로봇", "피규어", "칩", "수출", "바이트댄스", "바이두"],
-  ];
 
   function extractStoryGroups(text) {
     const lower = (text || "").toLowerCase();
@@ -409,7 +455,6 @@
     }
 
     candidates.sort((a, b) => b.score - a.score || b.date.localeCompare(a.date));
-    // Keep at most 1 best card per other date, top 3 total
     const picked = [];
     const usedDates = new Set();
     for (const c of candidates) {
@@ -421,6 +466,7 @@
     return picked;
   }
 
+  /* Ultra-Slim 3-Block Article Modal: 1) 원문 기사 버튼 2) 연결 흐름 3) 연계 기본기 */
   function openArticleModal(item, cardNo) {
     const idx = cardNo - 1;
     const title = (item.titles && item.titles[idx]) || `브리핑 ${cardNo}번`;
@@ -428,33 +474,16 @@
 
     els.artBadge.textContent = `${item.date_label || item.date} · 브리핑 ${cardNo}번`;
     els.artTitle.textContent = title;
-    els.artEvidence.textContent =
-      art.evidence ||
-      (item.notes || []).join(" ") ||
-      "세부 근거 데이터가 등록되지 않았습니다.";
-    els.artSourceName.textContent = art.source || item.sources || "공식 출처";
 
     if (art.url) {
-      els.artUrlPreview.textContent = art.url;
       els.artPrimaryUrl.href = art.url;
-      els.artPrimaryUrl.textContent = "원문 기사 바로 열기 ↗";
       els.artPrimaryUrl.hidden = false;
     } else {
-      els.artUrlPreview.textContent = "개별 기사 직링크가 등록되지 않은 항목입니다.";
       els.artPrimaryUrl.hidden = true;
     }
 
-    if (art.secondary_url) {
-      els.artSecondaryUrl.href = art.secondary_url;
-      els.artSecondaryUrl.textContent = `${art.secondary_source || "보조 출처"} ↗`;
-      els.artSecondaryUrl.hidden = false;
-    } else {
-      els.artSecondaryUrl.hidden = true;
-    }
-
-    // Automatic cross-date storyline continuity ($0)
     const stories = findRelatedStoryline(item, cardNo);
-    if (stories.length && els.artStoryWrap && els.artStoryList) {
+    if (stories.length) {
       els.artStoryWrap.hidden = false;
       els.artStoryList.innerHTML = stories
         .map(
@@ -466,7 +495,7 @@
           </button>`
         )
         .join("");
-    } else if (els.artStoryWrap) {
+    } else {
       els.artStoryWrap.hidden = true;
     }
 
@@ -478,7 +507,7 @@
     if (linked.length) {
       els.artRelatedWrap.hidden = false;
       els.artRelatedBtns.innerHTML = linked
-        .map((c) => `<button class="rel-chip" type="button" data-open-concept="${esc(c.id)}">${esc(c.term.split(" (")[0])} 깊이 공부 →</button>`)
+        .map((c) => `<button class="rel-chip" type="button" data-open-concept="${esc(c.id)}">${esc(conceptShort(c))} 깊이 공부 →</button>`)
         .join("");
     } else {
       els.artRelatedWrap.hidden = true;
@@ -505,21 +534,20 @@
       if (!doc) return;
       const isMobile = window.innerWidth <= 860;
       const style = doc.createElement("style");
-      // Remove dead bottom whitespace & widen cleanly on PC so ALL 4 vertical cards fit 1 screen at crisp readable size!
       const pcCompactCss = !isMobile
         ? `
-          html, body { width: 820px !important; height: auto !important; overflow: hidden !important; }
-          .page { width: 820px !important; height: auto !important; padding: 16px 22px 14px 22px !important; }
-          .header { width: 776px !important; padding-bottom: 9px !important; margin-bottom: 10px !important; }
+          html, body { width: 880px !important; height: auto !important; overflow: hidden !important; }
+          .page { width: 880px !important; height: auto !important; padding: 15px 22px 13px 22px !important; }
+          .header { width: 836px !important; padding-bottom: 8px !important; margin-bottom: 10px !important; }
           .title { font-size: 23px !important; }
           .subtitle { margin-top: 2px !important; font-size: 13px !important; }
-          .card { width: 776px !important; padding: 11px 16px !important; margin-bottom: 9px !important; }
+          .card { width: 836px !important; padding: 11px 16px !important; margin-bottom: 9px !important; }
           .card-4 { margin-bottom: 0 !important; }
-          .card-title { font-size: 16.2px !important; margin-bottom: 7px !important; }
-          .graphic-box { width: 738px !important; padding: 7px 10px !important; margin-bottom: 7px !important; display: flex; justify-content: center; }
-          .desc { font-size: 13.2px !important; line-height: 1.46 !important; }
+          .card-title { font-size: 16.4px !important; margin-bottom: 7px !important; }
+          .graphic-box { width: 798px !important; padding: 7px 10px !important; margin-bottom: 7px !important; display: flex; justify-content: center; }
+          .desc { font-size: 13.4px !important; line-height: 1.46 !important; }
           .desc br { display: none; }
-          .footer { position: static !important; margin-top: 10px !important; padding-top: 7px !important; }
+          .footer { position: static !important; margin-top: 9px !important; padding-top: 7px !important; }
         `
         : `
           html, body { width: 720px !important; height: auto !important; overflow: hidden !important; }
@@ -544,14 +572,14 @@
         if (!titleEl.querySelector(".card-ref-hint")) {
           const hint = doc.createElement("span");
           hint.className = "card-ref-hint";
-          hint.textContent = "근거·원문 ↗";
+          hint.textContent = "원문·흐름 ↗";
           titleEl.appendChild(hint);
         }
-        titleEl.title = "클릭하여 세부 근거 및 원문 기사 보기";
+        titleEl.title = "클릭하여 원문 기사·연결 흐름·연계 기본기 보기";
         titleEl.addEventListener("click", () => openArticleModal(item, cardNo));
       });
 
-      const nativeW = isMobile ? 720 : 820;
+      const nativeW = isMobile ? 720 : 880;
       const pageEl = doc.querySelector(".page") || doc.body;
       const nativeH = Math.ceil(pageEl.scrollHeight || 1100);
       frame.dataset.nativeW = String(nativeW);
@@ -577,7 +605,7 @@
 
     els.viewDate.textContent = item.date_label || item.date;
     if (els.mobDateLabel) els.mobDateLabel.textContent = item.date_label || item.date;
-    els.viewOrigin.textContent = "각 카드 제목을 클릭하면 세부 근거·원문 기사를 볼 수 있습니다";
+    els.viewOrigin.textContent = "각 카드 제목을 클릭하면 원문 기사·연결 흐름·연계 기본기를 바로 볼 수 있습니다";
     els.favBtn.textContent = state.favorites.has(item.date) ? "★" : "☆";
     els.datesDrawer?.classList.remove("mob-open");
 
@@ -623,11 +651,9 @@
     renderSideMiniCards(item);
   }
 
+  /* Clean Right Panel: Strictly 1->2->3->4 Ascending, Single [브리핑 N번] Badge, Contrast Strip, ZERO 뉴스연결/Stat-Bar */
   function renderSideMiniCards(item) {
     const learned = currentLearnedSet();
-    const ordered = sortedConcepts();
-
-    // Build exact 3-slot list preserving briefing card_no link!
     const rawLinks =
       Array.isArray(item.concept_links) && item.concept_links.length
         ? item.concept_links
@@ -637,45 +663,40 @@
     for (const lk of rawLinks) {
       const c = getConcept(lk.concept_id);
       if (c && !entries.some((e) => e.concept.id === c.id)) {
-        entries.push({ concept: c, cardNo: Number(lk.card_no) || 1 });
+        entries.push({ concept: c, cardNo: Number(lk.card_no) || 9 });
       }
       if (entries.length >= 3) break;
     }
     if (entries.length < 3) {
-      for (const c of ordered) {
+      for (const c of sortConceptsRecentFirst(state.concepts)) {
         if (!entries.some((e) => e.concept.id === c.id)) {
-          entries.push({ concept: c, cardNo: null });
+          entries.push({ concept: c, cardNo: 99 });
         }
         if (entries.length >= 3) break;
       }
     }
 
+    // Strict ascending briefing card number order (1 -> 2 -> 3 -> 4)
+    entries.sort((a, b) => a.cardNo - b.cardNo);
+
     els.sideMiniCards.innerHTML = entries
       .map(({ concept: c, cardNo }) => {
         const done = learned.has(c.id);
-        const cardBadge = cardNo
-          ? `<button class="card-link-badge" type="button" data-highlight-card="${cardNo}" title="좌측 브리핑 ${cardNo}번 카드 위치 강조">브리핑 ${cardNo}번 연계</button>`
-          : "";
-        const newsMatch =
-          (c.news_history || []).find((h) => h.date === item.date)?.text ||
-          (c.news_history && c.news_history[0]?.text) ||
-          c.subtitle ||
-          "";
+        const cardBadge =
+          cardNo >= 1 && cardNo <= 4
+            ? `<button class="card-link-badge" type="button" data-highlight-card="${cardNo}" title="좌측 브리핑 ${cardNo}번 카드 강조">브리핑 ${cardNo}번</button>`
+            : `<span class="card-link-badge" style="cursor:default;">추천 기본기</span>`;
         return `
           <article class="mini-term-card">
             <div class="mini-term-top">
-              <div class="mini-term-badges">
-                ${cardBadge}
-                <span class="lv-tag">${esc(c.level)}</span>
-              </div>
+              ${cardBadge}
               <span class="status-tag${done ? " done" : ""}">${done ? "✓ 학습 완료" : "미학습"}</span>
             </div>
             <h3>${esc(c.term)}</h3>
-            <div class="mini-svg-box">${c.mini_svg || c.svg || ""}</div>
+            <div class="contrast-strip">${esc(conceptHook(c))}</div>
             <p class="mini-analogy">${esc(c.analogy)}</p>
-            ${newsMatch ? `<p class="mini-news-context"><strong>뉴스 연결:</strong> ${esc(newsMatch)}</p>` : ""}
             <button class="deep-jump-btn" type="button" data-open-concept="${esc(c.id)}">
-              도감에서 깊이 공부하기 (비교표·함정) →
+              AI 작동 지도에서 원리 보기 →
             </button>
           </article>
         `;
@@ -683,7 +704,7 @@
       .join("");
   }
 
-  /* ==================== 02. TREND RADAR & 4-COL BOARD ==================== */
+  /* ==================== 02. TREND RADAR (KPI + SIGNALS + PENTAGON + 4x5 HEATMAP + 4-COL BOARD) ==================== */
   function getBriefingsInPeriod() {
     if (state.radarPeriod === "all") return state.briefings;
     const days = Number(state.radarPeriod) || 7;
@@ -694,7 +715,7 @@
   }
 
   function renderRadarSvg(counts) {
-    const cx = 190, cy = 148, maxR = 90, n = RADAR_AXES.length;
+    const cx = 180, cy = 144, maxR = 84, n = RADAR_AXES.length;
     const maxVal = Math.max(1, ...RADAR_AXES.map((k) => counts[k] || 0));
     const pt = (i, r) => {
       const a = (Math.PI * 2 * i) / n - Math.PI / 2;
@@ -712,18 +733,30 @@
     const marks = RADAR_AXES.map((k, i) => {
       const val = counts[k] || 0;
       const [dx, dy] = pt(i, Math.max(12, (val / maxVal) * maxR));
-      const [lx, ly] = pt(i, maxR + 26);
+      const [lx, ly] = pt(i, maxR + 24);
       const anchor = Math.abs(lx - cx) < 16 ? "middle" : lx > cx ? "start" : "end";
-      return `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4.5" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="2"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" fill="#111827" font-size="11.5" font-weight="700">${esc(k)} (${val})</text>`;
+      return `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4.2" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="2"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" fill="#111827" font-size="11" font-weight="700">${esc(RADAR_SHORT[k] || k)} (${val})</text>`;
     }).join("");
 
-    return `<svg viewBox="0 0 380 296" style="width:100%;max-width:380px;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">${rings}${spokes}<polygon points="${poly}" fill="rgba(29,78,216,0.14)" stroke="#1D4ED8" stroke-width="2"/>${marks}</svg>`;
+    return `<svg viewBox="0 0 360 288" style="width:100%;max-width:340px;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">${rings}${spokes}<polygon points="${poly}" fill="rgba(29,78,216,0.14)" stroke="#1D4ED8" stroke-width="2"/>${marks}</svg>`;
+  }
+
+  function classifyThemeFromText(text) {
+    const low = (text || "").toLowerCase();
+    const hits = [];
+    if (/(보안|감시|스캐너|취약점|해킹|탈출|metr|샌드박스|주입|rattle|검증)/.test(low)) hits.push("에이전트 보안");
+    if (/(flash|초저가|경량|moe|단가|1달러|5\.5%|토큰|효율)/.test(low)) hits.push("초저가·경량화");
+    if (/(1위|2위|트래픽|점유율|평가|벤치마크|과적합|출시|voyager|opus|sonnet|gemini|chatgpt)/.test(low)) hits.push("프론티어·평가");
+    if (/(에이전트|하네스|rsibench|샤오다|무인|멀티에이전트|자동화)/.test(low)) hits.push("자율 에이전트");
+    if (/(로봇|휴머노이드|칩|수출|인프라|퇴사|이탈)/.test(low)) hits.push("피지컬·인프라");
+    return hits.length ? hits : ["프론티어·평가"];
   }
 
   function renderRadar() {
     const subset = getBriefingsInPeriod();
     const counts = Object.fromEntries(RADAR_AXES.map((k) => [k, 0]));
     let totalThemes = 0;
+    const conceptFreq = {};
 
     subset.forEach((b) => {
       (b.themes || []).forEach((t) => {
@@ -732,14 +765,86 @@
           totalThemes += 1;
         }
       });
+      (b.concept_ids || []).forEach((cid) => {
+        conceptFreq[cid] = (conceptFreq[cid] || 0) + 1;
+      });
     });
 
+    // 4-Column Player aggregation + 4x5 Company×Theme Heatmap matrix
+    const byCol = Object.fromEntries(PLAYER_COLS.map((c) => [c, []]));
+    const heat = Object.fromEntries(PLAYER_COLS.map((c) => [c, Object.fromEntries(RADAR_AXES.map((t) => [t, 0]))]));
+    let totalP = 0;
+
+    subset.forEach((b) => {
+      (b.players || []).forEach((p) => {
+        const col = p.company in byCol ? p.company : "중국·오픈소스";
+        byCol[col].push({ date: b.date, summary: p.summary });
+        totalP += 1;
+        classifyThemeFromText(p.summary).forEach((th) => {
+          if (th in heat[col]) heat[col][th] += 1;
+        });
+      });
+    });
+
+    // 1) Top 4-Cell KPI Strip
+    const sortedAxes = [...RADAR_AXES].sort((a, b) => (counts[b] || 0) - (counts[a] || 0));
+    const topTheme = sortedAxes[0];
+    const topThemePct = totalThemes ? Math.round(((counts[topTheme] || 0) / totalThemes) * 100) : 0;
+    const topPlayer = [...PLAYER_COLS].sort((a, b) => byCol[b].length - byCol[a].length)[0];
+    const topConceptEntry = Object.entries(conceptFreq).sort((a, b) => b[1] - a[1])[0];
+    const topConceptObj = topConceptEntry ? getConcept(topConceptEntry[0]) : state.concepts[0];
+    const totalArticles = subset.reduce((acc, b) => acc + (b.titles || []).length, 0);
+
+    els.radarKpiStrip.innerHTML = `
+      <div class="kpi-cell">
+        <span class="kpi-lbl">최다 집중 테마</span>
+        <span class="kpi-val">${esc(topTheme)}</span>
+        <span class="kpi-sub">${counts[topTheme] || 0}건 · 전체 ${topThemePct}%</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-lbl">가장 활발한 플레이어</span>
+        <span class="kpi-val">${esc(topPlayer)}</span>
+        <span class="kpi-sub">${byCol[topPlayer].length}건 등장</span>
+      </div>
+      <button class="kpi-cell" type="button" ${topConceptObj ? `data-open-concept="${esc(topConceptObj.id)}"` : ""}>
+        <span class="kpi-lbl">최다 연계 AI 기본기 (클릭 → 공부)</span>
+        <span class="kpi-val">${esc(topConceptObj ? conceptShort(topConceptObj) : "-")}</span>
+        <span class="kpi-sub">${topConceptEntry ? `${topConceptEntry[1]}회 등장 ↗` : "도감 열기 ↗"}</span>
+      </button>
+      <div class="kpi-cell">
+        <span class="kpi-lbl">기간 분석 현황</span>
+        <span class="kpi-val">${subset.length}일 · ${totalArticles}건</span>
+        <span class="kpi-sub">기본기 도감 ${state.concepts.length}개 축적</span>
+      </div>
+    `;
+
+    // 2) Rising Keyword Signal Chips (Live counted from player summaries + titles)
+    const sigCounts = SIGNAL_RULES.map((rule) => {
+      let cnt = 0;
+      subset.forEach((b) => {
+        const hay = [...(b.titles || []), ...(b.players || []).map((p) => p.summary)].join(" ").toLowerCase();
+        if (rule.terms.some((t) => hay.includes(t))) cnt += 1;
+      });
+      return { ...rule, cnt };
+    })
+      .filter((r) => r.cnt > 0)
+      .sort((a, b) => b.cnt - a.cnt);
+
+    els.radarSignals.innerHTML =
+      sigCounts
+        .map(
+          (s) =>
+            `<button class="sig-chip${state.activeSignal === s.key ? " active" : ""}" type="button" data-signal="${esc(s.key)}">${esc(s.label)} <span class="sig-up">${s.cnt}일 ▲</span></button>`
+        )
+        .join("") +
+      `<button class="sig-chip${state.activeSignal === "all" ? " active" : ""}" type="button" data-signal="all">전체 보기</button>`;
+
+    // 3) 5-Axis Pentagon SVG Radar + Bars
     const dateSpan = subset.length ? `${subset[subset.length - 1].date.slice(5)} – ${subset[0].date.slice(5)}` : "-";
-    els.radarTotalMeta.textContent = `${totalThemes}건 분석 (${subset.length}일 · ${dateSpan})`;
+    els.radarTotalMeta.textContent = `${totalThemes}건 (${subset.length}일 · ${dateSpan})`;
     els.radarSvgWrap.innerHTML = renderRadarSvg(counts);
 
     const maxVal = Math.max(1, ...Object.values(counts));
-    const sortedAxes = [...RADAR_AXES].sort((a, b) => (counts[b] || 0) - (counts[a] || 0));
     els.radarBars.innerHTML = sortedAxes
       .map((k, idx) => {
         const c = counts[k] || 0;
@@ -761,7 +866,30 @@
       })
       .join("");
 
-    // Weekly selector & list
+    // 4) 4 Companies x 5 Themes Focus Heatmap
+    const maxHeat = Math.max(1, ...PLAYER_COLS.flatMap((co) => RADAR_AXES.map((ax) => heat[co][ax])));
+    els.radarHeatmap.innerHTML = `
+      <table class="heat-table">
+        <thead>
+          <tr>
+            <th>플레이어</th>
+            ${RADAR_AXES.map((ax) => `<th>${esc(RADAR_SHORT[ax] || ax)}</th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${PLAYER_COLS.map((co) => {
+            const cells = RADAR_AXES.map((ax) => {
+              const v = heat[co][ax];
+              const lvl = v === 0 ? "h-0" : v >= maxHeat && v >= 2 ? "h-3" : v >= 2 ? "h-2" : "h-1";
+              return `<td class="${lvl}">${v}</td>`;
+            }).join("");
+            return `<tr><td>${esc(co)}</td>${cells}</tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+
+    // 5) Weekly selector & list
     els.weekSelect.innerHTML = state.weekly
       .map((w, i) => `<option value="${i}"${i === state.selectedWeekIdx ? " selected" : ""}>${esc(w.week)} (${esc(w.range)})</option>`)
       .join("");
@@ -781,22 +909,13 @@
           .join("")
       : `<div class="empty-msg">주간 요약 데이터가 없습니다.</div>`;
 
-    // 4-Column Player Comparison Board (Swiss A)
-    const byCol = Object.fromEntries(PLAYER_COLS.map((c) => [c, []]));
-    let totalP = 0;
-    subset.forEach((b) => {
-      (b.players || []).forEach((p) => {
-        const col = p.company in byCol ? p.company : "중국·오픈소스";
-        byCol[col].push({ date: b.date, summary: p.summary });
-        totalP += 1;
-      });
-    });
-
+    // 6) 4-Column Player Comparison Board (100% Preserved + Signal Highlight!)
     els.playerShareLine.textContent = PLAYER_COLS.map((co) => {
       const pct = totalP ? Math.round((byCol[co].length / totalP) * 100) : 0;
       return `${co} ${pct}% (${byCol[co].length}건)`;
     }).join(" · ");
 
+    const activeRule = SIGNAL_RULES.find((r) => r.key === state.activeSignal);
     els.fourColBoard.innerHTML = PLAYER_COLS.map((co) => {
       const rows = byCol[co];
       return `
@@ -809,13 +928,16 @@
             ${
               rows.length
                 ? rows
-                    .map(
-                      (r) => `
-                  <button class="player-entry" type="button" data-jump-date="${esc(r.date)}">
-                    <div class="pe-date">${esc(r.date.slice(5).replace("-", "."))} ↗</div>
-                    <div class="pe-text">${esc(r.summary)}</div>
-                  </button>`
-                    )
+                    .map((r) => {
+                      const isHl =
+                        activeRule &&
+                        activeRule.terms.some((t) => `${co} ${r.summary}`.toLowerCase().includes(t));
+                      return `
+                        <button class="player-entry${isHl ? " sig-hl" : ""}" type="button" data-jump-date="${esc(r.date)}">
+                          <div class="pe-date">${esc(r.date.slice(5).replace("-", "."))} ↗</div>
+                          <div class="pe-text">${esc(r.summary)}</div>
+                        </button>`;
+                    })
                     .join("")
                 : `<div class="empty-msg">기간 내 기록 없음</div>`
             }
@@ -825,269 +947,224 @@
     }).join("");
   }
 
-  /* ==================== 03. AI FUNDAMENTALS GALLERY + DEEP-DIVE DETAIL ==================== */
+  /* ==================== 03. AI ARCHITECTURE ONE-PAGE MAP + VISUAL STUDY PANEL ==================== */
   function renderGlossary() {
-    const ordered = sortedConcepts();
+    if (!state.concepts.length) {
+      els.pipelineGrid.innerHTML = `<div class="empty-msg">도감 데이터를 불러오는 중…</div>`;
+      return;
+    }
+
     const learned = currentLearnedSet();
-    const q = state.glossQuery.trim().toLowerCase();
-    const recentDates = new Set(state.briefings.slice(0, 3).map((b) => b.date));
+    const recentDates = new Set(state.briefings.slice(0, 7).map((b) => b.date));
+    const ordered = sortConceptsRecentFirst(state.concepts);
+    const active = getConcept(state.selectedConceptId) || ordered[0];
+    state.selectedConceptId = active.id;
 
-    const isDetail = state.glossaryView === "detail" && Boolean(getConcept(state.selectedConceptId));
-    els.glossaryBrowse.hidden = isDetail;
-    els.glossaryDetailWrap.hidden = !isDetail;
-
-    // 1) Level Category Filter Pills (Always strictly Lv.1 -> Lv.5)
-    const pillLevels = ["all", ...CANONICAL_LEVELS];
-    els.levelPills.innerHTML = pillLevels
-      .map((lv) => {
-        const cnt = lv === "all" ? ordered.length : ordered.filter((c) => c.level === lv).length;
-        const active = state.glossLevelFilter === lv ? " active" : "";
-        const label = lv === "all" ? "전체 카테고리" : lv;
-        return `<button class="lv-pill${active}" type="button" data-lv-filter="${esc(lv)}"><span>${esc(label)}</span><span class="lv-pill-cnt">${cnt}</span></button>`;
-      })
-      .join("");
-
-    // 2) Filtered Concepts for Spread-Out Gallery
-    const filtered = ordered.filter((c) => {
-      if (state.glossLevelFilter !== "all" && c.level !== state.glossLevelFilter) return false;
-      if (state.glossFilter === "unlearned" && learned.has(c.id)) return false;
-      if (state.glossFilter === "recent" && !(c.seen_dates || []).some((d) => recentDates.has(d))) return false;
-      if (!q) return true;
-      return [c.term, c.subtitle, c.analogy, c.definition, c.level, ...(c.pitfalls || [])]
-        .join(" ")
-        .toLowerCase()
-        .includes(q);
+    // Bidirectional related concepts highlighted simultaneously across all 4 stages
+    const relIds = new Set(active.related || []);
+    (active.related_questions || []).forEach((rq) => relIds.add(rq.id));
+    state.concepts.forEach((c) => {
+      if ((c.related || []).includes(active.id)) relIds.add(c.id);
     });
+    relIds.delete(active.id);
 
-    const sectionHtml = [];
-    for (const lv of CANONICAL_LEVELS) {
-      const items = filtered.filter((c) => c.level === lv);
-      if (!items.length) continue;
-      const doneInLv = items.filter((c) => learned.has(c.id)).length;
-      sectionHtml.push(`
-        <section class="gloss-section">
-          <div class="gloss-section-head">
-            <h3>${esc(lv)}</h3>
-            <span class="muted-meta">${doneInLv} / ${items.length} 완료</span>
-          </div>
-          <div class="gloss-cards-grid">
-            ${items
-              .map((c) => {
-                const done = learned.has(c.id);
-                const latestDate = (c.seen_dates && c.seen_dates[0]) || "";
-                return `
-                  <article class="gloss-card" data-select-concept="${esc(c.id)}">
-                    <div class="gloss-card-top">
-                      <span class="lv-tag">${esc(c.level)}</span>
-                      <span class="status-tag${done ? " done" : ""}">${done ? "✓ 학습 완료" : "미학습"}</span>
-                    </div>
-                    <h4>${esc(c.term)}</h4>
-                    <div class="mini-svg-box">${c.mini_svg || c.svg || ""}</div>
-                    <p class="gloss-card-sub">${esc(c.analogy)}</p>
-                    <div class="gloss-card-foot">
-                      <span class="muted-meta">${latestDate ? `최근 등장 ${esc(latestDate.slice(5))}` : "기본기 도감"}</span>
-                      <span style="color:var(--accent);font-weight:700;">깊이 보기 →</span>
-                    </div>
-                  </article>
-                `;
-              })
-              .join("")}
-          </div>
-        </section>
-      `);
-    }
+    const q = state.glossQuery.trim().toLowerCase();
 
-    els.glossarySections.innerHTML = sectionHtml.length
-      ? sectionHtml.join("")
-      : `<div class="empty-msg">해당 조건에 맞는 기본기 개념이 없습니다.</div>`;
-
-    if (!isDetail) return;
-
-    const c = getConcept(state.selectedConceptId) || ordered[0];
-    if (!c) return;
-
-    // 3) Render Sticky Left Category Map (Lv.1 -> Lv.5) with Simultaneous Related-Concept Highlights!
-    if (els.detailMapList) {
-      const mq = (state.detailMapQuery || "").trim().toLowerCase();
-      const relatedIds = new Set(c.related || []);
-      ordered.forEach((other) => {
-        if ((other.related || []).includes(c.id)) relatedIds.add(other.id);
+    // 1) Render 4-Stage Always-Visible Pipeline Map (Scalable internal scroll, recent-first per stage)
+    els.pipelineGrid.innerHTML = AI_STAGES.map((st, idx) => {
+      const items = ordered.filter((c) => {
+        if (conceptStage(c) !== st.id) return false;
+        if (state.glossFilter === "recent" && !(c.seen_dates || []).some((d) => recentDates.has(d))) return false;
+        if (q) {
+          const hay = [c.term, c.question, c.hook, c.analogy, c.definition].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
-      relatedIds.delete(c.id);
-
-      const mapHtml = [];
-      for (const lv of CANONICAL_LEVELS) {
-        const items = ordered.filter((x) => {
-          if (x.level !== lv) return false;
-          if (!mq) return true;
-          return [x.term, x.subtitle, x.analogy, x.level].join(" ").toLowerCase().includes(mq);
-        });
-        if (!items.length) continue;
-        const doneInLv = items.filter((x) => learned.has(x.id)).length;
-        mapHtml.push(`
-          <div class="dmap-group">
-            <div class="dmap-group-head">
-              <strong>${esc(lv)}</strong>
-              <span>${doneInLv}/${items.length}</span>
-            </div>
-            <div class="dmap-items">
-              ${items
-                .map((x) => {
-                  const isAct = x.id === c.id;
-                  const isRel = !isAct && relatedIds.has(x.id);
-                  const xDone = learned.has(x.id);
-                  const shortName = x.term.split(" (")[0];
-                  return `
-                    <button class="dmap-item${isAct ? " active" : ""}${isRel ? " is-related" : ""}" type="button" data-select-concept="${esc(x.id)}" title="${esc(x.term)}">
-                      <span class="dmap-item-left">
-                        <span class="dmap-title">${esc(shortName)}</span>
-                        ${isRel ? `<span class="dmap-rel-pill">연관</span>` : ""}
-                      </span>
-                      <span class="dmap-check${xDone ? " done" : ""}">${xDone ? "✓" : "○"}</span>
-                    </button>
-                  `;
-                })
-                .join("")}
+      const isActStage = conceptStage(active) === st.id;
+      const arrow = idx < AI_STAGES.length - 1 ? `<div class="pipe-arrow">→</div>` : "";
+      return `
+        <div class="stage-node${isActStage ? " active-stage" : ""}">
+          <div class="stage-head">
+            <div class="stage-icon">${st.icon}</div>
+            <div>
+              <div class="stage-step">${esc(st.step)}</div>
+              <div class="stage-title">${esc(st.title)}</div>
+              <div class="stage-q">${esc(st.q)}</div>
             </div>
           </div>
-        `);
-      }
-      els.detailMapList.innerHTML = mapHtml.length
-        ? mapHtml.join("")
-        : `<div class="empty-msg">일치하는 개념이 없습니다.</div>`;
-    }
+          <div class="stage-chips">
+            ${
+              items.length
+                ? items
+                    .map((c) => {
+                      const isAct = c.id === active.id;
+                      const isRel = !isAct && relIds.has(c.id);
+                      const isDone = learned.has(c.id);
+                      const dimStyle = state.glossFilter === "unlearned" && isDone && !isAct ? ' style="opacity:0.42;"' : "";
+                      return `
+                        <button class="map-chip${isAct ? " active" : ""}${isRel ? " is-related" : ""}" type="button" data-select-concept="${esc(c.id)}"${dimStyle}>
+                          <span class="chip-main">
+                            <span class="chip-name">${esc(conceptShort(c))}</span>
+                            <span class="chip-hook">${esc(conceptHook(c))}</span>
+                          </span>
+                          <span class="chip-right">
+                            ${isRel ? `<span class="rel-badge">연관</span>` : ""}
+                            <span class="done-dot${isDone ? " yes" : ""}">${isDone ? "✓" : "○"}</span>
+                          </span>
+                        </button>
+                      `;
+                    })
+                    .join("")
+                : `<div class="muted-meta" style="padding:10px 4px;">일치하는 개념 없음</div>`
+            }
+          </div>
+        </div>
+        ${arrow}
+      `;
+    }).join("");
 
-    const done = learned.has(c.id);
-    const idx = ordered.findIndex((x) => x.id === c.id);
-    const prevC = idx > 0 ? ordered[idx - 1] : null;
-    const nextC = idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1] : null;
+    // 2) Render Full-Width Visual Study Panel Directly Under the Map
+    const stInfo = AI_STAGES.find((s) => s.id === conceptStage(active)) || AI_STAGES[0];
+    const done = learned.has(active.id);
+    const beforeList =
+      active.before && active.before.length
+        ? active.before
+        : (active.compare || []).slice(0, 2).map((r) => `${r[0]}: ${r[1]}`);
+    const afterList =
+      active.after && active.after.length
+        ? active.after
+        : (active.compare || []).slice(0, 2).map((r) => `${r[0]}: ${r[2]}`);
 
-    const compareRows = (c.compare || [])
-      .map(
-        (row) => `
-        <tr>
-          <td>${esc(row[0])}</td>
-          <td>${esc(row[1])}</td>
-          <td>${esc(row[2])}</td>
-        </tr>`
-      )
-      .join("");
-
-    const pitfallsHtml = (c.pitfalls || [])
-      .map(
-        (p, i) => `
-        <div class="pitfall-card">
-          <strong>주의점 0${i + 1}</strong>
-          ${esc(p)}
-        </div>`
-      )
-      .join("");
-
-    const relatedHtml = (c.related || [])
-      .map(getConcept)
-      .filter(Boolean)
-      .map((rc) => `<button class="rel-chip" type="button" data-select-concept="${esc(rc.id)}">${esc(rc.term.split(" (")[0])} →</button>`)
-      .join("");
+    const trailItems =
+      active.related_questions && active.related_questions.length
+        ? active.related_questions
+            .map((rq) => {
+              const rc = getConcept(rq.id);
+              return rc ? { id: rc.id, q: rq.q, name: conceptShort(rc) } : null;
+            })
+            .filter(Boolean)
+        : (active.related || [])
+            .map((rid) => {
+              const rc = getConcept(rid);
+              return rc ? { id: rc.id, q: rc.question || conceptHook(rc), name: conceptShort(rc) } : null;
+            })
+            .filter(Boolean);
 
     const historyItems =
-      (c.news_history || []).length
-        ? c.news_history
-        : (c.seen_dates || []).map((d) => ({ date: d, text: `${d} 데일리 브리핑에서 등장` }));
+      (active.news_history || []).length
+        ? active.news_history
+        : (active.seen_dates || []).map((d) => ({ date: d, text: `${d} 데일리 브리핑에서 등장` }));
 
-    const historyHtml = historyItems
-      .map(
-        (h) => `
-        <button class="history-btn" type="button" data-jump-date="${esc(h.date)}">
-          <strong>${esc(h.date)}</strong>${esc(h.text)}
-        </button>`
-      )
-      .join("");
-
-    els.studySheet.innerHTML = `
-      <div class="sheet-header">
+    els.studyPanel.innerHTML = `
+      <div class="sp-header">
         <div>
-          <span class="kicker">${esc(c.level)}</span>
-          <h2>${esc(c.term)}</h2>
-          <p class="sheet-sub">${esc(c.subtitle || c.analogy)}</p>
+          <span class="sp-loc">${esc(stInfo.step)} · ${esc(stInfo.title)}</span>
+          <h3 class="sp-question">${esc(active.question || active.subtitle || active.term)}</h3>
+          <div class="sp-term">핵심 개념: ${esc(active.term)}</div>
         </div>
-        <div class="sheet-actions">
+        <div class="sp-actions">
           <button id="shareConceptBtn" class="btn-subtle" type="button">개념 링크 복사</button>
-          <button class="${done ? "btn-accent" : "btn-dark"}" type="button" data-toggle-learn="${esc(c.id)}">
+          <button class="${done ? "btn-accent" : "btn-dark"}" type="button" data-toggle-learn="${esc(active.id)}">
             ${done ? "✓ 학습 완료됨" : "학습 완료 체크"}
           </button>
         </div>
       </div>
 
-      <div class="sheet-section">
-        <div class="sec-label">01 · 한눈에 보는 작동 원리</div>
-        <div class="big-svg-frame">${c.big_svg || c.mini_svg || c.svg || ""}</div>
-      </div>
-
-      <div class="sheet-section">
-        <div class="sec-label">02 · 직관 비유 &amp; 핵심 원리</div>
-        <div class="analogy-callout">핵심 비유: ${esc(c.analogy)}</div>
-        <p class="def-text">${esc(c.definition || c.analogy)}</p>
-      </div>
-
-      ${
-        compareRows
-          ? `
-      <div class="sheet-section">
-        <div class="sec-label">03 · 기존 방식 vs 새 방식 비교</div>
-        <table class="compare-table">
-          <thead>
-            <tr>
-              <th>구분</th>
-              <th>기존 방식 (Before)</th>
-              <th>새 방식 (After)</th>
-            </tr>
-          </thead>
-          <tbody>${compareRows}</tbody>
-        </table>
-      </div>`
-          : ""
-      }
-
-      ${
-        pitfallsHtml
-          ? `
-      <div class="sheet-section">
-        <div class="sec-label">04 · 실무·뉴스 해석 시 꼭 알아야 할 함정</div>
-        <div class="pitfalls-grid">${pitfallsHtml}</div>
-      </div>`
-          : ""
-      }
-
-      ${
-        c.self_check && c.self_check.q
-          ? `
-      <div class="sheet-section">
-        <div class="sec-label">05 · 스스로 이해 확인 (1문항)</div>
-        <div class="self-check-box">
-          <div class="self-check-q">Q. ${esc(c.self_check.q)}</div>
-          <details>
-            <summary>핵심 해설 펼쳐보기</summary>
-            <p class="self-check-a">${esc(c.self_check.a)}</p>
-          </details>
-        </div>
-      </div>`
-          : ""
-      }
-
-      <div class="sheet-bottom-split">
+      <div class="sp-body">
         <div>
-          <div class="sec-label">연관 개념 꼬리물기</div>
-          <div class="related-chips">${relatedHtml || '<span class="muted-meta">없음</span>'}</div>
-        </div>
-        <div>
+          <div class="sec-label">01 · 한눈에 보는 작동 원리 구조도</div>
+          <div class="hero-diagram">${active.big_svg || active.svg || ""}</div>
+
+          ${
+            beforeList.length || afterList.length
+              ? `
+          <div class="sec-label">02 · 기존 방식 vs 핵심 변화 한눈에 비교</div>
+          <div class="ba-grid">
+            <div class="ba-card">
+              <span class="ba-tag">기존 방식 (BEFORE)</span>
+              <ul class="ba-list">${beforeList.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+            </div>
+            <div class="ba-card after">
+              <span class="ba-tag">핵심 변화 (AFTER)</span>
+              <ul class="ba-list">${afterList.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+            </div>
+          </div>`
+              : ""
+          }
+
           <div class="sec-label">실제 브리핑 등장 기록</div>
-          <div class="history-list">${historyHtml || '<span class="muted-meta">기록 없음</span>'}</div>
+          <div class="history-list">
+            ${
+              historyItems.length
+                ? historyItems
+                    .map(
+                      (h) => `
+                  <button class="history-btn" type="button" data-jump-date="${esc(h.date)}">
+                    <strong>${esc(h.date)}</strong>${esc(h.text)}
+                  </button>`
+                    )
+                    .join("")
+                : `<span class="muted-meta">기록 없음</span>`
+            }
+          </div>
         </div>
-      </div>
 
-      <div class="seq-nav">
-        ${prevC ? `<button class="btn-subtle" type="button" data-select-concept="${esc(prevC.id)}">← 이전: ${esc(prevC.term.split(" (")[0])}</button>` : `<span></span>`}
-        ${nextC ? `<button class="btn-dark" type="button" data-select-concept="${esc(nextC.id)}">다음 공부: ${esc(nextC.term.split(" (")[0])} →</button>` : `<span></span>`}
+        <div>
+          <div class="sec-label">03 · 10초 직관 비유 &amp; 핵심 원리</div>
+          <div class="analogy-callout">${esc(active.analogy)}</div>
+          <p class="def-text" style="margin-bottom:18px;">${esc(active.definition || active.analogy)}</p>
+
+          ${
+            (active.pitfalls || []).length
+              ? `
+          <div class="sec-label">04 · 실무·뉴스 해석 시 주의할 함정</div>
+          <div class="history-list" style="margin-bottom:18px;">
+            ${active.pitfalls
+              .map(
+                (p, i) => `
+              <div class="pitfall-card">
+                <strong>주의점 0${i + 1}</strong>
+                ${esc(p)}
+              </div>`
+              )
+              .join("")}
+          </div>`
+              : ""
+          }
+
+          ${
+            active.self_check && active.self_check.q
+              ? `
+          <div class="sec-label">05 · 스스로 이해 확인 (1문항)</div>
+          <div class="self-check-box" style="margin-bottom:18px;">
+            <div class="self-check-q">Q. ${esc(active.self_check.q)}</div>
+            <details>
+              <summary>핵심 해설 펼쳐보기</summary>
+              <p class="self-check-a">${esc(active.self_check.a)}</p>
+            </details>
+          </div>`
+              : ""
+          }
+
+          ${
+            trailItems.length
+              ? `
+          <div class="sec-label">이어서 보면 딱 좋은 다음 개념 (꼬리물기)</div>
+          <div class="next-trail">
+            ${trailItems
+              .map(
+                (t) => `
+              <button class="trail-btn" type="button" data-select-concept="${esc(t.id)}">
+                <span class="trail-q">${esc(t.q)}</span>
+                <span class="trail-term">${esc(t.name)} →</span>
+              </button>`
+              )
+              .join("")}
+          </div>`
+              : ""
+          }
+        </div>
       </div>
     `;
   }
@@ -1113,7 +1190,8 @@
   }
 
   function closeModal(id) {
-    document.getElementById(id).hidden = true;
+    const el = document.getElementById(id);
+    if (el) el.hidden = true;
   }
 
   async function loadAll() {
@@ -1129,21 +1207,16 @@
     if (cRes && cRes.ok) state.concepts = (await cRes.json()).concepts || [];
     if (wRes && wRes.ok) state.weekly = (await wRes.json()).weeks || [];
 
-    const ordered = sortedConcepts();
+    const ordered = sortConceptsRecentFirst(state.concepts);
     if (ordered.length) state.selectedConceptId = ordered[0].id;
     if (state.briefings.length) state.selectedDate = state.briefings[0].date;
 
-    // Route initial hash
     const h = location.hash || "";
     if (synced || h === "#glossary") {
-      state.glossaryView = "browse";
       switchTab("glossary", false);
     } else if (h.startsWith("#concept/")) {
       const cid = decodeURIComponent(h.slice(9));
-      if (getConcept(cid)) {
-        state.selectedConceptId = cid;
-        state.glossaryView = "detail";
-      }
+      if (getConcept(cid)) state.selectedConceptId = cid;
       switchTab("glossary", false);
     } else if (h === "#radar") {
       switchTab("radar", false);
@@ -1169,34 +1242,18 @@
     els.mainTabs.addEventListener("click", (e) => {
       const btn = e.target.closest(".nav-tab");
       if (!btn) return;
-      if (btn.dataset.tab === "glossary") {
-        state.glossaryView = "browse";
-        renderGlossary();
-      }
       switchTab(btn.dataset.tab);
     });
 
     els.mobileBottomNav?.addEventListener("click", (e) => {
       const btn = e.target.closest(".mob-nav-btn");
       if (!btn) return;
-      if (btn.dataset.tab === "glossary") {
-        state.glossaryView = "browse";
-        renderGlossary();
-      }
       switchTab(btn.dataset.tab);
     });
 
     els.openGlossaryBtn.addEventListener("click", () => {
-      state.glossaryView = "browse";
-      renderGlossary();
       switchTab("glossary");
-    });
-
-    els.backToGalleryBtn?.addEventListener("click", () => {
-      state.glossaryView = "browse";
-      history.replaceState(null, "", "#glossary");
       renderGlossary();
-      window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     els.mobCalToggle?.addEventListener("click", () => {
@@ -1305,7 +1362,7 @@
       try {
         await navigator.clipboard.writeText(text);
         els.copyNotesBtn.textContent = "복사됨 ✓";
-        setTimeout(() => (els.copyNotesBtn.textContent = "텍스트 복사"), 1400);
+        setTimeout(() => (els.copyNotesBtn.textContent = "검증 내용 복사"), 1400);
       } catch { /* ignore */ }
     });
 
@@ -1325,16 +1382,6 @@
     els.glossSearch.addEventListener("input", (e) => {
       state.glossQuery = e.target.value;
       renderGlossary();
-    });
-
-    els.detailMapSearch?.addEventListener("input", (e) => {
-      state.detailMapQuery = e.target.value;
-      renderGlossary();
-    });
-
-    els.mobMapToggle?.addEventListener("click", () => {
-      const opened = els.detailMapRail?.classList.toggle("mob-open");
-      if (els.mobMapToggle) els.mobMapToggle.textContent = opened ? "맵 접기 ▴" : "맵 펼치기 ▾";
     });
 
     document.querySelectorAll(".gf-btn").forEach((btn) => {
@@ -1388,11 +1435,17 @@
         return;
       }
 
+      const sigBtn = e.target.closest("[data-signal]");
+      if (sigBtn) {
+        state.activeSignal = sigBtn.dataset.signal;
+        renderRadar();
+        return;
+      }
+
       const openC = e.target.closest("[data-open-concept]");
       if (openC) {
         closeModal("articleModal");
         state.selectedConceptId = openC.dataset.openConcept;
-        state.glossaryView = "detail";
         switchTab("glossary");
         renderGlossary();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1402,18 +1455,7 @@
       const selC = e.target.closest("[data-select-concept]");
       if (selC) {
         state.selectedConceptId = selC.dataset.selectConcept;
-        state.glossaryView = "detail";
-        els.detailMapRail?.classList.remove("mob-open");
-        if (els.mobMapToggle) els.mobMapToggle.textContent = "맵 펼치기 ▾";
         history.replaceState(null, "", `#concept/${state.selectedConceptId}`);
-        renderGlossary();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-
-      const lvBtn = e.target.closest("[data-lv-filter]");
-      if (lvBtn) {
-        state.glossLevelFilter = lvBtn.dataset.lvFilter;
         renderGlossary();
         return;
       }
@@ -1476,7 +1518,9 @@
       }
     });
 
-    window.addEventListener("resize", scaleHtmlFrame);
+    window.addEventListener("resize", () => {
+      if (state.activeTab === "daily") scaleHtmlFrame();
+    });
   }
 
   bindEvents();

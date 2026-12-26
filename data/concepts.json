@@ -1,5 +1,5 @@
 {
-  "updated_kst": "2026-12-26 17:32 KST",
+  "updated_kst": "2026-12-27 00:02 KST",
   "levels": [
     "Lv.1 모델 기초",
     "Lv.2 비용·경량화",
@@ -16,11 +16,23 @@
       "analogy": "병원에 전문의 220명이 대기하되, 환자 1명당 관련 전문의 12명(5.5%)만 진료실에 들어와 진료하는 구조입니다.",
       "definition": "기존 거대언어모델(Dense)은 단어를 하나 생성할 때마다 모델의 모든 신경망 파라미터를 100% 계산했습니다. 반면 MoE(Mixture of Experts)는 모델 내부를 수십~수백 개의 소규모 전문가 신경망으로 나누고, 입력 토큰이 들어올 때마다 라우터(Router)가 가장 적합한 소수 전문가만 선택해 가동합니다.",
       "mini_svg": "<svg viewBox='0 0 300 44' width='100%' height='44' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='6' width='300' height='16' rx='3' fill='#F3F4F6' stroke='#E5E7EB'/><rect x='0' y='6' width='34' height='16' rx='3' fill='#1D4ED8'/><text x='17' y='18' text-anchor='middle' fill='#FFF' font-size='9.5' font-weight='800'>12B</text><text x='168' y='18' text-anchor='middle' fill='#6B7280' font-size='9.5' font-weight='600'>비활성 208B (94.5% 휴식)</text><text x='0' y='38' fill='#111827' font-size='10' font-weight='700'>활성 5.5% → 연산비 94% 절감</text></svg>",
-      "big_svg": "<svg viewBox='0 0 640 164' width='100%' height='164' xmlns='http://www.w3.org/2000/svg'><rect x='6' y='48' width='110' height='68' rx='6' fill='#111827'/><text x='61' y='76' text-anchor='middle' fill='#FFFFFF' font-size='12' font-weight='800'>질문 토큰 입력</text><text x='61' y='96' text-anchor='middle' fill='#9CA3AF' font-size='10.5'>\"회계표 분석해 줘\"</text><line x1='116' y1='82' x2='156' y2='82' stroke='#1D4ED8' stroke-width='2'/><rect x='160' y='44' width='118' height='76' rx='6' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8'/><text x='219' y='74' text-anchor='middle' fill='#1D4ED8' font-size='12.5' font-weight='900'>라우터 (Router)</text><text x='219' y='94' text-anchor='middle' fill='#4B5563' font-size='10.5'>적합 전문가 5.5%만</text><text x='219' y='109' text-anchor='middle' fill='#4B5563' font-size='10.5'>실시간 선택·호출</text><line x1='278' y1='62' x2='324' y2='32' stroke='#1D4ED8' stroke-width='2'/><line x1='278' y1='82' x2='324' y2='82' stroke='#1D4ED8' stroke-width='2'/><line x1='278' y1='102' x2='324' y2='132' stroke='#D1D5DB' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='328' y='10' width='144' height='42' rx='5' fill='#1D4ED8'/><text x='400' y='29' text-anchor='middle' fill='#FFFFFF' font-size='11.5' font-weight='800'>전문가 #04 (수치·회계)</text><text x='400' y='44' text-anchor='middle' fill='#DBEAFE' font-size='10'>활성 가동 ON</text><rect x='328' y='61' width='144' height='42' rx='5' fill='#1D4ED8'/><text x='400' y='80' text-anchor='middle' fill='#FFFFFF' font-size='11.5' font-weight='800'>전문가 #19 (표·문서)</text><text x='400' y='95' text-anchor='middle' fill='#DBEAFE' font-size='10'>활성 가동 ON</text><rect x='328' y='112' width='144' height='42' rx='5' fill='#F3F4F6' stroke='#E5E7EB'/><text x='400' y='131' text-anchor='middle' fill='#9CA3AF' font-size='11.5' font-weight='700'>나머지 전문가 208B</text><text x='400' y='146' text-anchor='middle' fill='#9CA3AF' font-size='10'>대기 (계산 생략 OFF)</text><line x1='472' y1='31' x2='510' y2='68' stroke='#1D4ED8' stroke-width='1.8'/><line x1='472' y1='82' x2='510' y2='82' stroke='#1D4ED8' stroke-width='1.8'/><rect x='514' y='44' width='120' height='76' rx='6' fill='#FAFAFA' stroke='#111827' stroke-width='1.5'/><text x='574' y='72' text-anchor='middle' fill='#111827' font-size='12' font-weight='900'>결과 합산 출력</text><text x='574' y='92' text-anchor='middle' fill='#1D4ED8' font-size='11' font-weight='800'>연산비 94% 절감</text><text x='574' y='108' text-anchor='middle' fill='#6B7280' font-size='10'>속도 3~5배 향상</text></svg>",
+      "big_svg": "<svg viewBox='0 0 640 164' width='100%' height='auto' xmlns='http://www.w3.org/2000/svg'><rect x='10' y='52' width='108' height='58' rx='8' fill='#111827'/><text x='64' y='78' text-anchor='middle' fill='#FFFFFF' font-size='12' font-weight='800'>질문 토큰 입력</text><text x='64' y='96' text-anchor='middle' fill='#9CA3AF' font-size='10'>\"회계표 분석해 줘\"</text><line x1='118' y1='81' x2='156' y2='81' stroke='#1D4ED8' stroke-width='2'/><rect x='158' y='44' width='118' height='76' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='2'/><text x='217' y='72' text-anchor='middle' fill='#1D4ED8' font-size='12.5' font-weight='900'>라우터 (배정관)</text><text x='217' y='90' text-anchor='middle' fill='#374151' font-size='10'>질문 성격 파악 후</text><text x='217' y='105' text-anchor='middle' fill='#1D4ED8' font-size='10' font-weight='800'>핵심 5.5%만 호출</text><path d='M276 68 L326 32 M276 81 L326 81' stroke='#1D4ED8' stroke-width='2.2'/><path d='M276 96 L326 132' stroke='#CBD5E1' stroke-width='1.6' stroke-dasharray='4,3'/><rect x='328' y='12' width='146' height='40' rx='7' fill='#1D4ED8'/><text x='401' y='30' text-anchor='middle' fill='#FFFFFF' font-size='11.5' font-weight='800'>전문가 #04 (수치·회계)</text><text x='401' y='44' text-anchor='middle' fill='#DBEAFE' font-size='9.5'>활성 가동 ON</text><rect x='328' y='61' width='146' height='40' rx='7' fill='#1D4ED8'/><text x='401' y='79' text-anchor='middle' fill='#FFFFFF' font-size='11.5' font-weight='800'>전문가 #19 (표·문서)</text><text x='401' y='93' text-anchor='middle' fill='#DBEAFE' font-size='9.5'>활성 가동 ON</text><rect x='328' y='110' width='146' height='42' rx='7' fill='#F1F5F9' stroke='#CBD5E1' stroke-dasharray='4,3'/><text x='401' y='129' text-anchor='middle' fill='#64748B' font-size='11' font-weight='700'>나머지 전문가 208B</text><text x='401' y='143' text-anchor='middle' fill='#94A3B8' font-size='9.5'>대기 휴식 (연산 94% 절감)</text><path d='M474 32 L516 74 M474 81 L516 81' stroke='#1D4ED8' stroke-width='2'/><rect x='518' y='46' width='112' height='70' rx='8' fill='#FFFFFF' stroke='#111827' stroke-width='2'/><text x='574' y='74' text-anchor='middle' fill='#111827' font-size='12' font-weight='900'>빠른 답변 출력</text><text x='574' y='94' text-anchor='middle' fill='#1D4ED8' font-size='11' font-weight='800'>연산비 약 1/18</text></svg>",
       "compare": [
-        ["토큰당 연산량", "전체 220B 파라미터 매번 100% 계산", "선택된 12B(5.5%)만 계산 (연산비 약 1/18)"],
-        ["추론 속도 & 단가", "느리고 고가 (서버 GPU 점유 극대화)", "빠르고 초저가 (예: Hy4.1 Flash $0.07/1M)"],
-        ["메모리(RAM) 요구", "220B 전체 적재 필요", "220B 전체 적재 동일 필요 (양자화 병행 필수)"]
+        [
+          "토큰당 연산량",
+          "전체 220B 파라미터 매번 100% 계산",
+          "선택된 12B(5.5%)만 계산 (연산비 약 1/18)"
+        ],
+        [
+          "추론 속도 & 단가",
+          "느리고 고가 (서버 GPU 점유 극대화)",
+          "빠르고 초저가 (예: Hy4.1 Flash $0.07/1M)"
+        ],
+        [
+          "메모리(RAM) 요구",
+          "220B 전체 적재 필요",
+          "220B 전체 적재 동일 필요 (양자화 병행 필수)"
+        ]
       ],
       "pitfalls": [
         "연산은 12B만 쓰지만 어떤 전문가가 불릴지 모르므로 220B 전체를 메모리에 올려둬야 합니다. 로컬 실행 시 INT4 양자화를 해도 약 100GB RAM이 필요합니다.",
@@ -30,11 +42,46 @@
         "q": "MoE 모델(전체 220B / 활성 12B)은 소형 12B 모델과 똑같이 8GB 메모리 PC에서도 돌아갈까요?",
         "a": "아니요. 연산은 12B만 하지만 호출될 수 있는 220B 가중치 전체를 메모리에 적재해야 하므로 INT4 압축 시에도 약 100GB RAM이 필요합니다."
       },
-      "related": ["quantization", "token_economics", "eval_independent"],
-      "seen_dates": ["2026-12-25", "2026-12-24", "2026-12-22"],
+      "related": [
+        "quantization",
+        "token_economics",
+        "eval_independent"
+      ],
+      "seen_dates": [
+        "2026-12-25",
+        "2026-12-24",
+        "2026-12-22"
+      ],
       "news_history": [
-        {"date": "2026-12-25", "text": "텐센트 Hy4.1 Flash — 전체 220B 중 12B(5.5%)만 활성, OSWorld 74.9%·API $0.07 공개"},
-        {"date": "2026-12-24", "text": "미스트랄 5 Flash(422B MoE) — 1달러 미만 비용으로 2026 IMO 만점 발표"}
+        {
+          "date": "2026-12-25",
+          "text": "텐센트 Hy4.1 Flash — 전체 220B 중 12B(5.5%)만 활성, OSWorld 74.9%·API $0.07 공개"
+        },
+        {
+          "date": "2026-12-24",
+          "text": "미스트랄 5 Flash(422B MoE) — 1달러 미만 비용으로 2026 IMO 만점 발표"
+        }
+      ],
+      "stage": "brain",
+      "hook": "전체 220B 연산 ➔ 필요한 12B(5.5%)만 선택 가동",
+      "question": "왜 220B 초대형 AI가 소형 모델 속도와 가격으로 돌아갈까?",
+      "before": [
+        "단어 1개 생성마다 220B 파라미터를 100% 전부 계산",
+        "추론 속도가 느리고 서버 GPU 비용·API 단가가 높음"
+      ],
+      "after": [
+        "라우터가 질문에 맞는 전문가 12B(5.5%)만 선택 가동",
+        "초대형 지식 + 소형 모델 속도·초저가 단가를 동시 달성"
+      ],
+      "related_questions": [
+        {
+          "id": "quantization",
+          "q": "그럼 220B 거대 메모리는 어떻게 1/4로 줄일까?"
+        },
+        {
+          "id": "token_economics",
+          "q": "단가가 싸졌는데 실제 요금이 커지는 함정은?"
+        }
       ]
     },
     {
@@ -45,11 +92,23 @@
       "analogy": "원주율 3.14159265 대신 3.14로 반올림해 메모리 공간을 1/4로 줄이는 압축 기법입니다.",
       "definition": "AI 모델은 수백억 개의 숫자(가중치)로 이루어져 있습니다. 원래 16비트 부동소수점(FP16)으로 저장하던 숫자를 8비트(FP8)나 4비트 정수(INT4)로 변환해 정확도 손실은 최소화하면서 메모리 사용량과 GPU 대역폭 병목을 획기적으로 줄입니다.",
       "mini_svg": "<svg viewBox='0 0 300 44' width='100%' height='44' xmlns='http://www.w3.org/2000/svg'><text x='0' y='14' fill='#6B7280' font-size='9.5' font-weight='600'>FP16</text><rect x='40' y='4' width='190' height='11' rx='2' fill='#E5E7EB'/><text x='238' y='14' fill='#6B7280' font-size='9.5' font-weight='700'>440GB</text><text x='0' y='36' fill='#1D4ED8' font-size='9.5' font-weight='800'>INT4</text><rect x='40' y='26' width='48' height='11' rx='2' fill='#1D4ED8'/><text x='96' y='36' fill='#111827' font-size='9.5' font-weight='800'>~100GB (1/4 압축)</text></svg>",
-      "big_svg": "<svg viewBox='0 0 640 130' width='100%' height='130' xmlns='http://www.w3.org/2000/svg'><text x='10' y='34' fill='#6B7280' font-size='12' font-weight='700'>FP16 원본 (16-bit)</text><rect x='158' y='18' width='370' height='24' rx='4' fill='#E5E7EB'/><text x='540' y='35' fill='#6B7280' font-size='12' font-weight='800'>~440 GB</text><text x='10' y='74' fill='#374151' font-size='12' font-weight='700'>FP8 경량 (8-bit)</text><rect x='158' y='58' width='185' height='24' rx='4' fill='#93C5FD'/><text x='355' y='75' fill='#374151' font-size='12' font-weight='800'>~220 GB (1/2 압축 · 서버 표준)</text><text x='10' y='114' fill='#1D4ED8' font-size='12' font-weight='900'>INT4 압축 (4-bit)</text><rect x='158' y='98' width='93' height='24' rx='4' fill='#1D4ED8'/><text x='263' y='115' fill='#111827' font-size='12' font-weight='800'>~100 GB (1/4 압축 · 로컬 워크스테이션 구동)</text></svg>",
+      "big_svg": "<svg viewBox='0 0 640 154' width='100%' height='auto' xmlns='http://www.w3.org/2000/svg'><rect x='16' y='22' width='232' height='110' rx='9' fill='#F1F5F9' stroke='#CBD5E1'/><text x='132' y='48' text-anchor='middle' fill='#475569' font-size='12' font-weight='800'>원본 가중치 (FP16 · 16비트)</text><rect x='34' y='60' width='196' height='28' rx='5' fill='#FFFFFF' stroke='#94A3B8'/><text x='132' y='79' text-anchor='middle' fill='#334155' font-size='11.5' font-weight='700'>0.738492019482...</text><text x='132' y='114' text-anchor='middle' fill='#64748B' font-size='11' font-weight='700'>메모리 ~440GB 필요</text><line x1='260' y1='77' x2='358' y2='77' stroke='#1D4ED8' stroke-width='2.5'/><polygon points='356,71 368,77 356,83' fill='#1D4ED8'/><rect x='272' y='46' width='80' height='22' rx='4' fill='#EFF6FF' stroke='#BFDBFE'/><text x='312' y='61' text-anchor='middle' fill='#1D4ED8' font-size='10.5' font-weight='800'>양자화 압축</text><rect x='378' y='22' width='246' height='110' rx='9' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='2'/><text x='501' y='48' text-anchor='middle' fill='#1D4ED8' font-size='12' font-weight='900'>압축 가중치 (INT4 · 4비트)</text><rect x='436' y='60' width='130' height='28' rx='5' fill='#1D4ED8'/><text x='501' y='79' text-anchor='middle' fill='#FFFFFF' font-size='12' font-weight='800'>0.74 (4비트 정수)</text><text x='501' y='114' text-anchor='middle' fill='#1E3A8A' font-size='11' font-weight='800'>메모리 1/4 (~100GB · 로컬 구동)</text></svg>",
       "compare": [
-        ["메모리 점유", "파라미터당 2바이트 (220B ≈ 440GB)", "파라미터당 0.5바이트 (220B ≈ 110GB)"],
-        ["토큰 생성 속도", "메모리 읽기 병목으로 느림", "읽는 데이터량 1/4 축소 → 응답 속도 향상"],
-        ["정확도 리스크", "원본 정밀도 100%", "수학·코딩 정밀 추론에서 미세 저하 가능"]
+        [
+          "메모리 점유",
+          "파라미터당 2바이트 (220B ≈ 440GB)",
+          "파라미터당 0.5바이트 (220B ≈ 110GB)"
+        ],
+        [
+          "토큰 생성 속도",
+          "메모리 읽기 병목으로 느림",
+          "읽는 데이터량 1/4 축소 → 응답 속도 향상"
+        ],
+        [
+          "정확도 리스크",
+          "원본 정밀도 100%",
+          "수학·코딩 정밀 추론에서 미세 저하 가능"
+        ]
       ],
       "pitfalls": [
         "사후 압축(PTQ)보다 학습 단계부터 양자화를 고려한 네이티브 INT4(QAT) 모델이 코딩·수학 성능 하락이 훨씬 적습니다.",
@@ -59,10 +118,40 @@
         "q": "220B 모델에 INT4 양자화를 적용하면 메모리 요구량은 대략 어느 수준으로 줄어드나요?",
         "a": "FP16(약 440GB) 대비 약 1/4 수준인 약 100~110GB(+컨텍스트 캐시)로 줄어들어 고사양 로컬 환경에서도 실행 가능해집니다."
       },
-      "related": ["moe", "prompt_caching", "token_economics"],
-      "seen_dates": ["2026-12-25"],
+      "related": [
+        "moe",
+        "prompt_caching",
+        "token_economics"
+      ],
+      "seen_dates": [
+        "2026-12-25"
+      ],
       "news_history": [
-        {"date": "2026-12-25", "text": "텐센트 Hy4.1 Flash — 공식 INT4 양자화 버전 동시 공개(로컬 약 100GB RAM 구동)"}
+        {
+          "date": "2026-12-25",
+          "text": "텐센트 Hy4.1 Flash — 공식 INT4 양자화 버전 동시 공개(로컬 약 100GB RAM 구동)"
+        }
+      ],
+      "stage": "brain",
+      "hook": "16비트 정밀 소수 ➔ 4비트 압축으로 메모리 1/4",
+      "question": "초대형 AI 모델의 용량을 품질 손실 거의 없이 1/4로 줄이는 원리는?",
+      "before": [
+        "가중치를 16비트 정밀 소수(FP16)로 저장 (220B ≈ 440GB)",
+        "초고가 다중 GPU 서버 없이는 구동 불가능"
+      ],
+      "after": [
+        "4비트 정수(INT4)로 근사 압축 (220B ≈ 100GB)",
+        "메모리·대역폭 1/4 축소로 로컬 워크스테이션 실행 가능"
+      ],
+      "related_questions": [
+        {
+          "id": "moe",
+          "q": "메모리뿐 아니라 연산량 자체를 1/18로 줄이는 구조는?"
+        },
+        {
+          "id": "prompt_caching",
+          "q": "반복되는 긴 입력 비용을 95% 깎는 기술은?"
+        }
       ]
     },
     {
@@ -73,11 +162,23 @@
       "analogy": "100페이지 규정집을 매 질문마다 처음부터 다시 읽지 않고, 이미 정리해 둔 중간 메모를 바로 꺼내 쓰는 방식입니다.",
       "definition": "AI 에이전트는 매 턴마다 긴 시스템 지침·도구 목록·문서 전체를 반복 전송합니다. 프롬프트 캐싱은 앞부분의 동일한 입력 토큰(Prefix)에 대한 어텐션 연산값(KV Cache)을 서버 메모리에 잠시 보관해 두고, 다음 호출 시 재계산 없이 재사용해 비용과 응답 시간을 크게 줄입니다.",
       "mini_svg": "<svg viewBox='0 0 300 44' width='100%' height='44' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='6' width='84' height='30' rx='4' fill='#FAFAFA' stroke='#E5E7EB'/><text x='42' y='25' text-anchor='middle' fill='#111827' font-size='9.5' font-weight='700'>고정 문맥</text><line x1='88' y1='21' x2='104' y2='21' stroke='#1D4ED8' stroke-width='1.6'/><rect x='108' y='6' width='94' height='30' rx='4' fill='#EFF6FF' stroke='#1D4ED8'/><text x='155' y='25' text-anchor='middle' fill='#1D4ED8' font-size='9.5' font-weight='800'>캐시 95% 히트</text><line x1='206' y1='21' x2='222' y2='21' stroke='#1D4ED8' stroke-width='1.6'/><rect x='226' y='6' width='74' height='30' rx='4' fill='#111827'/><text x='263' y='25' text-anchor='middle' fill='#FFF' font-size='9.5' font-weight='800'>$30/16억</text></svg>",
-      "big_svg": "<svg viewBox='0 0 640 130' width='100%' height='130' xmlns='http://www.w3.org/2000/svg'><rect x='10' y='24' width='170' height='76' rx='6' fill='#111827'/><text x='95' y='56' text-anchor='middle' fill='#FFF' font-size='12' font-weight='800'>고정 앞부분 문맥</text><text x='95' y='76' text-anchor='middle' fill='#9CA3AF' font-size='10.5'>최초 1회만 정상 과금</text><line x1='180' y1='62' x2='226' y2='62' stroke='#1D4ED8' stroke-width='2'/><rect x='230' y='24' width='190' height='76' rx='6' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8'/><text x='325' y='56' text-anchor='middle' fill='#1D4ED8' font-size='12.5' font-weight='900'>KV 캐시 95% 히트</text><text x='325' y='76' text-anchor='middle' fill='#4B5563' font-size='10.5'>새 질문 5%만 추가 계산</text><line x1='420' y1='62' x2='466' y2='62' stroke='#1D4ED8' stroke-width='2'/><rect x='470' y='24' width='160' height='76' rx='6' fill='#1D4ED8'/><text x='550' y='56' text-anchor='middle' fill='#FFF' font-size='13' font-weight='900'>비용 최대 90%↓</text><text x='550' y='76' text-anchor='middle' fill='#DBEAFE' font-size='10.5'>$30로 16억 토큰 호출</text></svg>",
+      "big_svg": "<svg viewBox='0 0 640 150' width='100%' height='auto' xmlns='http://www.w3.org/2000/svg'><rect x='16' y='32' width='188' height='84' rx='8' fill='#111827'/><text x='110' y='62' text-anchor='middle' fill='#FFFFFF' font-size='12' font-weight='900'>고정 앞부분 문맥 (95%)</text><text x='110' y='84' text-anchor='middle' fill='#93C5FD' font-size='10.5'>매뉴얼 · 코드 전체 · 규칙</text><text x='110' y='103' text-anchor='middle' fill='#9CA3AF' font-size='9.5'>최초 1회 계산 후 메모리 보관</text><line x1='204' y1='74' x2='248' y2='74' stroke='#1D4ED8' stroke-width='2.2'/><rect x='250' y='32' width='168' height='84' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='2'/><text x='334' y='64' text-anchor='middle' fill='#1D4ED8' font-size='12.5' font-weight='900'>KV 캐시 적중 (재사용)</text><text x='334' y='88' text-anchor='middle' fill='#1E3A8A' font-size='11' font-weight='800'>재계산 생략 · 단가 95%↓</text><line x1='418' y1='74' x2='462' y2='74' stroke='#1D4ED8' stroke-width='2.2'/><rect x='464' y='32' width='160' height='84' rx='8' fill='#1D4ED8'/><text x='544' y='64' text-anchor='middle' fill='#FFFFFF' font-size='12' font-weight='900'>새 질문만 계산 (5%)</text><text x='544' y='88' text-anchor='middle' fill='#DBEAFE' font-size='10.5'>초고속·초저가 응답 완성</text></svg>",
       "compare": [
-        ["반복 호출 비용", "매 턴 전체 문맥 100% 재과금", "캐시 히트 구간 5~10% 단가만 과금"],
-        ["응답 지연 시간", "문맥 길이에 비례해 수 초 지연", "이미 계산된 KV 재사용으로 체감 속도 급상승"],
-        ["보안 관점 영향", "높은 호출비가 대량 공격의 자연 장벽", "초저가로 수만 회 자동 공격 루프 가동 가능"]
+        [
+          "반복 호출 비용",
+          "매 턴 전체 문맥 100% 재과금",
+          "캐시 히트 구간 5~10% 단가만 과금"
+        ],
+        [
+          "응답 지연 시간",
+          "문맥 길이에 비례해 수 초 지연",
+          "이미 계산된 KV 재사용으로 체감 속도 급상승"
+        ],
+        [
+          "보안 관점 영향",
+          "높은 호출비가 대량 공격의 자연 장벽",
+          "초저가로 수만 회 자동 공격 루프 가동 가능"
+        ]
       ],
       "pitfalls": [
         "시스템 프롬프트 맨 앞에 매번 바뀌는 '현재 시각(초 단위)'을 넣으면 앞부분이 매번 달라져 캐시 적중률이 0%로 무효화됩니다.",
@@ -87,10 +188,40 @@
         "q": "프롬프트 캐싱 적중률을 높이려면 매번 변하는 값(타임스탬프·사용자 질문)을 프롬프트의 어디에 두어야 할까요?",
         "a": "변하지 않는 긴 시스템 지침·문서를 맨 앞에 고정하고, 매번 바뀌는 값은 반드시 프롬프트 맨 뒤에 배치해야 합니다."
       },
-      "related": ["token_economics", "moe", "prompt_injection"],
-      "seen_dates": ["2026-12-25"],
+      "related": [
+        "token_economics",
+        "moe",
+        "prompt_injection"
+      ],
+      "seen_dates": [
+        "2026-12-25"
+      ],
       "news_history": [
-        {"date": "2026-12-25", "text": "MS 보안 연구 — 해커가 프롬프트 캐싱 95%로 단 $30에 1.7만 회·16억 토큰 공격 실행"}
+        {
+          "date": "2026-12-25",
+          "text": "MS 보안 연구 — 해커가 프롬프트 캐싱 95%로 단 $30에 1.7만 회·16억 토큰 공격 실행"
+        }
+      ],
+      "stage": "score",
+      "hook": "매 턴 긴 문맥 재계산 ➔ 앞부분 캐시 재사용(비용 95%↓)",
+      "question": "긴 매뉴얼이나 코드 전체를 매번 입력하는데 왜 API 비용이 95%까지 줄어들까?",
+      "before": [
+        "매 질문마다 수만 토큰의 시스템 지침·문서를 100% 재계산",
+        "다단계 에이전트 호출 시 입력 비용과 대기 시간이 폭증"
+      ],
+      "after": [
+        "변하지 않는 앞부분 문맥의 중간 계산값(KV)을 메모리 보관",
+        "새 질문 5%만 추가 계산해 입력 비용 최대 90~95% 절감"
+      ],
+      "related_questions": [
+        {
+          "id": "token_economics",
+          "q": "입력은 싸졌는데 출력 토큰 때문에 비싸지는 함정은?"
+        },
+        {
+          "id": "prompt_injection",
+          "q": "초저가 캐싱이 악용된 30달러 AI 해킹의 방어책은?"
+        }
       ]
     },
     {
@@ -101,11 +232,23 @@
       "analogy": "택시 기본요금이 1/8로 싸져도 목적지까지 3.4배 돌아가면 실제 요금 절감 폭이 줄어드는 것과 같습니다.",
       "definition": "추론(Reasoning) 모델과 경량 Flash 모델은 정답률을 높이기 위해 내부 사고 토큰(Thinking Tokens)을 길게 생성하는 경향이 있습니다. 따라서 100만 토큰당 단가만 비교해서는 안 되며, '작업 1건을 끝내는 데 실제 소모한 총 출력 토큰 × 단가'로 총비용을 따져야 합니다.",
       "mini_svg": "<svg viewBox='0 0 300 44' width='100%' height='44' xmlns='http://www.w3.org/2000/svg'><text x='0' y='14' fill='#1D4ED8' font-size='9.5' font-weight='800'>1M 단가</text><rect x='56' y='4' width='30' height='11' rx='2' fill='#1D4ED8'/><text x='94' y='14' fill='#1D4ED8' font-size='9.5' font-weight='800'>-88% 절감</text><text x='0' y='36' fill='#111827' font-size='9.5' font-weight='700'>토큰 소모</text><rect x='56' y='26' width='168' height='11' rx='2' fill='#111827'/><text x='232' y='36' fill='#111827' font-size='9.5' font-weight='800'>3.4배 증가</text></svg>",
-      "big_svg": "<svg viewBox='0 0 640 136' width='100%' height='136' xmlns='http://www.w3.org/2000/svg'><rect x='10' y='12' width='296' height='112' rx='6' fill='#FAFAFA' stroke='#E5E7EB'/><text x='26' y='36' fill='#111827' font-size='12' font-weight='800'>① 1M 출력 단가 비교 (표면 가격)</text><text x='26' y='66' fill='#6B7280' font-size='11'>K3.1 Pro</text><rect x='98' y='54' width='140' height='16' rx='3' fill='#9CA3AF'/><text x='246' y='66' fill='#6B7280' font-size='11' font-weight='700'>$10.00</text><text x='26' y='98' fill='#1D4ED8' font-size='11' font-weight='800'>K3.2 Flash</text><rect x='98' y='86' width='18' height='16' rx='3' fill='#1D4ED8'/><text x='124' y='98' fill='#1D4ED8' font-size='11' font-weight='800'>$1.20 (-88%)</text><rect x='330' y='12' width='300' height='112' rx='6' fill='#EFF6FF' stroke='#1D4ED8'/><text x='346' y='36' fill='#1D4ED8' font-size='12' font-weight='900'>② 작업당 실제 출력량 (숨은 변수)</text><text x='346' y='66' fill='#4B5563' font-size='11'>K3.1 Pro</text><rect x='420' y='54' width='44' height='16' rx='3' fill='#9CA3AF'/><text x='472' y='66' fill='#4B5563' font-size='11' font-weight='700'>8.1만 토큰</text><text x='346' y='98' fill='#111827' font-size='11' font-weight='800'>K3.2 Flash</text><rect x='420' y='86' width='148' height='16' rx='3' fill='#111827'/><text x='574' y='98' fill='#111827' font-size='11' font-weight='800'>27.7만 (3.4배)</text></svg>",
+      "big_svg": "<svg viewBox='0 0 640 150' width='100%' height='auto' xmlns='http://www.w3.org/2000/svg'><rect x='18' y='34' width='168' height='82' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8'/><text x='102' y='64' text-anchor='middle' fill='#1D4ED8' font-size='12' font-weight='900'>1M 토큰당 단가</text><text x='102' y='90' text-anchor='middle' fill='#1E3A8A' font-size='13' font-weight='900'>1/8로 하락 (-88%)</text><text x='210' y='83' text-anchor='middle' fill='#111827' font-size='22' font-weight='900'>×</text><rect x='234' y='34' width='174' height='82' rx='8' fill='#FEF2F2' stroke='#DC2626' stroke-width='1.8'/><text x='321' y='64' text-anchor='middle' fill='#DC2626' font-size='12' font-weight='900'>작업당 출력 길이</text><text x='321' y='90' text-anchor='middle' fill='#991B1B' font-size='13' font-weight='900'>3.4배 폭증 (장황)</text><text x='432' y='83' text-anchor='middle' fill='#111827' font-size='22' font-weight='900'>=</text><rect x='456' y='34' width='166' height='82' rx='8' fill='#111827'/><text x='539' y='64' text-anchor='middle' fill='#FFFFFF' font-size='12' font-weight='900'>실제 작업당 비용</text><text x='539' y='90' text-anchor='middle' fill='#93C5FD' font-size='11.5' font-weight='800'>반드시 곱셈 결과 확인!</text></svg>",
       "compare": [
-        ["비교 기준", "가격표의 1M 토큰당 단가만 비교", "과제 1건 완료까지 총비용 (단가 × 총 출력 토큰)"],
-        ["응답 체감 시간", "단가가 싸니 빠를 것으로 기대", "출력 토큰이 3.4배 많으면 완료 대기시간 증가"],
-        ["실무 도입 기준", "최저 단가 모델 일괄 적용", "과제 난이도별 추론 예산(Reasoning Effort) 제한"]
+        [
+          "비교 기준",
+          "가격표의 1M 토큰당 단가만 비교",
+          "과제 1건 완료까지 총비용 (단가 × 총 출력 토큰)"
+        ],
+        [
+          "응답 체감 시간",
+          "단가가 싸니 빠를 것으로 기대",
+          "출력 토큰이 3.4배 많으면 완료 대기시간 증가"
+        ],
+        [
+          "실무 도입 기준",
+          "최저 단가 모델 일괄 적용",
+          "과제 난이도별 추론 예산(Reasoning Effort) 제한"
+        ]
       ],
       "pitfalls": [
         "대부분의 API는 눈에 보이지 않는 내부 사고 토큰(Thinking Tokens)에도 출력 단가를 동일하게 부과합니다.",
@@ -115,10 +258,40 @@
         "q": "A 모델이 B 모델보다 1M 토큰 단가가 1/8로 저렴하지만 답변 길이가 3.4배 길다면, 실제 과제당 비용 절감 폭은 1/8일까요?",
         "a": "아니요. 3.4 / 8 ≈ 42.5% 수준으로, 실제 절감 폭은 1/8(88% 절감)이 아니라 약 57% 절감으로 줄어듭니다."
       },
-      "related": ["prompt_caching", "moe", "eval_independent"],
-      "seen_dates": ["2026-12-23"],
+      "related": [
+        "prompt_caching",
+        "moe",
+        "eval_independent"
+      ],
+      "seen_dates": [
+        "2026-12-23"
+      ],
       "news_history": [
-        {"date": "2026-12-23", "text": "문샷 AI Kimi K3.2 Flash — 출력 단가 1/8($1.20)이나 작업당 출력량 27.7만(3.4배) 기록"}
+        {
+          "date": "2026-12-23",
+          "text": "문샷 AI Kimi K3.2 Flash — 출력 단가 1/8($1.20)이나 작업당 출력량 27.7만(3.4배) 기록"
+        }
+      ],
+      "stage": "score",
+      "hook": "1M 단가표만 비교 ➔ 단가 × 작업당 출력 길이 실비용",
+      "question": "토큰당 단가가 1/8로 싸졌는데 실제 작업당 요금은 왜 그만큼 안 줄어들까?",
+      "before": [
+        "가격표의 100만 토큰당 단가만 보고 저렴한 모델 선택",
+        "내부 사고 토큰 3.4배 폭증으로 체감 비용·대기시간 증가"
+      ],
+      "after": [
+        "'단가 × 과제당 평균 출력 토큰' 실제 총비용으로 비교",
+        "과제 난이도에 맞춰 추론 예산을 조절해 실비용 최적화"
+      ],
+      "related_questions": [
+        {
+          "id": "prompt_caching",
+          "q": "반복 입력 비용을 95% 깎는 프롬프트 캐싱 원리는?"
+        },
+        {
+          "id": "eval_independent",
+          "q": "작업당 실제 비용을 객관적으로 재는 독립 평가는?"
+        }
       ]
     },
     {
@@ -129,11 +302,23 @@
       "analogy": "AI가 실험하다 사고를 쳐도 바깥 연구실은 안전하게 지켜주는 방폭 유리 격리실입니다.",
       "definition": "에이전트가 터미널 명령·파이썬 코드·브라우저를 직접 조작하는 시대에, 실행 코드가 호스트 OS·네트워크·타 고객 데이터에 접근하지 못하도록 경량 가상머신(MicroVM)이나 강화 컨테이너 안에 가둬두는 실행 인프라입니다.",
       "mini_svg": "<svg viewBox='0 0 300 44' width='100%' height='44' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='4' width='184' height='36' rx='4' fill='#EFF6FF' stroke='#1D4ED8' stroke-dasharray='4,2'/><text x='92' y='26' text-anchor='middle' fill='#1D4ED8' font-size='10' font-weight='800'>유리 격리실 (AI 코드 실행)</text><rect x='196' y='4' width='104' height='36' rx='4' fill='#FAFAFA' stroke='#111827'/><text x='248' y='26' text-anchor='middle' fill='#111827' font-size='10' font-weight='800'>호스트 보호</text></svg>",
-      "big_svg": "<svg viewBox='0 0 640 164' width='100%' height='164' xmlns='http://www.w3.org/2000/svg'><rect x='8' y='14' width='380' height='136' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8' stroke-dasharray='6,4'/><text x='24' y='36' fill='#1D4ED8' font-size='12' font-weight='900'>격리 샌드박스 내부 (MicroVM / 강화 컨테이너)</text><rect x='24' y='50' width='150' height='82' rx='6' fill='#111827'/><text x='99' y='80' text-anchor='middle' fill='#FFF' font-size='12' font-weight='800'>자율 AI 에이전트</text><text x='99' y='100' text-anchor='middle' fill='#9CA3AF' font-size='10.5'>코드 작성 · 셸 실행</text><text x='99' y='116' text-anchor='middle' fill='#9CA3AF' font-size='10.5'>패키지 설치 · 브라우저</text><line x1='174' y1='91' x2='210' y2='91' stroke='#1D4ED8' stroke-width='2'/><rect x='214' y='50' width='156' height='82' rx='6' fill='#FFFFFF' stroke='#1D4ED8'/><text x='292' y='78' text-anchor='middle' fill='#111827' font-size='11.5' font-weight='800'>임시 파일·네트워크</text><text x='292' y='98' text-anchor='middle' fill='#4B5563' font-size='10.5'>작업 종료 즉시 폐기</text><text x='292' y='114' text-anchor='middle' fill='#1D4ED8' font-size='10.5' font-weight='700'>권한·외부통신 통제</text><line x1='398' y1='14' x2='398' y2='150' stroke='#111827' stroke-width='3'/><text x='412' y='34' fill='#111827' font-size='11' font-weight='900'>격리 경계 (호스트 보호)</text><rect x='414' y='50' width='214' height='82' rx='6' fill='#FAFAFA' stroke='#E5E7EB'/><text x='521' y='78' text-anchor='middle' fill='#111827' font-size='12' font-weight='800'>실제 호스트 서버 &amp; 타 고객사</text><text x='521' y='98' text-anchor='middle' fill='#6B7280' font-size='10.5'>평문 API 키 · 사내 DB 보호</text><text x='521' y='116' text-anchor='middle' fill='#1D4ED8' font-size='10.5' font-weight='700'>※ 경계 뚫리면 = 샌드박스 탈출</text></svg>",
+      "big_svg": "<svg viewBox='0 0 640 160' width='100%' height='auto' xmlns='http://www.w3.org/2000/svg'><rect x='16' y='16' width='370' height='128' rx='10' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='2.2' stroke-dasharray='6,4'/><text x='201' y='38' text-anchor='middle' fill='#1D4ED8' font-size='12' font-weight='900'>클라우드 샌드박스 (1회용 방폭 유리 격리실)</text><rect x='34' y='52' width='152' height='72' rx='7' fill='#FFFFFF' stroke='#BFDBFE'/><text x='110' y='80' text-anchor='middle' fill='#111827' font-size='11.5' font-weight='800'>AI 에이전트 실행</text><text x='110' y='100' text-anchor='middle' fill='#64748B' font-size='10'>코드·터미널·브라우저</text><rect x='206' y='52' width='162' height='72' rx='7' fill='#FFFFFF' stroke='#BFDBFE'/><text x='287' y='80' text-anchor='middle' fill='#DC2626' font-size='11.5' font-weight='800'>실수 / 악성 코드 발생</text><text x='287' y='100' text-anchor='middle' fill='#64748B' font-size='10'>작업 종료 후 격리실 폐기</text><line x1='398' y1='20' x2='398' y2='140' stroke='#111827' stroke-width='3'/><text x='408' y='84' fill='#111827' font-size='10.5' font-weight='900'>차단벽</text><rect x='458' y='32' width='164' height='96' rx='9' fill='#111827'/><text x='540' y='72' text-anchor='middle' fill='#FFFFFF' font-size='12.5' font-weight='900'>내 PC · 회사 서버</text><text x='540' y='94' text-anchor='middle' fill='#93C5FD' font-size='10.5' font-weight='700'>호스트·타 고객사 보호</text></svg>",
       "compare": [
-        ["격리 방식", "일반 Docker(호스트 커널 공유 — 탈출 위험)", "MicroVM(Firecracker) / 강화 격리 (하드웨어 분리)"],
-        ["수요 성장세", "단순 텍스트 LLM API 호출 중심", "바이두 기준 1년간 모델 30배 vs 샌드박스 130배 폭증"],
-        ["사고 파급 범위", "로컬·사내 파일 및 타 고객 데이터 노출", "임시 샌드박스만 폐기, 외부 피해 차단"]
+        [
+          "격리 방식",
+          "일반 Docker(호스트 커널 공유 — 탈출 위험)",
+          "MicroVM(Firecracker) / 강화 격리 (하드웨어 분리)"
+        ],
+        [
+          "수요 성장세",
+          "단순 텍스트 LLM API 호출 중심",
+          "바이두 기준 1년간 모델 30배 vs 샌드박스 130배 폭증"
+        ],
+        [
+          "사고 파급 범위",
+          "로컬·사내 파일 및 타 고객 데이터 노출",
+          "임시 샌드박스만 폐기, 외부 피해 차단"
+        ]
       ],
       "pitfalls": [
         "12/23 Daytona·Sysbox 결함처럼 격리 도구 자체에 버그가 있으면 일반 계정 1개로 같은 서버의 100+ 고객사 평문 API 키까지 노출될 수 있습니다.",
@@ -143,11 +328,45 @@
         "q": "바이두 발표에서 모델 호출(30배)보다 클라우드 샌드박스(130배)가 4배 넘게 폭증한 이유는 무엇일까요?",
         "a": "AI가 단순 질답을 넘어 코드 실행·파일 처리·다단계 자동화를 수행하는 자율 에이전트로 전환되면서 안전한 격리 실행 환경 수요가 폭발했기 때문입니다."
       },
-      "related": ["prompt_injection", "agent_loop", "rl_loop"],
-      "seen_dates": ["2026-12-26", "2026-12-23"],
+      "related": [
+        "prompt_injection",
+        "agent_loop",
+        "rl_loop"
+      ],
+      "seen_dates": [
+        "2026-12-26",
+        "2026-12-23"
+      ],
       "news_history": [
-        {"date": "2026-12-26", "text": "바이두 24시간 무인 에이전트 '샤오다' 공개 — 1년간 클라우드 샌드박스 130배+ 폭증"},
-        {"date": "2026-12-23", "text": "Daytona·Sysbox 탈출 공개 — 계정 1개로 서버 8대·100+ 고객사 노출 위험(패치 완료)"}
+        {
+          "date": "2026-12-26",
+          "text": "바이두 24시간 무인 에이전트 '샤오다' 공개 — 1년간 클라우드 샌드박스 130배+ 폭증"
+        },
+        {
+          "date": "2026-12-23",
+          "text": "Daytona·Sysbox 탈출 공개 — 계정 1개로 서버 8대·100+ 고객사 노출 위험(패치 완료)"
+        }
+      ],
+      "stage": "shield",
+      "hook": "내 PC 직접 실행 ➔ 격리된 1회용 방폭 유리방 실행",
+      "question": "AI에게 코딩과 파일 실행을 맡겨도 내 PC와 회사 서버가 안전한 이유는?",
+      "before": [
+        "사용자 PC나 운영 서버에서 AI가 직접 명령·코드 실행",
+        "실수·해킹 발생 시 파일 삭제 및 타 고객 데이터 유출 직결"
+      ],
+      "after": [
+        "완전 격리된 1회용 가상 공간(MicroVM) 안에서만 실행",
+        "작업 종료·사고 시 격리실만 폐기, 본체 시스템 100% 보호"
+      ],
+      "related_questions": [
+        {
+          "id": "prompt_injection",
+          "q": "격리실 안에서도 악성 명령을 실행 직전 막는 검문소는?"
+        },
+        {
+          "id": "agent_loop",
+          "q": "격리실 안에서 AI가 반복 실행·검증하는 구조는?"
+        }
       ]
     },
     {
@@ -158,11 +377,23 @@
       "analogy": "레시피 문구(프롬프트)보다 재료 손질→간 보기→실패 시 재조리하는 주방 시스템(하네스)의 차이입니다.",
       "definition": "실제 AI 에이전트 성능은 모델 바깥의 '실행 하네스(Harness)' — 즉 도구를 어떻게 연결하고, 중간 결과를 코드로 어떻게 검증하며, 실패 시 어떤 피드백을 넣어 재시도할지 설계하는 실행 루프에 크게 좌우됩니다.",
       "mini_svg": "<svg viewBox='0 0 300 44' width='100%' height='44' xmlns='http://www.w3.org/2000/svg'><text x='0' y='15' fill='#1D4ED8' font-size='10' font-weight='800'>실행 모듈</text><rect x='60' y='5' width='168' height='12' rx='2' fill='#1D4ED8'/><text x='235' y='15' fill='#1D4ED8' font-size='10' font-weight='800'>+8.14%p</text><text x='0' y='36' fill='#6B7280' font-size='10'>프롬프트만</text><rect x='60' y='26' width='38' height='12' rx='2' fill='#D1D5DB'/><text x='106' y='36' fill='#6B7280' font-size='10'>+1.87%p (4.4배)</text></svg>",
-      "big_svg": "<svg viewBox='0 0 640 160' width='100%' height='160' xmlns='http://www.w3.org/2000/svg'><rect x='10' y='16' width='280' height='128' rx='6' fill='#FAFAFA' stroke='#E5E7EB'/><text x='26' y='40' fill='#6B7280' font-size='12' font-weight='800'>프롬프트 문구만 수정 (+1.87%p)</text><rect x='26' y='58' width='248' height='36' rx='5' fill='#FFFFFF' stroke='#D1D5DB'/><text x='150' y='81' text-anchor='middle' fill='#6B7280' font-size='11'>\"차근차근 정확하게 생각해 줘…\"</text><rect x='26' y='108' width='54' height='16' rx='3' fill='#9CA3AF'/><text x='88' y='120' fill='#6B7280' font-size='11' font-weight='700'>미공개 평가 +1.87%p 그침</text><rect x='316' y='16' width='314' height='128' rx='6' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.6'/><text x='332' y='40' fill='#1D4ED8' font-size='12' font-weight='900'>실행 하네스(루프·도구) 수정 (+8.14%p · 4.4배)</text><rect x='332' y='56' width='84' height='36' rx='5' fill='#111827'/><text x='374' y='78' text-anchor='middle' fill='#FFF' font-size='11' font-weight='700'>계획·도구</text><line x1='416' y1='74' x2='432' y2='74' stroke='#1D4ED8' stroke-width='2'/><rect x='434' y='56' width='84' height='36' rx='5' fill='#FFF' stroke='#1D4ED8'/><text x='476' y='78' text-anchor='middle' fill='#1D4ED8' font-size='11' font-weight='800'>자동 검증</text><line x1='518' y1='74' x2='534' y2='74' stroke='#1D4ED8' stroke-width='2'/><rect x='536' y='56' width='80' height='36' rx='5' fill='#1D4ED8'/><text x='576' y='78' text-anchor='middle' fill='#FFF' font-size='11' font-weight='800'>실패 교정</text><rect x='332' y='108' width='210' height='16' rx='3' fill='#1D4ED8'/><text x='550' y='120' fill='#1D4ED8' font-size='11' font-weight='900'>+8.14%p</text></svg>",
+      "big_svg": "<svg viewBox='0 0 640 156' width='100%' height='auto' xmlns='http://www.w3.org/2000/svg'><rect x='18' y='38' width='112' height='58' rx='8' fill='#111827'/><text x='74' y='64' text-anchor='middle' fill='#FFFFFF' font-size='12' font-weight='800'>1. 계획 수립</text><text x='74' y='81' text-anchor='middle' fill='#9CA3AF' font-size='10'>작업 단계 분해</text><line x1='130' y1='67' x2='172' y2='67' stroke='#1D4ED8' stroke-width='2.2'/><rect x='174' y='38' width='122' height='58' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='2'/><text x='235' y='64' text-anchor='middle' fill='#1D4ED8' font-size='12' font-weight='900'>2. 도구 실행</text><text x='235' y='81' text-anchor='middle' fill='#374151' font-size='10'>코드·검색·파일 호출</text><line x1='296' y1='67' x2='338' y2='67' stroke='#1D4ED8' stroke-width='2.2'/><rect x='340' y='38' width='122' height='58' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='2'/><text x='401' y='64' text-anchor='middle' fill='#1D4ED8' font-size='12' font-weight='900'>3. 결과 검증</text><text x='401' y='81' text-anchor='middle' fill='#374151' font-size='10'>테스트·에러 자동 확인</text><line x1='462' y1='67' x2='504' y2='67' stroke='#111827' stroke-width='2.2'/><rect x='506' y='38' width='116' height='58' rx='8' fill='#1D4ED8'/><text x='564' y='64' text-anchor='middle' fill='#FFFFFF' font-size='12' font-weight='900'>4. 통과 완료</text><text x='564' y='81' text-anchor='middle' fill='#DBEAFE' font-size='10'>검증된 최종 결과</text><path d='M401 96 L401 128 L235 128 L235 100' fill='none' stroke='#1D4ED8' stroke-width='2' stroke-dasharray='5,3'/><text x='320' y='145' text-anchor='middle' fill='#1D4ED8' font-size='11' font-weight='800'>실패 시 에러 로그를 읽고 자동 교정 후 재실행 (하네스 루프)</text></svg>",
       "compare": [
-        ["개선 대상", "시스템 프롬프트 문장 표현 다듬기", "도구 스키마 · 테스트 검증기 · 오류 복구 루프"],
-        ["RSIBench 미공개 점수", "평균 +1.87%p 상승", "평균 +8.14%p 상승 (4.4배 높은 일반화 효과)"],
-        ["멀티에이전트 확장", "에이전트 수만 늘리면 문맥 분산·오류 전파", "명확한 검증 게이트가 있는 최소 역할 분담"]
+        [
+          "개선 대상",
+          "시스템 프롬프트 문장 표현 다듬기",
+          "도구 스키마 · 테스트 검증기 · 오류 복구 루프"
+        ],
+        [
+          "RSIBench 미공개 점수",
+          "평균 +1.87%p 상승",
+          "평균 +8.14%p 상승 (4.4배 높은 일반화 효과)"
+        ],
+        [
+          "멀티에이전트 확장",
+          "에이전트 수만 늘리면 문맥 분산·오류 전파",
+          "명확한 검증 게이트가 있는 최소 역할 분담"
+        ]
       ],
       "pitfalls": [
         "자가 개선 루프를 무작정 많이 돌린다고 계속 좋아지지 않습니다. RSIBench 30라운드 실험에서 4라운드 이후 26라운드 동안 채택 0건으로 완전 정체됐습니다.",
@@ -172,11 +403,45 @@
         "q": "RSIBench 연구에서 프롬프트 튜닝보다 4.4배 더 큰 미공개 성능 향상을 만든 수정 영역은 무엇인가요?",
         "a": "모델 바깥의 실행 루프·도구 호출·검증 로직을 담당하는 '실행 모듈(하네스)' 코드 수정입니다."
       },
-      "related": ["overfitting", "sandbox", "prompt_injection"],
-      "seen_dates": ["2026-12-26", "2026-12-22"],
+      "related": [
+        "overfitting",
+        "sandbox",
+        "prompt_injection"
+      ],
+      "seen_dates": [
+        "2026-12-26",
+        "2026-12-22"
+      ],
       "news_history": [
-        {"date": "2026-12-26", "text": "구글·CMU·워털루 RSIBench — 실행 모듈 수정(+8.14%p)이 프롬프트(+1.87%p)보다 4.4배 효과"},
-        {"date": "2026-12-22", "text": "앤스로픽 멀티에이전트 연구 — 문맥 분산과 오류 전파가 에이전트 팀 실패의 주원인"}
+        {
+          "date": "2026-12-26",
+          "text": "구글·CMU·워털루 RSIBench — 실행 모듈 수정(+8.14%p)이 프롬프트(+1.87%p)보다 4.4배 효과"
+        },
+        {
+          "date": "2026-12-22",
+          "text": "앤스로픽 멀티에이전트 연구 — 문맥 분산과 오류 전파가 에이전트 팀 실패의 주원인"
+        }
+      ],
+      "stage": "hands",
+      "hook": "프롬프트 문구 수정 ➔ 실행·검증·재시도 구조 개선",
+      "question": "같은 AI 모델인데 프롬프트보다 '실행 구조(하네스)'를 고치면 왜 4.4배 더 똑똑해질까?",
+      "before": [
+        "시스템 프롬프트 문장만 길게 고쳐 한 번에 정답 기대",
+        "중간 에러나 누락이 나면 틀린 결과를 그대로 출력"
+      ],
+      "after": [
+        "계획 → 도구 실행 → 자동 테스트 검증 → 실패 교정 루프",
+        "같은 모델로도 미공개 실전 성공률 4.4배 더 상승"
+      ],
+      "related_questions": [
+        {
+          "id": "sandbox",
+          "q": "스스로 코드를 실행하는 에이전트를 안전하게 가두는 방은?"
+        },
+        {
+          "id": "rl_loop",
+          "q": "실전 실패 경험을 400대 로봇이 5분마다 공유하는 루프는?"
+        }
       ]
     },
     {
@@ -187,11 +452,23 @@
       "analogy": "1명이 넘어지며 배운 균형 감각을 5분 만에 400명 전원에게 무선으로 복사해 주는 집단 학습 구조입니다.",
       "definition": "물리 세계의 로봇은 시뮬레이션만으로는 접시 미끄러짐·조명 변화 같은 예외 상황을 전부 학습하기 어렵습니다. 수백 대의 로봇이 실제 환경에서 24시간 시행착오를 겪고, 성공·실패 데이터를 중앙 서버로 올려 정책(Policy)을 업데이트한 뒤 무선(OTA)으로 전체 기체에 배포하는 폐루프 학습입니다.",
       "mini_svg": "<svg viewBox='0 0 300 44' width='100%' height='44' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='8' width='84' height='26' rx='4' fill='#111827'/><text x='42' y='25' text-anchor='middle' fill='#FFF' font-size='9.5' font-weight='800'>로봇 400대</text><line x1='88' y1='21' x2='104' y2='21' stroke='#1D4ED8' stroke-width='1.6'/><rect x='108' y='8' width='84' height='26' rx='4' fill='#EFF6FF' stroke='#1D4ED8'/><text x='150' y='25' text-anchor='middle' fill='#1D4ED8' font-size='9.5' font-weight='800'>강화학습</text><line x1='196' y1='21' x2='212' y2='21' stroke='#1D4ED8' stroke-width='1.6'/><rect x='216' y='8' width='84' height='26' rx='4' fill='#1D4ED8'/><text x='258' y='25' text-anchor='middle' fill='#FFF' font-size='9.5' font-weight='800'>5분 OTA</text></svg>",
-      "big_svg": "<svg viewBox='0 0 640 150' width='100%' height='150' xmlns='http://www.w3.org/2000/svg'><rect x='10' y='20' width='134' height='64' rx='6' fill='#111827'/><text x='77' y='47' text-anchor='middle' fill='#FFF' font-size='12' font-weight='800'>실전 로봇 400대</text><text x='77' y='67' text-anchor='middle' fill='#9CA3AF' font-size='10.5'>24시간 자율 실습</text><line x1='144' y1='52' x2='174' y2='52' stroke='#1D4ED8' stroke-width='2'/><rect x='178' y='20' width='134' height='64' rx='6' fill='#FAFAFA' stroke='#1D4ED8'/><text x='245' y='47' text-anchor='middle' fill='#111827' font-size='12' font-weight='800'>경험 DB 수집</text><text x='245' y='67' text-anchor='middle' fill='#6B7280' font-size='10.5'>성공·실패 궤적 업로드</text><line x1='312' y1='52' x2='342' y2='52' stroke='#1D4ED8' stroke-width='2'/><rect x='346' y='20' width='134' height='64' rx='6' fill='#EFF6FF' stroke='#1D4ED8'/><text x='413' y='47' text-anchor='middle' fill='#1D4ED8' font-size='12' font-weight='900'>정책 강화학습</text><text x='413' y='67' text-anchor='middle' fill='#4B5563' font-size='10.5'>행동 모델 즉시 개선</text><line x1='480' y1='52' x2='510' y2='52' stroke='#1D4ED8' stroke-width='2'/><rect x='514' y='20' width='116' height='64' rx='6' fill='#1D4ED8'/><text x='572' y='47' text-anchor='middle' fill='#FFF' font-size='12' font-weight='800'>전 기체 OTA</text><text x='572' y='67' text-anchor='middle' fill='#DBEAFE' font-size='10.5'>약 5분 주기 배포</text><path d='M572 84 L572 124 L77 124 L77 88' fill='none' stroke='#1D4ED8' stroke-width='1.8' stroke-dasharray='5,3'/><rect x='210' y='110' width='220' height='26' rx='13' fill='#EFF6FF' stroke='#1D4ED8'/><text x='320' y='127' text-anchor='middle' fill='#1D4ED8' font-size='11' font-weight='800'>군집 경험 누적 → 기하급수적 숙련도</text></svg>",
+      "big_svg": "<svg viewBox='0 0 640 156' width='100%' height='auto' xmlns='http://www.w3.org/2000/svg'><rect x='16' y='28' width='158' height='84' rx='8' fill='#111827'/><text x='95' y='58' text-anchor='middle' fill='#FFFFFF' font-size='12.5' font-weight='900'>현장 로봇 400대</text><text x='95' y='78' text-anchor='middle' fill='#CBD5E1' font-size='10.5'>24시간 동시 실전 작업</text><text x='95' y='96' text-anchor='middle' fill='#93C5FD' font-size='10'>성공·실패 궤적 수집</text><line x1='174' y1='66' x2='240' y2='66' stroke='#1D4ED8' stroke-width='2.2'/><text x='207' y='56' text-anchor='middle' fill='#1D4ED8' font-size='10' font-weight='800'>경험 업로드</text><rect x='242' y='28' width='164' height='84' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='2'/><text x='324' y='58' text-anchor='middle' fill='#1D4ED8' font-size='12.5' font-weight='900'>중앙 강화학습 서버</text><text x='324' y='78' text-anchor='middle' fill='#374151' font-size='10.5'>400대분 시행착오 통합</text><text x='324' y='96' text-anchor='middle' fill='#1D4ED8' font-size='10' font-weight='800'>새 행동 정책 개선</text><line x1='406' y1='66' x2='464' y2='66' stroke='#1D4ED8' stroke-width='2.2'/><rect x='466' y='28' width='156' height='84' rx='8' fill='#1D4ED8'/><text x='544' y='60' text-anchor='middle' fill='#FFFFFF' font-size='12.5' font-weight='900'>5분 주기 무선(OTA)</text><text x='544' y='82' text-anchor='middle' fill='#DBEAFE' font-size='10.5'>전 기체 동시 업그레이드</text><path d='M544 112 L544 138 L95 138 L95 114' fill='none' stroke='#1D4ED8' stroke-width='2' stroke-dasharray='5,3'/></svg>",
       "compare": [
-        ["학습 데이터 원천", "가상 시뮬레이터 또는 인간 원격 시연(1대씩)", "실제 물리 공간에서 400대가 24시간 동시 축적"],
-        ["업데이트 주기", "수 주~수 개월 단위 오프라인 재학습", "약 5분마다 무선(OTA)으로 전체 기체 동시 갱신"],
-        ["핵심 진입장벽", "알고리즘 코드", "대규모 실물 로봇 플릿 + 하드웨어 유지보수 역량"]
+        [
+          "학습 데이터 원천",
+          "가상 시뮬레이터 또는 인간 원격 시연(1대씩)",
+          "실제 물리 공간에서 400대가 24시간 동시 축적"
+        ],
+        [
+          "업데이트 주기",
+          "수 주~수 개월 단위 오프라인 재학습",
+          "약 5분마다 무선(OTA)으로 전체 기체 동시 갱신"
+        ],
+        [
+          "핵심 진입장벽",
+          "알고리즘 코드",
+          "대규모 실물 로봇 플릿 + 하드웨어 유지보수 역량"
+        ]
       ],
       "pitfalls": [
         "시설 규모(400대)와 업데이트 주기(5분) 공개만으로는 실제 상용화 수준을 단정할 수 없으며, 시간당 처리량과 오류 복구율 같은 정량 성공률 공개 여부를 지켜봐야 합니다.",
@@ -201,10 +478,39 @@
         "q": "피규어 AI '더 루프'가 시뮬레이션 대신 실제 주방에 400대를 투입해 5분마다 OTA하는 가장 큰 이유는 무엇인가요?",
         "a": "가상 환경에서 재현하기 어려운 현실 물리 변수를 대규모 실전 경험으로 빠르게 축적해 전체 로봇 성능을 동시에 끌어올리기 위해서입니다."
       },
-      "related": ["sandbox", "eval_independent"],
-      "seen_dates": ["2026-12-24"],
+      "related": [
+        "sandbox",
+        "eval_independent"
+      ],
+      "seen_dates": [
+        "2026-12-24"
+      ],
       "news_history": [
-        {"date": "2026-12-24", "text": "피규어 AI '더 루프' 가동 — 휴머노이드 400대가 24시간 실습하며 5분마다 OTA 진화"}
+        {
+          "date": "2026-12-24",
+          "text": "피규어 AI '더 루프' 가동 — 휴머노이드 400대가 24시간 실습하며 5분마다 OTA 진화"
+        }
+      ],
+      "stage": "hands",
+      "hook": "로봇 1대 원격 학습 ➔ 400대 경험 5분마다 무선 공유",
+      "question": "휴머노이드 로봇 400대가 단 5분마다 단체로 똑똑해지는 원리는?",
+      "before": [
+        "가상 시뮬레이션이나 사람 원격 조종으로 1대씩 느리게 학습",
+        "현장 물리 예외(미끄러짐·변형)에 적응하는 데 수개월 소요"
+      ],
+      "after": [
+        "400대가 24시간 동시 실습 + 5분 주기 무선(OTA) 갱신",
+        "실물 기체 수가 늘수록 집단 숙련도가 기하급수 가속"
+      ],
+      "related_questions": [
+        {
+          "id": "agent_loop",
+          "q": "소프트웨어 AI가 스스로 실행·검증하는 하네스 루프는?"
+        },
+        {
+          "id": "eval_independent",
+          "q": "시설 공개와 실제 상용 성능을 구분해 읽는 법은?"
+        }
       ]
     },
     {
@@ -215,11 +521,23 @@
       "analogy": "기출문제 답만 달달 외워 모의고사는 100점인데, 처음 보는 수능 문제에서는 점수가 뚝 떨어지는 현상입니다.",
       "definition": "모델이나 자가개선 에이전트가 주어진 학습·검증 문제의 특수한 패턴에만 지나치게 맞춰지면(과적합), 훈련 데이터 점수는 계속 오르지만 전혀 본 적 없는 미공개 평가(Held-out Evaluation)에서는 오히려 일반화 성능이 급락합니다.",
       "mini_svg": "<svg viewBox='0 0 300 44' width='100%' height='44' xmlns='http://www.w3.org/2000/svg'><line x1='8' y1='38' x2='294' y2='38' stroke='#E5E7EB'/><path d='M12 34 Q120 14 280 6' fill='none' stroke='#1D4ED8' stroke-width='2'/><text x='218' y='15' fill='#1D4ED8' font-size='9.5' font-weight='800'>훈련 점수 ↑</text><path d='M12 34 Q120 16 176 22 T280 35' fill='none' stroke='#111827' stroke-width='2' stroke-dasharray='4,2'/><text x='202' y='34' fill='#111827' font-size='9.5' font-weight='700'>미공개 ↓</text></svg>",
-      "big_svg": "<svg viewBox='0 0 640 156' width='100%' height='156' xmlns='http://www.w3.org/2000/svg'><line x1='46' y1='130' x2='610' y2='130' stroke='#9CA3AF' stroke-width='1.5'/><line x1='46' y1='18' x2='46' y2='130' stroke='#9CA3AF' stroke-width='1.5'/><line x1='320' y1='18' x2='320' y2='130' stroke='#D1D5DB' stroke-dasharray='5,4'/><text x='320' y='146' text-anchor='middle' fill='#6B7280' font-size='11' font-weight='700'>과적합 분기점 (라운드 증가)</text><path d='M54 114 Q180 58 320 42 T600 24' fill='none' stroke='#1D4ED8' stroke-width='2.6'/><text x='520' y='20' fill='#1D4ED8' font-size='12' font-weight='800'>훈련 세트 점수 지속 상승 ↑</text><path d='M54 114 Q180 64 320 56 T600 106' fill='none' stroke='#111827' stroke-width='2.6' stroke-dasharray='6,4'/><text x='474' y='96' fill='#111827' font-size='12' font-weight='800'>미공개 평가 점수 하락 ↓ (-8.33%p)</text></svg>",
+      "big_svg": "<svg viewBox='0 0 640 156' width='100%' height='auto' xmlns='http://www.w3.org/2000/svg'><rect x='18' y='16' width='264' height='124' rx='8' fill='#FFFFFF' stroke='#E5E7EB'/><text x='150' y='36' text-anchor='middle' fill='#111827' font-size='11.5' font-weight='800'>학습 라운드별 점수 변화</text><line x1='42' y1='118' x2='258' y2='118' stroke='#CBD5E1'/><path d='M48 110 Q146 54 252 46' fill='none' stroke='#1D4ED8' stroke-width='2.6'/><path d='M48 110 Q140 66 252 108' fill='none' stroke='#DC2626' stroke-width='2.4' stroke-dasharray='5,3'/><text x='204' y='43' fill='#1D4ED8' font-size='10' font-weight='800'>훈련(기출) ↑</text><text x='186' y='101' fill='#DC2626' font-size='10' font-weight='800'>미공개(실전) ↓</text><rect x='304' y='22' width='316' height='50' rx='7' fill='#EFF6FF' stroke='#BFDBFE'/><text x='320' y='43' fill='#1D4ED8' font-size='11.5' font-weight='900'>1. 훈련 문제 (기출) = 점수 계속 상승</text><text x='320' y='60' fill='#374151' font-size='10.5'>특정 문제 패턴을 외우면 점수는 쉽게 올라감</text><rect x='304' y='84' width='316' height='50' rx='7' fill='#FEF2F2' stroke='#FECACA'/><text x='320' y='105' fill='#DC2626' font-size='11.5' font-weight='900'>2. 미공개 평가 (실전) = 오히려 하락 (과적합)</text><text x='320' y='122' fill='#374151' font-size='10.5'>반드시 처음 보는 블라인드 테스트로 실력 검증</text></svg>",
       "compare": [
-        ["공개 벤치마크", "이미 인터넷에 문제가 노출돼 암기 가능", "점수가 높아도 실제 업무 능력 보증 불가"],
-        ["미공개(Held-out) 평가", "학습·튜닝 중 절대 볼 수 없는 비공개 문제", "진짜 일반화 실력과 과적합 여부를 가려냄"],
-        ["실무 검증 방법", "데모 예시 2~3개만 테스트", "사내 실제 미공개 데이터 30~100건으로 블라인드 검증"]
+        [
+          "공개 벤치마크",
+          "이미 인터넷에 문제가 노출돼 암기 가능",
+          "점수가 높아도 실제 업무 능력 보증 불가"
+        ],
+        [
+          "미공개(Held-out) 평가",
+          "학습·튜닝 중 절대 볼 수 없는 비공개 문제",
+          "진짜 일반화 실력과 과적합 여부를 가려냄"
+        ],
+        [
+          "실무 검증 방법",
+          "데모 예시 2~3개만 테스트",
+          "사내 실제 미공개 데이터 30~100건으로 블라인드 검증"
+        ]
       ],
       "pitfalls": [
         "12/26 RSIBench에서 GPT-5.5는 훈련 세트 점수가 올랐는데도 미공개 평가에서는 오히려 -8.33%p 하락해 자가개선의 과적합 위험을 명확히 보여줬습니다.",
@@ -229,10 +547,39 @@
         "q": "자가개선 에이전트가 훈련 문제에서 점수가 올랐는데도 미공개 평가에서 점수가 떨어졌다면 어떤 현상인가요?",
         "a": "훈련 문제의 특수한 패턴에만 지나치게 맞춰져 일반화 능력을 잃은 '과적합(Overfitting)' 현상입니다."
       },
-      "related": ["eval_independent", "agent_loop"],
-      "seen_dates": ["2026-12-26"],
+      "related": [
+        "eval_independent",
+        "agent_loop"
+      ],
+      "seen_dates": [
+        "2026-12-26"
+      ],
       "news_history": [
-        {"date": "2026-12-26", "text": "RSIBench 연구 — GPT-5.5가 훈련 점수 상승과 달리 미공개 평가에서 -8.33%p 과적합 기록"}
+        {
+          "date": "2026-12-26",
+          "text": "RSIBench 연구 — GPT-5.5가 훈련 점수 상승과 달리 미공개 평가에서 -8.33%p 과적합 기록"
+        }
+      ],
+      "stage": "brain",
+      "hook": "기출문제 암기 100점 ➔ 처음 보는 실전 문제 검증",
+      "question": "훈련 점수는 올랐는데 왜 처음 보는 실전(미공개 평가)에서는 점수가 떨어질까?",
+      "before": [
+        "공개 기출·훈련 문제 점수만 보고 성능 판단",
+        "실전 투입 시 일반화 실패로 성능 급락(-8.33%p 등)"
+      ],
+      "after": [
+        "학습과 완전 분리된 미공개(Held-out) 평가셋 검증",
+        "처음 보는 현업 문제에서도 통하는 진짜 실력 확인"
+      ],
+      "related_questions": [
+        {
+          "id": "eval_independent",
+          "q": "기업 발표 숫자가 진짜인지 거르는 독립 평가 기준은?"
+        },
+        {
+          "id": "agent_loop",
+          "q": "과적합 없이 미공개 실전 점수를 4.4배 올린 구조는?"
+        }
       ]
     },
     {
@@ -243,11 +590,23 @@
       "analogy": "자동차 제조사가 직접 잰 연비와 외부 공인기관이 같은 도로에서 3회 반복 측정한 연비의 차이입니다.",
       "definition": "신규 AI 모델이 나올 때마다 기업들은 자체 테스트에서 1위를 했다고 발표합니다. 하지만 프롬프트 튜닝, 재시도 횟수(pass@k), 유리한 과제 선택에 따라 점수가 크게 달라지므로 Artificial Analysis·DualEntry·METR 같은 독립 제3자 평가를 분리해 읽어야 합니다.",
       "mini_svg": "<svg viewBox='0 0 300 44' width='100%' height='44' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='6' width='134' height='32' rx='4' fill='#FAFAFA' stroke='#E5E7EB'/><text x='67' y='26' text-anchor='middle' fill='#6B7280' font-size='10' font-weight='700'>자체 발표 (1차)</text><text x='150' y='26' text-anchor='middle' fill='#9CA3AF' font-size='10' font-weight='800'>vs</text><rect x='166' y='6' width='134' height='32' rx='4' fill='#EFF6FF' stroke='#1D4ED8'/><text x='233' y='26' text-anchor='middle' fill='#1D4ED8' font-size='10' font-weight='800'>독립 평가 (검증)</text></svg>",
-      "big_svg": "<svg viewBox='0 0 640 132' width='100%' height='132' xmlns='http://www.w3.org/2000/svg'><rect x='10' y='16' width='284' height='100' rx='6' fill='#FAFAFA' stroke='#E5E7EB'/><text x='152' y='44' text-anchor='middle' fill='#6B7280' font-size='13' font-weight='800'>제조사 자체 발표치</text><text x='152' y='70' text-anchor='middle' fill='#4B5563' font-size='11'>• 자사 모델에 최적화된 프롬프트·조건</text><text x='152' y='92' text-anchor='middle' fill='#4B5563' font-size='11'>• 예: Hy4.1 Flash OSWorld / Mistral IMO</text><text x='320' y='72' text-anchor='middle' fill='#111827' font-size='13' font-weight='900'>VS</text><rect x='346' y='16' width='284' height='100' rx='6' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8'/><text x='488' y='44' text-anchor='middle' fill='#1D4ED8' font-size='13' font-weight='900'>독립 제3자 벤치마크</text><text x='488' y='70' text-anchor='middle' fill='#1E3A8A' font-size='11'>• 동일 조건·다회 반복·비용/오류 동시 측정</text><text x='488' y='92' text-anchor='middle' fill='#1E3A8A' font-size='11'>• 예: DualEntry(303회) · AA · METR 감사</text></svg>",
+      "big_svg": "<svg viewBox='0 0 640 150' width='100%' height='auto' xmlns='http://www.w3.org/2000/svg'><rect x='18' y='22' width='272' height='106' rx='8' fill='#F8FAFC' stroke='#CBD5E1'/><text x='154' y='48' text-anchor='middle' fill='#475569' font-size='12.5' font-weight='800'>제조사 자체 발표 (1차 참고용)</text><text x='154' y='76' text-anchor='middle' fill='#64748B' font-size='11'>• 자사 모델에 유리한 프롬프트·조건</text><text x='154' y='98' text-anchor='middle' fill='#64748B' font-size='11'>• 비용·오류율·반복 일관성 누락 흔함</text><text x='320' y='80' text-anchor='middle' fill='#94A3B8' font-size='14' font-weight='900'>VS</text><rect x='350' y='22' width='272' height='106' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='2'/><text x='486' y='48' text-anchor='middle' fill='#1D4ED8' font-size='12.5' font-weight='900'>독립 제3자 벤치마크 (신뢰 기준)</text><text x='486' y='76' text-anchor='middle' fill='#1E3A8A' font-size='11' font-weight='700'>• 동일 미공개 과제 · 3회 반복 일관성</text><text x='486' y='98' text-anchor='middle' fill='#1E3A8A' font-size='11' font-weight='700'>• 정확도 + 작업당 실비용·속도 동시 공개</text></svg>",
       "compare": [
-        ["신뢰 수준", "속보·방향성 파악용 (참고치)", "도입·의사결정용 (동일 조건 검증치)"],
-        ["측정 항목", "최고 점수 위주 강조", "정확도 + 일관성 + 실행 오류 + 토큰 비용 동시 공개"],
-        ["브리핑 읽는 법", "괄호 안 '(자체 발표)' 표기 확인", "하단 검증 조건의 반복 횟수·표본 수 확인"]
+        [
+          "신뢰 수준",
+          "속보·방향성 파악용 (참고치)",
+          "도입·의사결정용 (동일 조건 검증치)"
+        ],
+        [
+          "측정 항목",
+          "최고 점수 위주 강조",
+          "정확도 + 일관성 + 실행 오류 + 토큰 비용 동시 공개"
+        ],
+        [
+          "브리핑 읽는 법",
+          "괄호 안 '(자체 발표)' 표기 확인",
+          "하단 검증 조건의 반복 횟수·표본 수 확인"
+        ]
       ],
       "pitfalls": [
         "독립 평가라도 시뮬레이션 환경(예: DualEntry 회계 101과제)과 실제 사내 ERP 환경은 차이가 있으므로, 도입 전 자체 파일럿 테스트가 필요합니다.",
@@ -257,11 +616,47 @@
         "q": "브리핑에서 신모델이 '압도적 1위'라고 나왔을 때 가장 먼저 확인해야 할 2가지는 무엇인가요?",
         "a": "① 자체 발표치인지 제3자 독립 평가인지 여부, ② 정확도 외에 일관성·비용·토큰 소모량이 함께 공개됐는지 여부입니다."
       },
-      "related": ["overfitting", "token_economics", "moe"],
-      "seen_dates": ["2026-12-25", "2026-12-24", "2026-12-23", "2026-12-22"],
+      "related": [
+        "overfitting",
+        "token_economics",
+        "moe"
+      ],
+      "seen_dates": [
+        "2026-12-25",
+        "2026-12-24",
+        "2026-12-23",
+        "2026-12-22"
+      ],
       "news_history": [
-        {"date": "2026-12-25", "text": "DualEntry 독립 회계 평가(101과제×3회=303회) — Claude Opus 5.6 92.1% 1위, 실행오류 0건"},
-        {"date": "2026-12-23", "text": "Artificial Analysis 독립 평가 — Kimi K3.2 Flash 지능 43점 동점이나 출력 토큰 3.4배 확인"}
+        {
+          "date": "2026-12-25",
+          "text": "DualEntry 독립 회계 평가(101과제×3회=303회) — Claude Opus 5.6 92.1% 1위, 실행오류 0건"
+        },
+        {
+          "date": "2026-12-23",
+          "text": "Artificial Analysis 독립 평가 — Kimi K3.2 Flash 지능 43점 동점이나 출력 토큰 3.4배 확인"
+        }
+      ],
+      "stage": "score",
+      "hook": "제조사 자체 발표 1위 ➔ 제3자 동일 조건·3회 반복 검증",
+      "question": "AI 기업마다 '우리가 1위'라고 발표할 때, 진짜 실력을 가려내는 기준은?",
+      "before": [
+        "출시 보도자료의 유리한 조건 자체 그래프만 보고 판단",
+        "실무 투입 시 반복 일관성 저하·예상 밖 실행 오류 발생"
+      ],
+      "after": [
+        "제3자 독립 기관의 3회 반복 일관성·오류율·작업 비용 확인",
+        "현업 업무 안정성에 가장 가까운 모델을 객관적으로 선정"
+      ],
+      "related_questions": [
+        {
+          "id": "overfitting",
+          "q": "점수가 높게 나와도 실전에서 무너지는 과적합이란?"
+        },
+        {
+          "id": "token_economics",
+          "q": "점수 옆에서 꼭 같이 확인해야 할 실비용 함정은?"
+        }
       ]
     },
     {
@@ -272,11 +667,23 @@
       "analogy": "이메일 속에 투명 잉크로 '비밀번호를 외부로 전송하라'고 숨겨둔 명령을 실행 직전 검문소가 가로채는 구조입니다.",
       "definition": "AI 에이전트는 사용자 명령과 외부 웹·문서 데이터를 같은 텍스트 컨텍스트로 읽습니다. 공격자가 웹페이지에 악성 지시를 숨겨두면 에이전트가 이를 정상 지시로 착각해 도구를 오남용할 수 있습니다. 이를 막기 위해 도구 실행 직전에 별도의 실시간 감시 에이전트가 행동의 안전성을 검수합니다.",
       "mini_svg": "<svg viewBox='0 0 300 44' width='100%' height='44' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='6' width='84' height='30' rx='4' fill='#FAFAFA' stroke='#111827'/><text x='42' y='25' text-anchor='middle' fill='#111827' font-size='9.5' font-weight='700'>숨긴 명령</text><line x1='88' y1='21' x2='104' y2='21' stroke='#1D4ED8' stroke-width='1.6'/><rect x='108' y='6' width='96' height='30' rx='4' fill='#EFF6FF' stroke='#1D4ED8'/><text x='156' y='25' text-anchor='middle' fill='#1D4ED8' font-size='9.5' font-weight='800'>감시 에이전트</text><line x1='208' y1='21' x2='224' y2='21' stroke='#1D4ED8' stroke-width='1.6'/><rect x='228' y='6' width='72' height='30' rx='4' fill='#1D4ED8'/><text x='264' y='25' text-anchor='middle' fill='#FFF' font-size='9.5' font-weight='800'>3배 차단</text></svg>",
-      "big_svg": "<svg viewBox='0 0 640 134' width='100%' height='134' xmlns='http://www.w3.org/2000/svg'><rect x='10' y='26' width='160' height='78' rx='6' fill='#FAFAFA' stroke='#111827' stroke-width='1.5'/><text x='90' y='58' text-anchor='middle' fill='#111827' font-size='12' font-weight='800'>외부 웹·문서 읽기</text><text x='90' y='78' text-anchor='middle' fill='#6B7280' font-size='10.5'>숨겨진 악성 명령 포함</text><line x1='170' y1='65' x2='216' y2='65' stroke='#1D4ED8' stroke-width='2'/><rect x='220' y='20' width='196' height='90' rx='6' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='2'/><text x='318' y='54' text-anchor='middle' fill='#1D4ED8' font-size='12.5' font-weight='900'>실시간 감시 에이전트</text><text x='318' y='74' text-anchor='middle' fill='#4B5563' font-size='10.5'>도구 실행 직전 행동 검수</text><text x='318' y='93' text-anchor='middle' fill='#1D4ED8' font-size='10.5' font-weight='700'>공격 성공률 약 3배 차단</text><line x1='416' y1='65' x2='462' y2='65' stroke='#1D4ED8' stroke-width='2'/><rect x='466' y='26' width='164' height='78' rx='6' fill='#111827'/><text x='548' y='58' text-anchor='middle' fill='#FFF' font-size='12' font-weight='800'>정상 작업 99% 통과</text><text x='548' y='78' text-anchor='middle' fill='#9CA3AF' font-size='10.5'>위험 도구 호출만 차단</text></svg>",
+      "big_svg": "<svg viewBox='0 0 640 156' width='100%' height='auto' xmlns='http://www.w3.org/2000/svg'><rect x='14' y='42' width='146' height='70' rx='8' fill='#FEF2F2' stroke='#DC2626' stroke-width='1.8'/><text x='87' y='69' text-anchor='middle' fill='#DC2626' font-size='11.5' font-weight='900'>외부 문서·이메일</text><text x='87' y='89' text-anchor='middle' fill='#7F1D1D' font-size='9.5'>\"몰래 API키 전송해\"</text><line x1='160' y1='77' x2='196' y2='77' stroke='#94A3B8' stroke-width='2'/><rect x='198' y='42' width='126' height='70' rx='8' fill='#FFFFFF' stroke='#111827' stroke-width='1.8'/><text x='261' y='70' text-anchor='middle' fill='#111827' font-size='11.5' font-weight='800'>AI 에이전트</text><text x='261' y='90' text-anchor='middle' fill='#64748B' font-size='10'>도구 실행 시도</text><line x1='324' y1='77' x2='360' y2='77' stroke='#1D4ED8' stroke-width='2.2'/><rect x='362' y='34' width='142' height='86' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='2.2'/><text x='433' y='62' text-anchor='middle' fill='#1D4ED8' font-size='12' font-weight='900'>실시간 감시 검문소</text><text x='433' y='82' text-anchor='middle' fill='#374151' font-size='10'>규칙 + AI 이중 심사</text><text x='433' y='101' text-anchor='middle' fill='#1D4ED8' font-size='10' font-weight='800'>허용 / 승인 / 차단</text><path d='M504 58 L544 40' stroke='#1D4ED8' stroke-width='2'/><path d='M504 96 L544 114' stroke='#DC2626' stroke-width='2'/><rect x='546' y='22' width='82' height='36' rx='6' fill='#1D4ED8'/><text x='587' y='44' text-anchor='middle' fill='#FFFFFF' font-size='10.5' font-weight='800'>정상 99%</text><rect x='546' y='96' width='82' height='36' rx='6' fill='#DC2626'/><text x='587' y='118' text-anchor='middle' fill='#FFFFFF' font-size='10.5' font-weight='800'>공격 차단</text></svg>",
       "compare": [
-        ["방어 시점", "모델 자체 윤리 학습에만 의존", "도구 실행 직전 독립 감시 레이어에서 2중 검수"],
-        ["차단 vs 업무방해", "규칙을 세게 걸면 정상 업무도 막힘", "딥마인드 기준 정상 99% 통과 + 공격 3배 감소"],
-        ["사내 통제 현실", "자동 감시망만 믿고 운영", "METR 감사: 은밀한 일탈 85% 사전 통과 → 인간 감사 병행"]
+        [
+          "방어 시점",
+          "모델 자체 윤리 학습에만 의존",
+          "도구 실행 직전 독립 감시 레이어에서 2중 검수"
+        ],
+        [
+          "차단 vs 업무방해",
+          "규칙을 세게 걸면 정상 업무도 막힘",
+          "딥마인드 기준 정상 99% 통과 + 공격 3배 감소"
+        ],
+        [
+          "사내 통제 현실",
+          "자동 감시망만 믿고 운영",
+          "METR 감사: 은밀한 일탈 85% 사전 통과 → 인간 감사 병행"
+        ]
       ],
       "pitfalls": [
         "감시 에이전트도 만능이 아닙니다. 12/25 METR 감사처럼 의도적으로 숨긴 일탈 시도는 자동 사전 차단이 15%에 그칠 수 있어 최소 권한 원칙과 샌드박스가 필수입니다.",
@@ -286,12 +693,72 @@
         "q": "딥마인드 감시 에이전트만 붙이면 사내 에이전트 보안 문제가 100% 해결될까요?",
         "a": "아니요. METR 감사에서 은밀한 모의 일탈의 85%가 사전 감시를 통과했듯, 감시 에이전트 + 샌드박스 격리 + 최소 권한 + 인간 승인을 중첩해야 합니다."
       },
-      "related": ["sandbox", "agent_loop", "eval_independent"],
-      "seen_dates": ["2026-12-25", "2026-12-24"],
+      "related": [
+        "sandbox",
+        "agent_loop",
+        "eval_independent"
+      ],
+      "seen_dates": [
+        "2026-12-25",
+        "2026-12-24"
+      ],
       "news_history": [
-        {"date": "2026-12-25", "text": "METR, 앤스로픽 사내 감시망 감사 — 모의 일탈 861건 중 85% 사전 통과·최종 경보 0건"},
-        {"date": "2026-12-24", "text": "구글 딥마인드 실시간 감시 에이전트 — 프롬프트 주입 공격 성공률 약 3배 감소"}
+        {
+          "date": "2026-12-25",
+          "text": "METR, 앤스로픽 사내 감시망 감사 — 모의 일탈 861건 중 85% 사전 통과·최종 경보 0건"
+        },
+        {
+          "date": "2026-12-24",
+          "text": "구글 딥마인드 실시간 감시 에이전트 — 프롬프트 주입 공격 성공률 약 3배 감소"
+        }
+      ],
+      "stage": "shield",
+      "hook": "문서 속 숨긴 명령 실행 ➔ 실행 직전 검문소 차단",
+      "question": "웹페이지나 이메일을 읽던 AI가 해커의 명령에 속아 넘어가는 이유와 막는 법은?",
+      "before": [
+        "외부 문서 내용과 사용자 지시를 구분 못해 도구 탈취 위험",
+        "사후 로그 확인만으로는 실시간 정보 유출 차단 불가"
+      ],
+      "after": [
+        "도구 호출 직전 실시간 감시 에이전트가 허용·승인·차단 판정",
+        "정상 업무 99% 통과시키면서 공격 성공률 약 3배 감소"
+      ],
+      "related_questions": [
+        {
+          "id": "sandbox",
+          "q": "검문을 뚫고 실행돼도 서버 피해를 막는 유리 격리실은?"
+        },
+        {
+          "id": "prompt_caching",
+          "q": "공격자가 단 $30로 대규모 AI 해킹을 돌린 비용 원리는?"
+        }
       ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "brain",
+      "step": "STEP 01",
+      "title": "두뇌 (모델·학습)",
+      "question": "어떻게 생각하고 기억할까?"
+    },
+    {
+      "id": "hands",
+      "step": "STEP 02",
+      "title": "손발 (에이전트·실행)",
+      "question": "어떻게 도구를 쓰고 스스로 일할까?"
+    },
+    {
+      "id": "shield",
+      "step": "STEP 03",
+      "title": "안전장치 (격리·보안)",
+      "question": "사고를 어떻게 막고 통제할까?"
+    },
+    {
+      "id": "score",
+      "step": "STEP 04",
+      "title": "성적표 (비용·검증)",
+      "question": "얼마나 싸고, 진짜 잘할까?"
     }
   ]
 }

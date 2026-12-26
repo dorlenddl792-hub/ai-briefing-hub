@@ -116,12 +116,12 @@
           </div>
         </main>
 
-        <!-- Right: Uniform 3-Slot 10-Second Term Preview -> Jump to 03 Glossary -->
+        <!-- Right: Clean Ascending 1->4 Term Cards (Zero Stat-Bar Clutter, Zero 뉴스 연결) -->
         <aside class="frame frame-side-terms">
           <div class="side-head">
             <div>
               <h2>오늘 뉴스 핵심 용어</h2>
-              <p>10초 요약 · 클릭하면 도감에서 깊이 공부</p>
+              <p>브리핑 번호순 핵심 정리 · 클릭하면 AI 작동 지도에서 공부</p>
             </div>
             <button id="openGlossaryBtn" class="btn-text" type="button">도감 전체 →</button>
           </div>
@@ -132,7 +132,7 @@
       </div>
     </section>
 
-    <!-- ==================== 02. TREND RADAR & 4-COLUMN PLAYER BOARD ==================== -->
+    <!-- ==================== 02. TREND RADAR (RICH GRAPHICS + 4-COLUMN PLAYER BOARD) ==================== -->
     <section id="tab-radar" class="tab-view" hidden>
       <div class="section-header">
         <div>
@@ -146,11 +146,21 @@
         </div>
       </div>
 
-      <div class="radar-top">
-        <!-- 5-Axis SVG Radar Chart + Clean Monochrome/Accent Bars -->
+      <!-- 4-Cell Executive Signal KPI Strip -->
+      <div id="radarKpiStrip" class="kpi-strip"></div>
+
+      <!-- Rising Keyword Signal Chips Bar (Interactive Highlight on 4-Col Board Below) -->
+      <div class="signal-bar">
+        <span class="signal-label">급상승 키워드 시그널</span>
+        <div id="radarSignals" class="signal-chips"></div>
+        <span class="muted-meta signal-hint">칩 클릭 시 하단 4사 행보 보드에서 관련 항목 강조</span>
+      </div>
+
+      <!-- Rich Visual Graphics Row: 5-Axis Pentagon Radar + 4x5 Company×Theme Heatmap + Weekly 3 -->
+      <div class="radar-analytics">
         <div class="ed-card">
           <div class="ed-card-head">
-            <strong>5축 테마 집중도</strong>
+            <strong>5축 테마 오각형 레이더</strong>
             <span id="radarTotalMeta" class="muted-meta">0건 분석</span>
           </div>
           <div class="radar-split">
@@ -159,7 +169,14 @@
           </div>
         </div>
 
-        <!-- Weekly Core Megatrends (Scalable Week Selector) -->
+        <div class="ed-card">
+          <div class="ed-card-head">
+            <strong>4사 × 5대 테마 집중도 히트맵</strong>
+            <span class="muted-meta">기업별 주력 전선 비교</span>
+          </div>
+          <div id="radarHeatmap" class="heat-wrap"></div>
+        </div>
+
         <div class="ed-card">
           <div class="ed-card-head">
             <strong>주간 핵심 흐름 3선</strong>
@@ -169,7 +186,7 @@
         </div>
       </div>
 
-      <!-- 4-Column Player Comparison Board (Swiss A) -->
+      <!-- 4-Column Player Comparison Board (100% Preserved & Linked to Signal Chips!) -->
       <div class="ed-card">
         <div class="ed-card-head board-head">
           <div>
@@ -182,62 +199,47 @@
       </div>
     </section>
 
-    <!-- ==================== 03. AI FUNDAMENTALS GALLERY + DEEP-DIVE DETAIL ==================== -->
+    <!-- ==================== 03. AI ARCHITECTURE ONE-PAGE MAP + VISUAL STUDY PANEL ==================== -->
     <section id="tab-glossary" class="tab-view" hidden>
-      <!-- Gallery Browse View (Default: Visually Spread Out by Lv.1 -> Lv.5!) -->
-      <div id="glossaryBrowse">
-        <div class="section-header">
-          <div>
-            <span class="kicker">AI FUNDAMENTALS GLOSSARY</span>
-            <h2>AI 기본기 도감</h2>
-            <p class="muted-meta" style="margin:4px 0 0;">카테고리별로 한눈에 둘러보고, 궁금한 카드를 클릭하면 원리 도식·비교표·실무 함정까지 자세히 볼 수 있습니다.</p>
-          </div>
-          <div class="gloss-top-controls">
-            <div class="gloss-progress-inline">
-              <span id="sideProgress" class="accent-num">0 / 0 학습</span>
-              <div class="progress-rail inline-rail">
-                <div id="sideProgressBar" class="progress-bar" style="width: 0%"></div>
-              </div>
-            </div>
-            <input id="glossSearch" class="gloss-search inline-search" type="search" placeholder="개념·비유·실무 키워드 검색…" aria-label="기본기 개념 검색" />
-            <div class="gloss-filters inline-filters">
-              <button data-gfilter="all" class="gf-btn active" type="button">전체</button>
-              <button data-gfilter="unlearned" class="gf-btn" type="button">미학습만</button>
-              <button data-gfilter="recent" class="gf-btn" type="button">최근 등장</button>
+      <div class="map-topbar">
+        <div>
+          <span class="kicker">INTERACTIVE AI ARCHITECTURE MAP</span>
+          <h2>AI 작동 한 장 지도 — 클릭해서 원리 공부하기</h2>
+          <p class="muted-meta" style="margin:3px 0 0;">AI가 생각하고·실행하고·안전하게 통제되며·검증받는 4단계 흐름 위에서 궁금한 개념을 눌러 바로 공부합니다.</p>
+        </div>
+        <div class="gloss-top-controls">
+          <div class="gloss-progress-inline">
+            <span id="sideProgress" class="accent-num">0 / 0 학습</span>
+            <div class="progress-rail inline-rail">
+              <div id="sideProgressBar" class="progress-bar" style="width: 0%"></div>
             </div>
           </div>
-        </div>
-
-        <!-- Category Jump / Filter Pills (Strict Lv.1 -> Lv.5) -->
-        <div id="levelPills" class="level-pills"></div>
-
-        <!-- Spread-Out Visual Card Sections Grouped by Lv.1 -> Lv.5 -->
-        <div id="glossarySections" class="glossary-sections"></div>
-      </div>
-
-      <!-- Deep-Dive Detail View (2-Column: Sticky Left Category Map + Full-Width Study Sheet) -->
-      <div id="glossaryDetailWrap" hidden>
-        <div class="glossary-detail-grid">
-          <aside class="detail-map-rail" id="detailMapRail">
-            <div class="detail-map-head">
-              <button id="backToGalleryBtn" class="btn-subtle" type="button">⊞ 전체 갤러리 보기</button>
-              <div style="display:flex;align-items:center;gap:6px;">
-                <span id="detailMapProgress" class="accent-num">0 / 0</span>
-                <button id="mobMapToggle" class="btn-subtle mob-map-toggle" type="button">맵 펼치기 ▾</button>
-              </div>
-            </div>
-            <div class="detail-map-body" id="detailMapBody">
-              <input id="detailMapSearch" class="gloss-search" type="search" placeholder="맵에서 개념 빠른 찾기…" aria-label="맵 개념 검색" />
-              <div class="map-legend">
-                <span class="map-dot-rel"></span>
-                <span>현재 개념과 연관된 기본기 동시 표시</span>
-              </div>
-              <div id="detailMapList" class="detail-map-list"></div>
-            </div>
-          </aside>
-          <article id="studySheet" class="study-sheet"></article>
+          <input id="glossSearch" class="gloss-search inline-search" type="search" placeholder="개념·질문 빠른 검색…" aria-label="기본기 개념 검색" />
+          <div class="gloss-filters inline-filters">
+            <button data-gfilter="all" class="gf-btn active" type="button">전체</button>
+            <button data-gfilter="unlearned" class="gf-btn" type="button">미학습만</button>
+            <button data-gfilter="recent" class="gf-btn" type="button">최근 등장</button>
+          </div>
         </div>
       </div>
+
+      <!-- Always-Visible 4-Stage Interactive AI Pipeline Map (Scalable Internal Scroll per Stage) -->
+      <div class="ai-map-board">
+        <div class="map-flow-banner">
+          <div class="flow-caption">
+            <span class="flow-badge">AI 작동 흐름</span>
+            <span>질문 입력 ➔ ① 두뇌가 생각하고 ➔ ② 손발로 실행하며 ➔ ③ 안전장치가 통제하고 ➔ ④ 성적표로 비용·정확도를 검증</span>
+          </div>
+          <div class="map-legend">
+            <span><i class="leg-dot" style="background:#111827;"></i>현재 공부 중</span>
+            <span><i class="leg-dot" style="background:#1d4ed8;"></i>연관 개념 동시 표시</span>
+          </div>
+        </div>
+        <div id="pipelineGrid" class="pipeline-grid"></div>
+      </div>
+
+      <!-- Full-Width Visual Study Panel Directly Under the Map (Zero Page Teleport!) -->
+      <article id="studyPanel" class="study-panel"></article>
     </section>
   </div>
 
@@ -272,7 +274,7 @@
     </div>
   </div>
 
-  <!-- Article Evidence & Source Modal (Opened on clicking briefing card title 1~4) -->
+  <!-- Ultra-Slim 3-Block Article Modal (원문 기사 버튼 · 이전 흐름 · 연계 기본기 공부) -->
   <div id="articleModal" class="modal" hidden>
     <div class="modal-backdrop" data-close="articleModal"></div>
     <div class="modal-box modal-article">
@@ -283,23 +285,9 @@
         </div>
         <button class="btn-subtle" type="button" data-close="articleModal">닫기</button>
       </div>
-      <div class="modal-block">
-        <div class="modal-label">세부 근거 및 검증 조건</div>
-        <p id="artEvidence" class="art-evidence"></p>
-      </div>
-      <div class="modal-block sync-block">
-        <div class="modal-label">원문 출처 (개별 기사·공식 발표 직링크)</div>
-        <div class="art-source-row">
-          <div style="min-width:0;flex:1;">
-            <strong id="artSourceName"></strong>
-            <div id="artUrlPreview" class="muted-meta" style="word-break:break-all;margin-top:2px;"></div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;">
-            <a id="artPrimaryUrl" class="btn-accent" href="#" target="_blank" rel="noopener noreferrer">원문 기사 바로 열기 ↗</a>
-            <a id="artSecondaryUrl" class="btn-subtle" href="#" target="_blank" rel="noopener noreferrer" hidden>보조 출처 ↗</a>
-          </div>
-        </div>
-      </div>
+      <a id="artPrimaryUrl" class="primary-article-btn" href="#" target="_blank" rel="noopener noreferrer">
+        원문 기사 바로 열기 ↗
+      </a>
       <div id="artStoryWrap" class="modal-block" hidden>
         <div class="modal-label">이 이슈의 이전·연결 흐름</div>
         <div id="artStoryList" class="story-list"></div>

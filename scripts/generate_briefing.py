@@ -31,7 +31,15 @@ PROMPT_PATH = ROOT_DIR / "prompts" / "daily_briefing_prompt.txt"
 REFERENCE_HTML_PATH = BRIEFINGS_DIR / "2026-12-25" / "briefing.html"
 CONCEPTS_PATH = DATA_DIR / "concepts.json"
 RADAR_THEMES = ["에이전트 보안", "초저가·경량화", "프론티어·평가", "자율 에이전트", "피지컬·인프라"]
+CONCEPT_STAGES = ["brain", "hands", "shield", "score"]
 CONCEPT_LEVELS = ["Lv.1 모델 기초", "Lv.2 비용·경량화", "Lv.3 에이전트·도구", "Lv.4 평가·벤치마크", "Lv.5 보안·통제"]
+STAGE_FROM_LEVEL = {
+    "Lv.1 모델 기초": "brain",
+    "Lv.2 비용·경량화": "score",
+    "Lv.3 에이전트·도구": "hands",
+    "Lv.4 평가·벤치마크": "score",
+    "Lv.5 보안·통제": "shield",
+}
 
 WEEKDAYS_KO = ["월", "화", "수", "목", "금", "토", "일"]
 USER_AGENT = "AI-Briefing-Hub/2.0 (+https://github.com/dorlenddl792-hub/ai-briefing-hub)"
@@ -311,30 +319,34 @@ def merge_concepts_into_db(
             if added_today >= 1:
                 continue
             lvl = nc.get("level") if nc.get("level") in CONCEPT_LEVELS else CONCEPT_LEVELS[0]
-            mini_svg = str(nc.get("mini_svg") or nc.get("svg") or "").strip()
-            big_svg = str(nc.get("big_svg") or mini_svg).strip()
-            safe_title = html_lib.escape(str(nc["term"])[:24])
-            if not mini_svg.startswith("<svg"):
-                mini_svg = (
-                    "<svg viewBox='0 0 300 44' width='100%' height='44' xmlns='http://www.w3.org/2000/svg'>"
-                    "<rect x='0' y='4' width='300' height='36' rx='4' fill='#EFF6FF' stroke='#1D4ED8'/>"
-                    f"<text x='150' y='26' text-anchor='middle' fill='#1D4ED8' font-size='10.5' font-weight='800'>{safe_title}</text>"
+            stage = nc.get("stage") if nc.get("stage") in CONCEPT_STAGES else STAGE_FROM_LEVEL.get(lvl, "brain")
+            big_svg = str(nc.get("big_svg") or nc.get("svg") or "").strip()
+            safe_title = html_lib.escape(str(nc["term"])[:28])
+            if not big_svg.startswith("<svg"):
+                big_svg = (
+                    "<svg viewBox='0 0 640 140' width='100%' height='auto' xmlns='http://www.w3.org/2000/svg'>"
+                    "<rect x='16' y='24' width='608' height='92' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='2'/>"
+                    f"<text x='320' y='76' text-anchor='middle' fill='#1D4ED8' font-size='14' font-weight='900'>{safe_title}</text>"
                     "</svg>"
                 )
-            if not big_svg.startswith("<svg"):
-                big_svg = mini_svg
             raw_compare = nc.get("compare") if isinstance(nc.get("compare"), list) else []
+            raw_before = nc.get("before") if isinstance(nc.get("before"), list) else [str(r[1]) for r in raw_compare[:2] if isinstance(r, list) and len(r) >= 2]
+            raw_after = nc.get("after") if isinstance(nc.get("after"), list) else [str(r[2]) for r in raw_compare[:2] if isinstance(r, list) and len(r) >= 3]
             raw_pitfalls = nc.get("pitfalls") if isinstance(nc.get("pitfalls"), list) else []
             sc = nc.get("self_check") if isinstance(nc.get("self_check"), dict) else {}
             entry = {
                 "id": cid,
+                "stage": stage,
                 "level": lvl,
                 "term": str(nc["term"]),
+                "hook": str(nc.get("hook") or nc.get("subtitle") or nc["analogy"])[:60],
+                "question": str(nc.get("question") or f"{nc['term']}은 실제로 어떤 원리로 작동할까?"),
                 "subtitle": str(nc.get("subtitle") or nc["analogy"]),
                 "analogy": str(nc["analogy"]),
                 "definition": str(nc.get("definition") or nc["analogy"]),
-                "mini_svg": mini_svg,
                 "big_svg": big_svg,
+                "before": [str(x) for x in raw_before[:2]],
+                "after": [str(x) for x in raw_after[:2]],
                 "compare": raw_compare[:3],
                 "pitfalls": [str(p) for p in raw_pitfalls[:2]],
                 "self_check": {
@@ -432,7 +444,7 @@ def build_generation_prompt(
 - `concept_ids`: 오늘 뉴스 이해에 가장 도움 되는 기존 도감 개념 ID (없으면 빈 배열)
 - `concept_links`: 오늘 브리핑의 몇 번 카드(1~4)가 어떤 기본기 개념과 연계되는지 정확히 3건 매핑 (`[{"concept_id": "...", "card_no": 1..4}]`)
 - `articles`: 1~4번 카드 각각의 세부 근거·검증 조건과 수집 후보 목록에 있는 실제 원문 URL (`[{"card_no": 1..4, "source": "...", "url": "https://...", "evidence": "2~3문장 세부 근거"}]`)
-- `new_concepts`: 기존 도감에 아직 없는 새 핵심 AI 개념 최대 1개 (5단 미니 교과서 포맷: `subtitle`, `analogy`, `definition`, `mini_svg`(300x44), `big_svg`(640x140), `compare`(3행 [구분, 기존방식, 새방식]), `pitfalls`(2개), `self_check`({q, a}), `related`, `why_news`)
+- `new_concepts`: 기존 도감에 아직 없는 새 핵심 AI 개념 최대 1개 (`stage`는 반드시 `brain`(두뇌·모델)/`hands`(손발·에이전트)/`shield`(안전·보안)/`score`(비용·검증) 중 선택, `hook`(기존 ➔ 핵심 1줄 대비), `question`(호기심 질문 제목), `analogy`, `definition`, `big_svg`(640x155 개념 작동 구조도 — 막대그래프 금지), `before`(2개), `after`(2개), `pitfalls`(2개), `self_check`({q, a}), `related`, `why_news`)
 {{
   "date_label": "{date_dot}",
   "headline": "{date_ko} AI 연구·기술 데일리 브리핑",
