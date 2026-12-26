@@ -33,10 +33,11 @@
     onlyFav: false,
     radarPeriod: "7",
     selectedWeekIdx: 0,
+    glossaryView: "browse", // "browse" (spread-out cards) | "detail" (deep-dive sheet)
     selectedConceptId: null,
+    glossLevelFilter: "all",
     glossFilter: "all",
     glossQuery: "",
-    collapsedLevels: new Set(),
     favorites: new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")),
     profiles: JSON.parse(localStorage.getItem(PROFILES_KEY) || '{"기본":[]}'),
     activeProfile: localStorage.getItem(ACTIVE_PROFILE_KEY) || "기본",
@@ -100,7 +101,11 @@
     sideProgress: document.getElementById("sideProgress"),
     sideProgressBar: document.getElementById("sideProgressBar"),
     glossSearch: document.getElementById("glossSearch"),
-    curriculumAccordion: document.getElementById("curriculumAccordion"),
+    glossaryBrowse: document.getElementById("glossaryBrowse"),
+    glossaryDetailWrap: document.getElementById("glossaryDetailWrap"),
+    backToGalleryBtn: document.getElementById("backToGalleryBtn"),
+    levelPills: document.getElementById("levelPills"),
+    glossarySections: document.getElementById("glossarySections"),
     studySheet: document.getElementById("studySheet"),
     profileModal: document.getElementById("profileModal"),
     profileChips: document.getElementById("profileChips"),
@@ -179,7 +184,9 @@
     if (updateHash) {
       if (tab === "daily" && state.selectedDate) history.replaceState(null, "", `#${state.selectedDate}`);
       else if (tab === "radar") history.replaceState(null, "", "#radar");
-      else if (tab === "glossary" && state.selectedConceptId) history.replaceState(null, "", `#concept/${state.selectedConceptId}`);
+      else if (tab === "glossary") {
+        history.replaceState(null, "", state.glossaryView === "detail" && state.selectedConceptId ? `#concept/${state.selectedConceptId}` : "#glossary");
+      }
     }
     if (tab === "daily") requestAnimationFrame(scaleHtmlFrame);
   }
@@ -537,6 +544,11 @@
         const cardBadge = cardNo
           ? `<button class="card-link-badge" type="button" data-highlight-card="${cardNo}" title="좌측 브리핑 ${cardNo}번 카드 위치 강조">브리핑 ${cardNo}번 연계</button>`
           : "";
+        const newsMatch =
+          (c.news_history || []).find((h) => h.date === item.date)?.text ||
+          (c.news_history && c.news_history[0]?.text) ||
+          c.subtitle ||
+          "";
         return `
           <article class="mini-term-card">
             <div class="mini-term-top">
@@ -549,6 +561,7 @@
             <h3>${esc(c.term)}</h3>
             <div class="mini-svg-box">${c.mini_svg || c.svg || ""}</div>
             <p class="mini-analogy">${esc(c.analogy)}</p>
+            ${newsMatch ? `<p class="mini-news-context"><strong>뉴스 연결:</strong> ${esc(newsMatch)}</p>` : ""}
             <button class="deep-jump-btn" type="button" data-open-concept="${esc(c.id)}">
               도감에서 깊이 공부하기 (비교표·함정) →
             </button>
@@ -700,14 +713,31 @@
     }).join("");
   }
 
-  /* ==================== 03. DEEP-DIVE AI FUNDAMENTALS GLOSSARY ==================== */
+  /* ==================== 03. AI FUNDAMENTALS GALLERY + DEEP-DIVE DETAIL ==================== */
   function renderGlossary() {
     const ordered = sortedConcepts();
     const learned = currentLearnedSet();
     const q = state.glossQuery.trim().toLowerCase();
     const recentDates = new Set(state.briefings.slice(0, 3).map((b) => b.date));
 
+    const isDetail = state.glossaryView === "detail" && Boolean(getConcept(state.selectedConceptId));
+    els.glossaryBrowse.hidden = isDetail;
+    els.glossaryDetailWrap.hidden = !isDetail;
+
+    // 1) Level Category Filter Pills (Always strictly Lv.1 -> Lv.5)
+    const pillLevels = ["all", ...CANONICAL_LEVELS];
+    els.levelPills.innerHTML = pillLevels
+      .map((lv) => {
+        const cnt = lv === "all" ? ordered.length : ordered.filter((c) => c.level === lv).length;
+        const active = state.glossLevelFilter === lv ? " active" : "";
+        const label = lv === "all" ? "전체 카테고리" : lv;
+        return `<button class="lv-pill${active}" type="button" data-lv-filter="${esc(lv)}"><span>${esc(label)}</span><span class="lv-pill-cnt">${cnt}</span></button>`;
+      })
+      .join("");
+
+    // 2) Filtered Concepts for Spread-Out Gallery
     const filtered = ordered.filter((c) => {
+      if (state.glossLevelFilter !== "all" && c.level !== state.glossLevelFilter) return false;
       if (state.glossFilter === "unlearned" && learned.has(c.id)) return false;
       if (state.glossFilter === "recent" && !(c.seen_dates || []).some((d) => recentDates.has(d))) return false;
       if (!q) return true;
@@ -717,50 +747,52 @@
         .includes(q);
     });
 
-    if (!state.selectedConceptId && ordered.length) {
-      state.selectedConceptId = ordered[0].id;
-    }
-
-    // STRICT CANONICAL ORDER: Lv.1 -> Lv.2 -> Lv.3 -> Lv.4 -> Lv.5
-    const htmlParts = [];
+    const sectionHtml = [];
     for (const lv of CANONICAL_LEVELS) {
       const items = filtered.filter((c) => c.level === lv);
       if (!items.length) continue;
       const doneInLv = items.filter((c) => learned.has(c.id)).length;
-      const collapsed = state.collapsedLevels.has(lv) && !q;
-      htmlParts.push(`
-        <div class="lv-group">
-          <button class="lv-toggle" type="button" data-toggle-lv="${esc(lv)}">
-            <span>${esc(lv)}</span>
-            <span>${doneInLv}/${items.length} ${collapsed ? "▸" : "▾"}</span>
-          </button>
-          <div class="lv-items"${collapsed ? " hidden" : ""}>
+      sectionHtml.push(`
+        <section class="gloss-section">
+          <div class="gloss-section-head">
+            <h3>${esc(lv)}</h3>
+            <span class="muted-meta">${doneInLv} / ${items.length} 완료</span>
+          </div>
+          <div class="gloss-cards-grid">
             ${items
               .map((c) => {
-                const active = c.id === state.selectedConceptId ? " active" : "";
                 const done = learned.has(c.id);
+                const latestDate = (c.seen_dates && c.seen_dates[0]) || "";
                 return `
-                  <button class="curr-item${active}" type="button" data-select-concept="${esc(c.id)}">
-                    <span>${esc(c.term.split(" (")[0])}</span>
-                    <span class="curr-check${done ? " done" : ""}">${done ? "✓" : "○"}</span>
-                  </button>
+                  <article class="gloss-card" data-select-concept="${esc(c.id)}">
+                    <div class="gloss-card-top">
+                      <span class="lv-tag">${esc(c.level)}</span>
+                      <span class="status-tag${done ? " done" : ""}">${done ? "✓ 학습 완료" : "미학습"}</span>
+                    </div>
+                    <h4>${esc(c.term)}</h4>
+                    <div class="mini-svg-box">${c.mini_svg || c.svg || ""}</div>
+                    <p class="gloss-card-sub">${esc(c.analogy)}</p>
+                    <div class="gloss-card-foot">
+                      <span class="muted-meta">${latestDate ? `최근 등장 ${esc(latestDate.slice(5))}` : "기본기 도감"}</span>
+                      <span style="color:var(--accent);font-weight:700;">깊이 보기 →</span>
+                    </div>
+                  </article>
                 `;
               })
               .join("")}
           </div>
-        </div>
+        </section>
       `);
     }
 
-    els.curriculumAccordion.innerHTML = htmlParts.length
-      ? htmlParts.join("")
-      : `<div class="empty-msg">해당 조건의 개념이 없습니다.</div>`;
+    els.glossarySections.innerHTML = sectionHtml.length
+      ? sectionHtml.join("")
+      : `<div class="empty-msg">해당 조건에 맞는 기본기 개념이 없습니다.</div>`;
+
+    if (!isDetail) return;
 
     const c = getConcept(state.selectedConceptId) || ordered[0];
-    if (!c) {
-      els.studySheet.innerHTML = `<div class="empty-msg">등록된 기본기 개념이 없습니다.</div>`;
-      return;
-    }
+    if (!c) return;
 
     const done = learned.has(c.id);
     const idx = ordered.findIndex((x) => x.id === c.id);
@@ -941,10 +973,14 @@
     // Route initial hash
     const h = location.hash || "";
     if (synced || h === "#glossary") {
+      state.glossaryView = "browse";
       switchTab("glossary", false);
     } else if (h.startsWith("#concept/")) {
       const cid = decodeURIComponent(h.slice(9));
-      if (getConcept(cid)) state.selectedConceptId = cid;
+      if (getConcept(cid)) {
+        state.selectedConceptId = cid;
+        state.glossaryView = "detail";
+      }
       switchTab("glossary", false);
     } else if (h === "#radar") {
       switchTab("radar", false);
@@ -969,12 +1005,35 @@
   function bindEvents() {
     els.mainTabs.addEventListener("click", (e) => {
       const btn = e.target.closest(".nav-tab");
-      if (btn) switchTab(btn.dataset.tab);
+      if (!btn) return;
+      if (btn.dataset.tab === "glossary") {
+        state.glossaryView = "browse";
+        renderGlossary();
+      }
+      switchTab(btn.dataset.tab);
     });
 
     els.mobileBottomNav?.addEventListener("click", (e) => {
       const btn = e.target.closest(".mob-nav-btn");
-      if (btn) switchTab(btn.dataset.tab);
+      if (!btn) return;
+      if (btn.dataset.tab === "glossary") {
+        state.glossaryView = "browse";
+        renderGlossary();
+      }
+      switchTab(btn.dataset.tab);
+    });
+
+    els.openGlossaryBtn.addEventListener("click", () => {
+      state.glossaryView = "browse";
+      renderGlossary();
+      switchTab("glossary");
+    });
+
+    els.backToGalleryBtn?.addEventListener("click", () => {
+      state.glossaryView = "browse";
+      history.replaceState(null, "", "#glossary");
+      renderGlossary();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     els.mobCalToggle?.addEventListener("click", () => {
@@ -1014,8 +1073,6 @@
         if (pane === "brief") requestAnimationFrame(scaleHtmlFrame);
       });
     });
-
-    els.openGlossaryBtn.addEventListener("click", () => switchTab("glossary"));
 
     els.calPrev.addEventListener("click", () => {
       state.calMonth -= 1;
@@ -1162,7 +1219,7 @@
       if (openC) {
         closeModal("articleModal");
         state.selectedConceptId = openC.dataset.openConcept;
-        state.collapsedLevels.delete(getConcept(state.selectedConceptId)?.level || "");
+        state.glossaryView = "detail";
         switchTab("glossary");
         renderGlossary();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1172,17 +1229,16 @@
       const selC = e.target.closest("[data-select-concept]");
       if (selC) {
         state.selectedConceptId = selC.dataset.selectConcept;
+        state.glossaryView = "detail";
         history.replaceState(null, "", `#concept/${state.selectedConceptId}`);
         renderGlossary();
-        els.studySheet.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
 
-      const tglLv = e.target.closest("[data-toggle-lv]");
-      if (tglLv) {
-        const lv = tglLv.dataset.toggleLv;
-        if (state.collapsedLevels.has(lv)) state.collapsedLevels.delete(lv);
-        else state.collapsedLevels.add(lv);
+      const lvBtn = e.target.closest("[data-lv-filter]");
+      if (lvBtn) {
+        state.glossLevelFilter = lvBtn.dataset.lvFilter;
         renderGlossary();
         return;
       }
