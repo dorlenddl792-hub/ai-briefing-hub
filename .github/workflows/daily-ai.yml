@@ -2,8 +2,8 @@ name: Daily AI Briefing Update
 
 on:
   schedule:
-    # 매일 오전 07:00 KST (22:00 UTC) 자동 실행 (제미나이 예약 시간과 동일)
-    - cron: '0 22 * * *'
+    # 매일 오전 05:30 KST (20:30 UTC) 자동 실행 (GitHub cron 지연을 고려해 07:00 KST 이전 완료 목표)
+    - cron: '30 20 * * *'
   workflow_dispatch:
     inputs:
       mode:
