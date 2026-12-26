@@ -223,53 +223,86 @@ def load_concepts_db() -> dict[str, Any]:
     return {"updated_kst": "", "levels": CONCEPT_LEVELS, "concepts": []}
 
 
-def merge_concepts_into_db(date_iso: str, linked_ids: list[str], new_concepts: list[dict[str, Any]]) -> list[str]:
+def merge_concepts_into_db(
+    date_iso: str,
+    linked_ids: list[str],
+    new_concepts: list[dict[str, Any]],
+    news_notes: dict[str, str] | None = None,
+) -> list[str]:
     db = load_concepts_db()
     concepts = db.get("concepts", [])
     by_id = {c["id"]: c for c in concepts if c.get("id")}
     final_ids: list[str] = []
+    news_notes = news_notes or {}
+
+    def record_seen(entry: dict[str, Any], summary_text: str = "") -> None:
+        seen = entry.setdefault("seen_dates", [])
+        if date_iso not in seen:
+            seen.insert(0, date_iso)
+        if summary_text:
+            hist = entry.setdefault("news_history", [])
+            if not any(h.get("date") == date_iso for h in hist):
+                hist.insert(0, {"date": date_iso, "text": summary_text})
 
     for cid in linked_ids:
         if cid in by_id:
-            seen = by_id[cid].setdefault("seen_dates", [])
-            if date_iso not in seen:
-                seen.insert(0, date_iso)
+            record_seen(by_id[cid], news_notes.get(cid, ""))
             if cid not in final_ids:
                 final_ids.append(cid)
 
+    # Cap at 1 brand-new deep-dive concept per day for long-term editorial quality
+    added_today = 0
     for nc in new_concepts or []:
         cid = re.sub(r"[^a-z0-9_]+", "_", str(nc.get("id", "")).lower()).strip("_")
         if not cid or not nc.get("term") or not nc.get("analogy"):
             continue
         if cid in by_id:
-            seen = by_id[cid].setdefault("seen_dates", [])
-            if date_iso not in seen:
-                seen.insert(0, date_iso)
+            record_seen(by_id[cid], str(nc.get("why_news") or ""))
         else:
+            if added_today >= 1:
+                continue
             lvl = nc.get("level") if nc.get("level") in CONCEPT_LEVELS else CONCEPT_LEVELS[0]
-            svg = str(nc.get("svg") or "").strip()
-            if not svg.startswith("<svg"):
-                svg = (
-                    "<svg viewBox='0 0 280 76' width='100%' height='76' xmlns='http://www.w3.org/2000/svg'>"
-                    "<rect x='8' y='12' width='264' height='52' rx='8' fill='#EFF6FF' stroke='#2563EB'/>"
-                    f"<text x='140' y='43' text-anchor='middle' fill='#1D4ED8' font-size='11' font-weight='800'>{html_lib.escape(str(nc['term'])[:22])}</text>"
+            mini_svg = str(nc.get("mini_svg") or nc.get("svg") or "").strip()
+            big_svg = str(nc.get("big_svg") or mini_svg).strip()
+            safe_title = html_lib.escape(str(nc["term"])[:24])
+            if not mini_svg.startswith("<svg"):
+                mini_svg = (
+                    "<svg viewBox='0 0 300 44' width='100%' height='44' xmlns='http://www.w3.org/2000/svg'>"
+                    "<rect x='0' y='4' width='300' height='36' rx='4' fill='#EFF6FF' stroke='#1D4ED8'/>"
+                    f"<text x='150' y='26' text-anchor='middle' fill='#1D4ED8' font-size='10.5' font-weight='800'>{safe_title}</text>"
                     "</svg>"
                 )
+            if not big_svg.startswith("<svg"):
+                big_svg = mini_svg
+            raw_compare = nc.get("compare") if isinstance(nc.get("compare"), list) else []
+            raw_pitfalls = nc.get("pitfalls") if isinstance(nc.get("pitfalls"), list) else []
+            sc = nc.get("self_check") if isinstance(nc.get("self_check"), dict) else {}
             entry = {
                 "id": cid,
                 "level": lvl,
                 "term": str(nc["term"]),
+                "subtitle": str(nc.get("subtitle") or nc["analogy"]),
                 "analogy": str(nc["analogy"]),
-                "why_news": str(nc.get("why_news") or ""),
+                "definition": str(nc.get("definition") or nc["analogy"]),
+                "mini_svg": mini_svg,
+                "big_svg": big_svg,
+                "compare": raw_compare[:3],
+                "pitfalls": [str(p) for p in raw_pitfalls[:2]],
+                "self_check": {
+                    "q": str(sc.get("q") or f"{nc['term']}이 실무에서 중요한 핵심 이유는?"),
+                    "a": str(sc.get("a") or nc["analogy"]),
+                },
+                "related": [r for r in (nc.get("related") or []) if r in by_id][:3],
                 "seen_dates": [date_iso],
-                "svg": svg,
+                "news_history": [{"date": date_iso, "text": str(nc.get("why_news") or nc.get("subtitle") or "")}] if nc.get("why_news") or nc.get("subtitle") else [],
             }
             concepts.append(entry)
             by_id[cid] = entry
+            added_today += 1
         if cid not in final_ids:
             final_ids.append(cid)
 
-    # Ensure exactly up to 3 linked concepts per briefing for uniform UI height
+    # Ensure strictly 3 linked concepts per briefing for uniform fixed UI geometry
     if len(final_ids) < 3:
         for c in concepts:
             if c["id"] not in final_ids:
@@ -277,12 +310,16 @@ def merge_concepts_into_db(date_iso: str, linked_ids: list[str], new_concepts: l
             if len(final_ids) >= 3:
                 break
 
+    # Keep concepts canonically ordered by Lv.1 -> Lv.5
+    level_rank = {lv: i for i, lv in enumerate(CONCEPT_LEVELS)}
+    concepts.sort(key=lambda c: level_rank.get(c.get("level", ""), 99))
+
     db["updated_kst"] = datetime.now(timezone.utc).astimezone(KST).strftime("%Y-%m-%d %H:%M KST")
     db["levels"] = CONCEPT_LEVELS
     db["concepts"] = concepts
     CONCEPTS_PATH.parent.mkdir(parents=True, exist_ok=True)
     CONCEPTS_PATH.write_text(json.dumps(db, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"[CONCEPTS] Total concepts in knowledge base: {len(concepts)} (linked for {date_iso}: {final_ids[:3]})")
+    print(f"[CONCEPTS] Total concepts in knowledge base: {len(concepts)} (added={added_today}, linked={final_ids[:3]})")
     return final_ids[:3]
 
 
@@ -344,7 +381,7 @@ def build_generation_prompt(
 - `themes`: 오늘 선정된 4개 카드 각각에 해당하는 테마 4개 (반드시 다음 5개 중 선택: {", ".join(RADAR_THEMES)})
 - `players`: 오늘 브리핑에 등장한 주요 플레이어 요약 2~4건 (`company`는 Google / Anthropic / OpenAI / 중국·오픈소스 중 선택)
 - `concept_ids`: 오늘 뉴스 이해에 가장 도움 되는 기존 도감 개념 ID (없으면 빈 배열)
-- `new_concepts`: 기존 도감에 아직 없는 새 핵심 AI 개념 1~2개 (비유 중심 1~2문장 + viewBox='0 0 280 76' 미니 SVG 도식 포함, 기존 도감 개념과 합쳐 오늘 총 3개 연동되도록)
+- `new_concepts`: 기존 도감에 아직 없는 새 핵심 AI 개념 최대 1개 (5단 미니 교과서 포맷: `subtitle`, `analogy`, `definition`, `mini_svg`(300x44), `big_svg`(640x140), `compare`(3행 [구분, 기존방식, 새방식]), `pitfalls`(2개), `self_check`({q, a}), `related`, `why_news`)
 {{
   "date_label": "{date_dot}",
   "headline": "{date_ko} AI 연구·기술 데일리 브리핑",
@@ -353,15 +390,22 @@ def build_generation_prompt(
   "players": [
     {{"company": "Google", "summary": "한 줄 핵심 요약"}}
   ],
-  "concept_ids": ["sandbox"],
+  "concept_ids": ["sandbox", "moe"],
   "new_concepts": [
     {{
       "id": "snake_case_id",
       "level": "Lv.3 에이전트·도구",
       "term": "개념명 (영문)",
-      "analogy": "비개발자도 10초 만에 이해하는 비유 설명 1~2문장",
-      "why_news": "오늘 브리핑 뉴스에서 이 개념이 왜 핵심인지 1문장",
-      "svg": "<svg viewBox='0 0 280 76' width='100%' height='76' xmlns='http://www.w3.org/2000/svg'>...</svg>"
+      "subtitle": "한 줄 핵심 부제",
+      "analogy": "비개발자도 10초 만에 이해하는 직관 비유 1문장",
+      "definition": "작동 원리를 쉽게 풀어쓴 2~3문장",
+      "mini_svg": "<svg viewBox='0 0 300 44' width='100%' height='44' xmlns='http://www.w3.org/2000/svg'>...</svg>",
+      "big_svg": "<svg viewBox='0 0 640 140' width='100%' height='140' xmlns='http://www.w3.org/2000/svg'>...</svg>",
+      "compare": [["항목1", "기존 방식", "새 방식"], ["항목2", "기존", "신규"], ["항목3", "기존", "신규"]],
+      "pitfalls": ["실무·뉴스 해석 시 주의할 함정 1", "실무·뉴스 해석 시 주의할 함정 2"],
+      "self_check": {{"q": "스스로 확인 질문 1문장", "a": "핵심 정답 1~2문장"}},
+      "related": ["moe", "sandbox"],
+      "why_news": "오늘 브리핑 뉴스에서 이 개념이 등장한 맥락 1문장"
     }}
   ],
   "titles": ["1. ...", "2. ...", "3. ...", "4. ..."],

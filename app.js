@@ -1,45 +1,63 @@
 (() => {
-  const FAV_KEY = "ai-briefing-favorites-v2";
-  const LEARNED_KEY = "ai-briefing-learned-concepts-v1";
-  const THEME_KEY = "ai-briefing-theme-v2";
+  const FAV_KEY = "ai-hub-favs-v3";
+  const PROFILES_KEY = "ai-hub-profiles-v3";
+  const ACTIVE_PROFILE_KEY = "ai-hub-active-profile-v3";
 
-  const RADAR_AXES = [
-    { key: "에이전트 보안", color: "#dc2626" },
-    { key: "초저가·경량화", color: "#0d9488" },
-    { key: "프론티어·평가", color: "#2563eb" },
-    { key: "자율 에이전트", color: "#4f46e5" },
-    { key: "피지컬·인프라", color: "#d97706" },
+  const CANONICAL_LEVELS = [
+    "Lv.1 모델 기초",
+    "Lv.2 비용·경량화",
+    "Lv.3 에이전트·도구",
+    "Lv.4 평가·벤치마크",
+    "Lv.5 보안·통제",
   ];
 
-  const COMPANY_COLORS = {
-    Anthropic: "#d97706",
-    Google: "#2563eb",
-    OpenAI: "#0d9488",
-    "중국·오픈소스": "#dc2626",
-  };
+  const RADAR_AXES = [
+    "에이전트 보안",
+    "프론티어·평가",
+    "초저가·경량화",
+    "자율 에이전트",
+    "피지컬·인프라",
+  ];
+
+  const PLAYER_COLS = ["Anthropic", "Google", "OpenAI", "중국·오픈소스"];
 
   const state = {
     activeTab: "daily",
     briefings: [],
     concepts: [],
-    levels: [],
     weekly: [],
     selectedDate: null,
+    calYear: 2026,
+    calMonth: 11, // 0-indexed (11 = Dec)
     viewMode: "png",
     dateQuery: "",
     onlyFav: false,
-    conceptLevel: "all",
-    conceptQuery: "",
-    companyFilter: "all",
+    radarPeriod: "7",
+    selectedWeekIdx: 0,
+    selectedConceptId: null,
+    glossFilter: "all",
+    glossQuery: "",
+    collapsedLevels: new Set(),
     favorites: new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")),
-    learned: new Set(JSON.parse(localStorage.getItem(LEARNED_KEY) || "[]")),
+    profiles: JSON.parse(localStorage.getItem(PROFILES_KEY) || '{"기본":[]}'),
+    activeProfile: localStorage.getItem(ACTIVE_PROFILE_KEY) || "기본",
   };
+
+  if (!state.profiles[state.activeProfile]) {
+    state.profiles[state.activeProfile] = [];
+  }
 
   const els = {
     mainTabs: document.getElementById("mainTabs"),
     conceptCountBadge: document.getElementById("conceptCountBadge"),
-    progressBadge: document.getElementById("progressBadge"),
-    briefingCountMeta: document.getElementById("briefingCountMeta"),
+    topProgress: document.getElementById("topProgress"),
+    profileBtn: document.getElementById("profileBtn"),
+    profileName: document.getElementById("profileName"),
+    calMonthLabel: document.getElementById("calMonthLabel"),
+    calPrev: document.getElementById("calPrev"),
+    calNext: document.getElementById("calNext"),
+    miniCal: document.getElementById("miniCal"),
+    totalDaysMeta: document.getElementById("totalDaysMeta"),
     dateSearch: document.getElementById("dateSearch"),
     onlyFav: document.getElementById("onlyFav"),
     dateList: document.getElementById("dateList"),
@@ -56,28 +74,32 @@
     notesList: document.getElementById("notesList"),
     sourcesLine: document.getElementById("sourcesLine"),
     copyNotesBtn: document.getElementById("copyNotesBtn"),
-    linkedConcepts: document.getElementById("linkedConcepts"),
-    openAllConceptsBtn: document.getElementById("openAllConceptsBtn"),
-    curriculumPct: document.getElementById("curriculumPct"),
-    curriculumBar: document.getElementById("curriculumBar"),
-    conceptSearch: document.getElementById("conceptSearch"),
-    levelFilters: document.getElementById("levelFilters"),
-    conceptGrid: document.getElementById("conceptGrid"),
-    radarTotalBadge: document.getElementById("radarTotalBadge"),
+    sideMiniCards: document.getElementById("sideMiniCards"),
+    openGlossaryBtn: document.getElementById("openGlossaryBtn"),
+    periodBar: document.getElementById("periodBar"),
+    radarTotalMeta: document.getElementById("radarTotalMeta"),
     radarSvgWrap: document.getElementById("radarSvgWrap"),
-    themeBars: document.getElementById("themeBars"),
-    heatmapWrap: document.getElementById("heatmapWrap"),
-    weekBadge: document.getElementById("weekBadge"),
-    weeklyWrap: document.getElementById("weeklyWrap"),
-    companyFilters: document.getElementById("companyFilters"),
-    companyShareBar: document.getElementById("companyShareBar"),
-    timelineGrid: document.getElementById("timelineGrid"),
+    radarBars: document.getElementById("radarBars"),
+    weekSelect: document.getElementById("weekSelect"),
+    weeklyList: document.getElementById("weeklyList"),
+    playerShareLine: document.getElementById("playerShareLine"),
+    fourColBoard: document.getElementById("fourColBoard"),
+    sideProgress: document.getElementById("sideProgress"),
+    sideProgressBar: document.getElementById("sideProgressBar"),
+    glossSearch: document.getElementById("glossSearch"),
+    curriculumAccordion: document.getElementById("curriculumAccordion"),
+    studySheet: document.getElementById("studySheet"),
+    profileModal: document.getElementById("profileModal"),
+    profileChips: document.getElementById("profileChips"),
+    newProfileInput: document.getElementById("newProfileInput"),
+    addProfileBtn: document.getElementById("addProfileBtn"),
+    syncLinkInput: document.getElementById("syncLinkInput"),
+    copySyncBtn: document.getElementById("copySyncBtn"),
     lightbox: document.getElementById("lightbox"),
     lightboxImg: document.getElementById("lightboxImg"),
     promptBtn: document.getElementById("promptBtn"),
     promptModal: document.getElementById("promptModal"),
     promptText: document.getElementById("promptText"),
-    themeToggle: document.getElementById("themeToggle"),
   };
 
   function esc(str) {
@@ -88,81 +110,162 @@
       .replaceAll('"', "&quot;");
   }
 
-  function saveState() {
+  function currentLearnedSet() {
+    return new Set(state.profiles[state.activeProfile] || []);
+  }
+
+  function saveStorage() {
     localStorage.setItem(FAV_KEY, JSON.stringify([...state.favorites]));
-    localStorage.setItem(LEARNED_KEY, JSON.stringify([...state.learned]));
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(state.profiles));
+    localStorage.setItem(ACTIVE_PROFILE_KEY, state.activeProfile);
   }
 
-  function initTheme() {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved) document.documentElement.setAttribute("data-theme", saved);
-    els.themeToggle.addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem(THEME_KEY, next);
-      renderRadar();
-    });
+  function toggleLearned(id) {
+    const set = currentLearnedSet();
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
+    state.profiles[state.activeProfile] = [...set];
+    saveStorage();
+    updateProgress();
+    renderDailyCenter();
+    renderGlossary();
+    renderProfileModal();
   }
 
-  function switchTab(tab) {
+  function applySyncFromHash() {
+    const hash = location.hash || "";
+    if (!hash.startsWith("#sync=")) return false;
+    try {
+      const b64 = decodeURIComponent(hash.slice(6));
+      const payload = JSON.parse(decodeURIComponent(escape(atob(b64))));
+      if (payload && typeof payload.u === "string" && Array.isArray(payload.d)) {
+        const name = payload.u.trim().slice(0, 16) || "기본";
+        state.profiles[name] = [...new Set(payload.d.map(String))];
+        state.activeProfile = name;
+        saveStorage();
+        history.replaceState(null, "", "#glossary");
+        return true;
+      }
+    } catch {
+      // ignore malformed sync link
+    }
+    return false;
+  }
+
+  function switchTab(tab, updateHash = true) {
     state.activeTab = tab;
     document.querySelectorAll(".tab-view").forEach((v) => {
       v.hidden = v.id !== `tab-${tab}`;
     });
-    els.mainTabs.querySelectorAll(".main-tab").forEach((btn) => {
+    els.mainTabs.querySelectorAll(".nav-tab").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.tab === tab);
     });
+    if (updateHash) {
+      if (tab === "daily" && state.selectedDate) history.replaceState(null, "", `#${state.selectedDate}`);
+      else if (tab === "radar") history.replaceState(null, "", "#radar");
+      else if (tab === "glossary" && state.selectedConceptId) history.replaceState(null, "", `#concept/${state.selectedConceptId}`);
+    }
     if (tab === "daily") requestAnimationFrame(scaleHtmlFrame);
   }
 
   function updateProgress() {
     const total = state.concepts.length;
-    const done = state.concepts.filter((c) => state.learned.has(c.id)).length;
+    const learned = currentLearnedSet();
+    const done = state.concepts.filter((c) => learned.has(c.id)).length;
     const pct = total ? Math.round((done / total) * 100) : 0;
     els.conceptCountBadge.textContent = total;
-    els.progressBadge.textContent = `✓ ${done} / ${total} 학습`;
-    els.curriculumPct.textContent = `${pct}% (${done}/${total})`;
-    els.curriculumBar.style.width = `${pct}%`;
+    els.topProgress.textContent = `내 학습 ${done} / ${total}`;
+    els.profileName.textContent = state.activeProfile;
+    els.sideProgress.textContent = `${done} / ${total}`;
+    els.sideProgressBar.style.width = `${pct}%`;
   }
 
-  function getSelected() {
+  function sortedConcepts() {
+    const rank = Object.fromEntries(CANONICAL_LEVELS.map((lv, i) => [lv, i]));
+    return [...state.concepts].sort((a, b) => {
+      const ra = a.level in rank ? rank[a.level] : 99;
+      const rb = b.level in rank ? rank[b.level] : 99;
+      if (ra !== rb) return ra - rb;
+      return (a.term || "").localeCompare(b.term || "", "ko");
+    });
+  }
+
+  function getSelectedBriefing() {
     return state.briefings.find((b) => b.date === state.selectedDate) || null;
   }
 
-  function conceptById(id) {
+  function getConcept(id) {
     return state.concepts.find((c) => c.id === id) || null;
   }
 
-  /* ==================== TAB 1: DAILY BRIEFING ==================== */
+  /* ==================== 01. DAILY BRIEFING ==================== */
+  function syncCalendarToDate(dateStr) {
+    const parts = (dateStr || "").split("-").map(Number);
+    if (parts.length === 3 && !parts.some(Number.isNaN)) {
+      state.calYear = parts[0];
+      state.calMonth = parts[1] - 1;
+    }
+  }
+
+  function renderMiniCalendar() {
+    const y = state.calYear;
+    const m = state.calMonth;
+    els.calMonthLabel.textContent = `${y}년 ${m + 1}월`;
+    els.totalDaysMeta.textContent = `${state.briefings.length}일`;
+
+    const prefix = `${y}-${String(m + 1).padStart(2, "0")}-`;
+    const dateSet = new Set(state.briefings.filter((b) => b.date.startsWith(prefix)).map((b) => b.date));
+
+    const firstDow = new Date(y, m, 1).getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const dows = ["일", "월", "화", "수", "목", "금", "토"]
+      .map((d) => `<div class="cal-dow">${d}</div>`)
+      .join("");
+    const blanks = Array.from({ length: firstDow }, () => `<div></div>`).join("");
+
+    let cells = "";
+    for (let day = 1; day <= daysInMonth; day++) {
+      const iso = `${prefix}${String(day).padStart(2, "0")}`;
+      const has = dateSet.has(iso);
+      const sel = iso === state.selectedDate;
+      const cls = `cal-day${has ? " has-data" : ""}${sel ? " selected" : ""}`;
+      cells += `<button class="${cls}" type="button" ${has ? `data-cal-date="${iso}"` : "disabled"}><span>${day}</span>${has ? `<span class="cal-dot"></span>` : ""}</button>`;
+    }
+    els.miniCal.innerHTML = dows + blanks + cells;
+  }
+
   function renderDateList() {
     const q = state.dateQuery.trim().toLowerCase();
+    const monthPrefix = `${state.calYear}-${String(state.calMonth + 1).padStart(2, "0")}-`;
+
     const list = state.briefings.filter((b) => {
       if (state.onlyFav && !state.favorites.has(b.date)) return false;
-      if (!q) return true;
-      const hay = [b.date, b.date_label, ...(b.tags || []), ...(b.titles || []), ...(b.notes || [])]
-        .join(" ")
-        .toLowerCase();
-      return hay.includes(q);
+      if (q) {
+        const hay = [b.date, b.date_label, ...(b.tags || []), ...(b.titles || []), ...(b.notes || [])]
+          .join(" ")
+          .toLowerCase();
+        return hay.includes(q);
+      }
+      return b.date.startsWith(monthPrefix);
     });
 
-    els.briefingCountMeta.textContent = `${state.briefings.length}일치`;
     if (!list.length) {
-      els.dateList.innerHTML = `<div class="empty-msg">검색 결과가 없습니다.</div>`;
+      els.dateList.innerHTML = `<div class="empty-msg">${q ? "검색 결과가 없습니다." : "이 달에 저장된 브리핑이 없습니다."}</div>`;
       return;
     }
 
     els.dateList.innerHTML = list
       .map((b) => {
         const active = b.date === state.selectedDate ? " active" : "";
-        const star = state.favorites.has(b.date) ? `<span class="date-star">★</span>` : "";
-        const tags = (b.tags || []).slice(0, 3).map((t) => `<span class="mini-tag">#${esc(t)}</span>`).join("");
+        const star = state.favorites.has(b.date) ? "★" : "";
+        const tagText = (b.tags || []).slice(0, 3).join(" · ");
         return `
-          <button class="date-btn${active}" type="button" data-date="${esc(b.date)}">
-            <div class="date-btn-row">
-              <span class="date-btn-label">${esc(b.date_label || b.date)}</span>
-              ${star}
+          <button class="date-row${active}" type="button" data-date="${esc(b.date)}">
+            <div class="date-row-top">
+              <span>${esc(b.date_label || b.date)}</span>
+              <span>${star}</span>
             </div>
-            ${tags ? `<div class="tag-row">${tags}</div>` : ""}
+            ${tagText ? `<div class="date-row-tags">${esc(tagText)}</div>` : ""}
           </button>
         `;
       })
@@ -177,7 +280,7 @@
   }
 
   function renderDailyCenter() {
-    const item = getSelected();
+    const item = getSelectedBriefing();
     if (!item) {
       els.stageWrap.innerHTML = `<div class="empty-msg">날짜를 선택해 주세요.</div>`;
       els.notesBox.hidden = true;
@@ -185,7 +288,7 @@
     }
 
     els.viewDate.textContent = item.date_label || item.date;
-    els.viewOrigin.textContent = item.origin || "AI Briefing Hub";
+    els.viewOrigin.textContent = `${item.origin || "AI Briefing Hub"} · 1080×1920 세로 1장`;
     els.favBtn.textContent = state.favorites.has(item.date) ? "★" : "☆";
 
     const canPng = Boolean(item.has_png && item.png);
@@ -229,267 +332,394 @@
       els.notesBox.hidden = true;
     }
 
-    renderLinkedConcepts(item);
+    renderSideMiniCards(item);
   }
 
-  function renderLinkedConcepts(item) {
+  function renderSideMiniCards(item) {
+    const learned = currentLearnedSet();
     const ids = (item.concept_ids || []).slice(0, 3);
-    let cards = ids.map(conceptById).filter(Boolean);
+    const ordered = sortedConcepts();
+    const cards = ids.map(getConcept).filter(Boolean);
     if (cards.length < 3) {
-      for (const c of state.concepts) {
+      for (const c of ordered) {
         if (!cards.some((x) => x.id === c.id)) cards.push(c);
         if (cards.length >= 3) break;
       }
     }
 
-    els.linkedConcepts.innerHTML = cards
+    els.sideMiniCards.innerHTML = cards
       .map((c) => {
-        const done = state.learned.has(c.id);
+        const done = learned.has(c.id);
         return `
-          <article class="side-concept-card">
-            <div class="concept-card-top">
-              <span class="level-pill">${esc(c.level)}</span>
-              <button class="check-btn${done ? " done" : ""}" type="button" data-toggle-learned="${esc(c.id)}">
-                ${done ? "✓ 이해 완료" : "+ 완료 체크"}
-              </button>
+          <article class="mini-term-card">
+            <div class="mini-term-top">
+              <span class="lv-tag">${esc(c.level)}</span>
+              <span class="status-tag${done ? " done" : ""}">${done ? "✓ 학습 완료" : "미학습"}</span>
             </div>
-            <h3 class="concept-term">${esc(c.term)}</h3>
-            <div class="concept-svg-box">${c.svg || ""}</div>
-            <p class="concept-analogy">💡 ${esc(c.analogy)}</p>
-            <p class="concept-news"><strong>뉴스 연결:</strong> ${esc(c.why_news)}</p>
+            <h3>${esc(c.term)}</h3>
+            <div class="mini-svg-box">${c.mini_svg || c.svg || ""}</div>
+            <p class="mini-analogy">${esc(c.analogy)}</p>
+            <button class="deep-jump-btn" type="button" data-open-concept="${esc(c.id)}">
+              도감에서 깊이 공부하기 (비교표·함정) →
+            </button>
           </article>
         `;
       })
       .join("");
   }
 
-  /* ==================== TAB 2: AI FUNDAMENTALS GLOSSARY ==================== */
-  function renderConceptFilters() {
-    const levels = ["all", ...state.levels];
-    els.levelFilters.innerHTML = levels
-      .map((lv) => {
-        const count = lv === "all" ? state.concepts.length : state.concepts.filter((c) => c.level === lv).length;
-        const label = lv === "all" ? `전체 (${count})` : `${lv} (${count})`;
-        const active = state.conceptLevel === lv ? " active" : "";
-        return `<button class="filter-pill${active}" type="button" data-level="${esc(lv)}">${esc(label)}</button>`;
-      })
-      .join("");
+  /* ==================== 02. TREND RADAR & 4-COL BOARD ==================== */
+  function getBriefingsInPeriod() {
+    if (state.radarPeriod === "all") return state.briefings;
+    const days = Number(state.radarPeriod) || 7;
+    if (!state.briefings.length) return [];
+    const latest = new Date(`${state.briefings[0].date}T00:00:00Z`);
+    const cutoff = new Date(latest.getTime() - (days - 1) * 86400000);
+    return state.briefings.filter((b) => new Date(`${b.date}T00:00:00Z`) >= cutoff);
   }
 
-  function renderConceptGrid() {
-    const q = state.conceptQuery.trim().toLowerCase();
-    const list = state.concepts.filter((c) => {
-      if (state.conceptLevel !== "all" && c.level !== state.conceptLevel) return false;
-      if (!q) return true;
-      return `${c.term} ${c.analogy} ${c.why_news} ${c.level}`.toLowerCase().includes(q);
-    });
-
-    if (!list.length) {
-      els.conceptGrid.innerHTML = `<div class="empty-msg">조건에 맞는 기본기 개념이 없습니다.</div>`;
-      return;
-    }
-
-    els.conceptGrid.innerHTML = list
-      .map((c) => {
-        const done = state.learned.has(c.id);
-        const dates = (c.seen_dates || [])
-          .map((d) => `<button class="date-chip-link" type="button" data-jump-date="${esc(d)}">${esc(d.slice(5))}</button>`)
-          .join("");
-        return `
-          <article class="glossary-card">
-            <div class="concept-card-top">
-              <span class="level-pill">${esc(c.level)}</span>
-              <button class="check-btn${done ? " done" : ""}" type="button" data-toggle-learned="${esc(c.id)}">
-                ${done ? "✓ 이해 완료" : "+ 완료 체크"}
-              </button>
-            </div>
-            <h3 class="concept-term">${esc(c.term)}</h3>
-            <div class="concept-svg-box">${c.svg || ""}</div>
-            <p class="concept-analogy">💡 <strong>쉽게 이해하기:</strong> ${esc(c.analogy)}</p>
-            <p class="concept-news">📰 <strong>실전 트렌드 사례:</strong> ${esc(c.why_news)}</p>
-            <div class="glossary-footer">
-              <div class="seen-links"><span>등장 브리핑:</span>${dates || "<span>-</span>"}</div>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
-  }
-
-  /* ==================== TAB 3: VISUAL AI TREND RADAR ==================== */
-  function buildRadarSvg(counts) {
-    const cx = 140;
-    const cy = 132;
-    const maxR = 88;
-    const maxVal = Math.max(1, ...RADAR_AXES.map((a) => counts[a.key] || 0));
-    const n = RADAR_AXES.length;
-    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    const gridStroke = isDark ? "#334155" : "#cbd5e1";
-    const labelColor = isDark ? "#e2e8f0" : "#1e293b";
-
-    const pt = (idx, radius) => {
-      const angle = (Math.PI * 2 * idx) / n - Math.PI / 2;
-      return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
+  function renderRadarSvg(counts) {
+    const cx = 190, cy = 148, maxR = 90, n = RADAR_AXES.length;
+    const maxVal = Math.max(1, ...RADAR_AXES.map((k) => counts[k] || 0));
+    const pt = (i, r) => {
+      const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
     };
 
-    const rings = [0.25, 0.5, 0.75, 1].map((ratio) => {
-      const pts = RADAR_AXES.map((_, i) => pt(i, maxR * ratio).map((v) => v.toFixed(1)).join(",")).join(" ");
-      return `<polygon points="${pts}" fill="none" stroke="${gridStroke}" stroke-width="1" stroke-dasharray="${ratio < 1 ? "3,3" : "none"}"/>`;
-    });
-
+    const rings = [0.25, 0.5, 0.75, 1]
+      .map((ratio) => `<polygon points="${RADAR_AXES.map((_, i) => pt(i, maxR * ratio).map((v) => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#E5E7EB"/>`)
+      .join("");
     const spokes = RADAR_AXES.map((_, i) => {
       const [x, y] = pt(i, maxR);
-      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${gridStroke}" stroke-width="1"/>`;
-    });
+      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E5E7EB"/>`;
+    }).join("");
+    const poly = RADAR_AXES.map((k, i) => pt(i, Math.max(12, ((counts[k] || 0) / maxVal) * maxR)).map((v) => v.toFixed(1)).join(",")).join(" ");
+    const marks = RADAR_AXES.map((k, i) => {
+      const val = counts[k] || 0;
+      const [dx, dy] = pt(i, Math.max(12, (val / maxVal) * maxR));
+      const [lx, ly] = pt(i, maxR + 26);
+      const anchor = Math.abs(lx - cx) < 16 ? "middle" : lx > cx ? "start" : "end";
+      return `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4.5" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="2"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" fill="#111827" font-size="11.5" font-weight="700">${esc(k)} (${val})</text>`;
+    }).join("");
 
-    const polyPoints = RADAR_AXES.map((a, i) => {
-      const val = counts[a.key] || 0;
-      const r = Math.max(14, (val / maxVal) * maxR);
-      return pt(i, r).map((v) => v.toFixed(1)).join(",");
-    }).join(" ");
-
-    const dotsAndLabels = RADAR_AXES.map((a, i) => {
-      const val = counts[a.key] || 0;
-      const r = Math.max(14, (val / maxVal) * maxR);
-      const [dx, dy] = pt(i, r);
-      const [lx, ly] = pt(i, maxR + 24);
-      const anchor = Math.abs(lx - cx) < 12 ? "middle" : lx > cx ? "start" : "end";
-      return `
-        <circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="5" fill="${a.color}" stroke="#ffffff" stroke-width="1.5"/>
-        <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="${anchor}" fill="${labelColor}" font-size="10.5" font-weight="800">${esc(a.key)} (${val})</text>
-      `;
-    });
-
-    return `
-      <svg viewBox="0 0 280 264" width="280" height="264" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="radarFill" cx="50%" cy="50%" r="55%">
-            <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.45"/>
-            <stop offset="100%" stop-color="#0d9488" stop-opacity="0.18"/>
-          </radialGradient>
-        </defs>
-        ${rings.join("")}
-        ${spokes.join("")}
-        <polygon points="${polyPoints}" fill="url(#radarFill)" stroke="#2563eb" stroke-width="2.2"/>
-        ${dotsAndLabels.join("")}
-      </svg>
-    `;
+    return `<svg viewBox="0 0 380 296" style="width:100%;max-width:380px;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">${rings}${spokes}<polygon points="${poly}" fill="rgba(29,78,216,0.14)" stroke="#1D4ED8" stroke-width="2"/>${marks}</svg>`;
   }
 
   function renderRadar() {
-    const counts = {};
-    RADAR_AXES.forEach((a) => (counts[a.key] = 0));
-    let totalItems = 0;
+    const subset = getBriefingsInPeriod();
+    const counts = Object.fromEntries(RADAR_AXES.map((k) => [k, 0]));
+    let totalThemes = 0;
 
-    state.briefings.forEach((b) => {
+    subset.forEach((b) => {
       (b.themes || []).forEach((t) => {
         if (t in counts) {
           counts[t] += 1;
-          totalItems += 1;
+          totalThemes += 1;
         }
       });
     });
 
-    els.radarTotalBadge.textContent = `${totalItems}건 분석 (${state.briefings.length}일)`;
-    els.radarSvgWrap.innerHTML = buildRadarSvg(counts);
+    const dateSpan = subset.length ? `${subset[subset.length - 1].date.slice(5)} – ${subset[0].date.slice(5)}` : "-";
+    els.radarTotalMeta.textContent = `${totalThemes}건 분석 (${subset.length}일 · ${dateSpan})`;
+    els.radarSvgWrap.innerHTML = renderRadarSvg(counts);
 
-    const maxCount = Math.max(1, ...Object.values(counts));
-    els.themeBars.innerHTML = RADAR_AXES.map((a) => {
-      const cnt = counts[a.key] || 0;
-      const pct = totalItems ? Math.round((cnt / totalItems) * 100) : 0;
-      const barW = Math.round((cnt / maxCount) * 100);
-      return `
-        <div>
-          <div class="theme-row-head">
-            <span>${esc(a.key)}</span>
-            <span style="color:${a.color}">${cnt}건 (${pct}%)</span>
-          </div>
-          <div class="theme-bar-track">
-            <div class="theme-bar-fill" style="width:${barW}%;background:${a.color}"></div>
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    // Date x Theme Heatmap
-    const recent = state.briefings.slice(0, 7);
-    const headCols = RADAR_AXES.map((a) => `<th>${esc(a.key.split("·")[0])}</th>`).join("");
-    const rows = recent
-      .map((b) => {
-        const dayCounts = {};
-        (b.themes || []).forEach((t) => (dayCounts[t] = (dayCounts[t] || 0) + 1));
-        const cells = RADAR_AXES.map((a) => {
-          const n = dayCounts[a.key] || 0;
-          const cls = n >= 2 ? "hm-2" : n === 1 ? "hm-1" : "hm-0";
-          return `<td><span class="hm-cell ${cls}">${n}</span></td>`;
-        }).join("");
-        return `<tr><td>${esc(b.date.slice(5))}</td>${cells}</tr>`;
-      })
-      .join("");
-    els.heatmapWrap.innerHTML = `<table class="heatmap-table"><thead><tr><th>날짜</th>${headCols}</tr></thead><tbody>${rows}</tbody></table>`;
-
-    // Weekly Insights
-    const w = state.weekly[0];
-    if (w) {
-      els.weekBadge.textContent = w.week;
-      els.weeklyWrap.innerHTML = (w.takeaways || [])
-        .map(
-          (tk) => `
-          <div class="weekly-item">
-            <div class="weekly-item-title">${esc(tk.title)}</div>
-            <p class="weekly-item-detail">${esc(tk.detail)}</p>
-          </div>`
-        )
-        .join("");
-    }
-
-    // Company Share + Timeline
-    const allPlayers = [];
-    const coCounts = {};
-    state.briefings.forEach((b) => {
-      (b.players || []).forEach((p) => {
-        allPlayers.push({ date: b.date, company: p.company, summary: p.summary });
-        coCounts[p.company] = (coCounts[p.company] || 0) + 1;
-      });
-    });
-
-    const totalP = allPlayers.length || 1;
-    const companies = Object.keys(COMPANY_COLORS);
-    els.companyFilters.innerHTML = ["all", ...companies]
-      .map((co) => {
-        const label = co === "all" ? `전체 (${allPlayers.length})` : `${co} (${coCounts[co] || 0})`;
-        const active = state.companyFilter === co ? " active" : "";
-        return `<button class="filter-pill${active}" type="button" data-company="${esc(co)}">${esc(label)}</button>`;
-      })
-      .join("");
-
-    const segs = companies
-      .filter((co) => coCounts[co] > 0)
-      .map((co) => {
-        const pct = Math.round((coCounts[co] / totalP) * 100);
-        return `<div class="stacked-seg" style="width:${pct}%;background:${COMPANY_COLORS[co]}" title="${esc(co)} ${pct}%">${pct >= 14 ? `${esc(co)} ${pct}%` : ""}</div>`;
-      })
-      .join("");
-    const legend = companies
-      .map((co) => `<span><i class="legend-dot" style="background:${COMPANY_COLORS[co]}"></i>${esc(co)} ${coCounts[co] || 0}건</span>`)
-      .join("");
-    els.companyShareBar.innerHTML = `<div class="stacked-share">${segs}</div><div class="share-legend">${legend}</div>`;
-
-    const shown = state.companyFilter === "all" ? allPlayers : allPlayers.filter((x) => x.company === state.companyFilter);
-    els.timelineGrid.innerHTML = shown
-      .map((x) => {
-        const color = COMPANY_COLORS[x.company] || "#2563eb";
+    const maxVal = Math.max(1, ...Object.values(counts));
+    const sortedAxes = [...RADAR_AXES].sort((a, b) => (counts[b] || 0) - (counts[a] || 0));
+    els.radarBars.innerHTML = sortedAxes
+      .map((k, idx) => {
+        const c = counts[k] || 0;
+        const pct = totalThemes ? Math.round((c / totalThemes) * 100) : 0;
+        const w = Math.round((c / maxVal) * 100);
+        const color = idx === 0 ? "#1D4ED8" : "#111827";
+        const op = idx === 0 ? "1" : "0.35";
         return `
-          <div class="tl-card" style="border-left-color:${color}" data-jump-date="${esc(x.date)}">
-            <div class="tl-top">
-              <span class="tl-co" style="color:${color}">${esc(x.company)}</span>
-              <span class="tl-date">${esc(x.date)} ↗</span>
+          <div>
+            <div class="rbar-head">
+              <span>${esc(k)}</span>
+              <span style="color:${idx === 0 ? "#1D4ED8" : "#6B7280"}">${c}건 · ${pct}%</span>
             </div>
-            <p class="tl-text">${esc(x.summary)}</p>
+            <div class="rbar-track">
+              <div class="rbar-fill" style="width:${w}%;background:${color};opacity:${op}"></div>
+            </div>
           </div>
         `;
       })
       .join("");
+
+    // Weekly selector & list
+    els.weekSelect.innerHTML = state.weekly
+      .map((w, i) => `<option value="${i}"${i === state.selectedWeekIdx ? " selected" : ""}>${esc(w.week)} (${esc(w.range)})</option>`)
+      .join("");
+    const wk = state.weekly[state.selectedWeekIdx];
+    els.weeklyList.innerHTML = wk
+      ? (wk.takeaways || [])
+          .map(
+            (t, idx) => `
+          <div class="weekly-row">
+            <span class="weekly-num">0${idx + 1}</span>
+            <div>
+              <div class="weekly-title">${esc(t.title.replace(/^\d+\.\s*/, ""))}</div>
+              <p class="weekly-detail">${esc(t.detail)}</p>
+            </div>
+          </div>`
+          )
+          .join("")
+      : `<div class="empty-msg">주간 요약 데이터가 없습니다.</div>`;
+
+    // 4-Column Player Comparison Board (Swiss A)
+    const byCol = Object.fromEntries(PLAYER_COLS.map((c) => [c, []]));
+    let totalP = 0;
+    subset.forEach((b) => {
+      (b.players || []).forEach((p) => {
+        const col = p.company in byCol ? p.company : "중국·오픈소스";
+        byCol[col].push({ date: b.date, summary: p.summary });
+        totalP += 1;
+      });
+    });
+
+    els.playerShareLine.textContent = PLAYER_COLS.map((co) => {
+      const pct = totalP ? Math.round((byCol[co].length / totalP) * 100) : 0;
+      return `${co} ${pct}% (${byCol[co].length}건)`;
+    }).join(" · ");
+
+    els.fourColBoard.innerHTML = PLAYER_COLS.map((co) => {
+      const rows = byCol[co];
+      return `
+        <div class="player-col">
+          <div class="player-col-head">
+            <strong>${esc(co)}</strong>
+            <span>${rows.length}건</span>
+          </div>
+          <div class="player-col-body">
+            ${
+              rows.length
+                ? rows
+                    .map(
+                      (r) => `
+                  <button class="player-entry" type="button" data-jump-date="${esc(r.date)}">
+                    <div class="pe-date">${esc(r.date.slice(5).replace("-", "."))} ↗</div>
+                    <div class="pe-text">${esc(r.summary)}</div>
+                  </button>`
+                    )
+                    .join("")
+                : `<div class="empty-msg">기간 내 기록 없음</div>`
+            }
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  /* ==================== 03. DEEP-DIVE AI FUNDAMENTALS GLOSSARY ==================== */
+  function renderGlossary() {
+    const ordered = sortedConcepts();
+    const learned = currentLearnedSet();
+    const q = state.glossQuery.trim().toLowerCase();
+    const recentDates = new Set(state.briefings.slice(0, 3).map((b) => b.date));
+
+    const filtered = ordered.filter((c) => {
+      if (state.glossFilter === "unlearned" && learned.has(c.id)) return false;
+      if (state.glossFilter === "recent" && !(c.seen_dates || []).some((d) => recentDates.has(d))) return false;
+      if (!q) return true;
+      return [c.term, c.subtitle, c.analogy, c.definition, c.level, ...(c.pitfalls || [])]
+        .join(" ")
+        .toLowerCase()
+        .includes(q);
+    });
+
+    if (!state.selectedConceptId && ordered.length) {
+      state.selectedConceptId = ordered[0].id;
+    }
+
+    // STRICT CANONICAL ORDER: Lv.1 -> Lv.2 -> Lv.3 -> Lv.4 -> Lv.5
+    const htmlParts = [];
+    for (const lv of CANONICAL_LEVELS) {
+      const items = filtered.filter((c) => c.level === lv);
+      if (!items.length) continue;
+      const doneInLv = items.filter((c) => learned.has(c.id)).length;
+      const collapsed = state.collapsedLevels.has(lv) && !q;
+      htmlParts.push(`
+        <div class="lv-group">
+          <button class="lv-toggle" type="button" data-toggle-lv="${esc(lv)}">
+            <span>${esc(lv)}</span>
+            <span>${doneInLv}/${items.length} ${collapsed ? "▸" : "▾"}</span>
+          </button>
+          <div class="lv-items"${collapsed ? " hidden" : ""}>
+            ${items
+              .map((c) => {
+                const active = c.id === state.selectedConceptId ? " active" : "";
+                const done = learned.has(c.id);
+                return `
+                  <button class="curr-item${active}" type="button" data-select-concept="${esc(c.id)}">
+                    <span>${esc(c.term.split(" (")[0])}</span>
+                    <span class="curr-check${done ? " done" : ""}">${done ? "✓" : "○"}</span>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+      `);
+    }
+
+    els.curriculumAccordion.innerHTML = htmlParts.length
+      ? htmlParts.join("")
+      : `<div class="empty-msg">해당 조건의 개념이 없습니다.</div>`;
+
+    const c = getConcept(state.selectedConceptId) || ordered[0];
+    if (!c) {
+      els.studySheet.innerHTML = `<div class="empty-msg">등록된 기본기 개념이 없습니다.</div>`;
+      return;
+    }
+
+    const done = learned.has(c.id);
+    const idx = ordered.findIndex((x) => x.id === c.id);
+    const prevC = idx > 0 ? ordered[idx - 1] : null;
+    const nextC = idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1] : null;
+
+    const compareRows = (c.compare || [])
+      .map(
+        (row) => `
+        <tr>
+          <td>${esc(row[0])}</td>
+          <td>${esc(row[1])}</td>
+          <td>${esc(row[2])}</td>
+        </tr>`
+      )
+      .join("");
+
+    const pitfallsHtml = (c.pitfalls || [])
+      .map(
+        (p, i) => `
+        <div class="pitfall-card">
+          <strong>주의점 0${i + 1}</strong>
+          ${esc(p)}
+        </div>`
+      )
+      .join("");
+
+    const relatedHtml = (c.related || [])
+      .map(getConcept)
+      .filter(Boolean)
+      .map((rc) => `<button class="rel-chip" type="button" data-select-concept="${esc(rc.id)}">${esc(rc.term.split(" (")[0])} →</button>`)
+      .join("");
+
+    const historyItems =
+      (c.news_history || []).length
+        ? c.news_history
+        : (c.seen_dates || []).map((d) => ({ date: d, text: `${d} 데일리 브리핑에서 등장` }));
+
+    const historyHtml = historyItems
+      .map(
+        (h) => `
+        <button class="history-btn" type="button" data-jump-date="${esc(h.date)}">
+          <strong>${esc(h.date)}</strong>${esc(h.text)}
+        </button>`
+      )
+      .join("");
+
+    els.studySheet.innerHTML = `
+      <div class="sheet-header">
+        <div>
+          <span class="kicker">${esc(c.level)}</span>
+          <h2>${esc(c.term)}</h2>
+          <p class="sheet-sub">${esc(c.subtitle || c.analogy)}</p>
+        </div>
+        <div class="sheet-actions">
+          <button id="shareConceptBtn" class="btn-subtle" type="button">개념 링크 복사</button>
+          <button class="${done ? "btn-accent" : "btn-dark"}" type="button" data-toggle-learn="${esc(c.id)}">
+            ${done ? "✓ 학습 완료됨" : "학습 완료 체크"}
+          </button>
+        </div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sec-label">01 · 한눈에 보는 작동 원리</div>
+        <div class="big-svg-frame">${c.big_svg || c.mini_svg || c.svg || ""}</div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sec-label">02 · 직관 비유 &amp; 핵심 원리</div>
+        <div class="analogy-callout">핵심 비유: ${esc(c.analogy)}</div>
+        <p class="def-text">${esc(c.definition || c.analogy)}</p>
+      </div>
+
+      ${
+        compareRows
+          ? `
+      <div class="sheet-section">
+        <div class="sec-label">03 · 기존 방식 vs 새 방식 비교</div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>기존 방식 (Before)</th>
+              <th>새 방식 (After)</th>
+            </tr>
+          </thead>
+          <tbody>${compareRows}</tbody>
+        </table>
+      </div>`
+          : ""
+      }
+
+      ${
+        pitfallsHtml
+          ? `
+      <div class="sheet-section">
+        <div class="sec-label">04 · 실무·뉴스 해석 시 꼭 알아야 할 함정</div>
+        <div class="pitfalls-grid">${pitfallsHtml}</div>
+      </div>`
+          : ""
+      }
+
+      ${
+        c.self_check && c.self_check.q
+          ? `
+      <div class="sheet-section">
+        <div class="sec-label">05 · 스스로 이해 확인 (1문항)</div>
+        <div class="self-check-box">
+          <div class="self-check-q">Q. ${esc(c.self_check.q)}</div>
+          <details>
+            <summary>핵심 해설 펼쳐보기</summary>
+            <p class="self-check-a">${esc(c.self_check.a)}</p>
+          </details>
+        </div>
+      </div>`
+          : ""
+      }
+
+      <div class="sheet-bottom-split">
+        <div>
+          <div class="sec-label">연관 개념 꼬리물기</div>
+          <div class="related-chips">${relatedHtml || '<span class="muted-meta">없음</span>'}</div>
+        </div>
+        <div>
+          <div class="sec-label">실제 브리핑 등장 기록</div>
+          <div class="history-list">${historyHtml || '<span class="muted-meta">기록 없음</span>'}</div>
+        </div>
+      </div>
+
+      <div class="seq-nav">
+        ${prevC ? `<button class="btn-subtle" type="button" data-select-concept="${esc(prevC.id)}">← 이전: ${esc(prevC.term.split(" (")[0])}</button>` : `<span></span>`}
+        ${nextC ? `<button class="btn-dark" type="button" data-select-concept="${esc(nextC.id)}">다음 공부: ${esc(nextC.term.split(" (")[0])} →</button>` : `<span></span>`}
+      </div>
+    `;
+  }
+
+  /* ==================== PROFILE MODAL ($0 METHOD 1) ==================== */
+  function renderProfileModal() {
+    els.profileChips.innerHTML = Object.keys(state.profiles)
+      .map((name) => {
+        const active = name === state.activeProfile ? " active" : "";
+        const cnt = (state.profiles[name] || []).length;
+        return `<button class="profile-chip${active}" type="button" data-switch-profile="${esc(name)}">${esc(name)} (${cnt})</button>`;
+      })
+      .join("");
+
+    const payload = { u: state.activeProfile, d: state.profiles[state.activeProfile] || [] };
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    els.syncLinkInput.value = `${location.origin}${location.pathname}#sync=${encodeURIComponent(code)}`;
   }
 
   function openLightbox(src) {
@@ -502,6 +732,7 @@
   }
 
   async function loadAll() {
+    const synced = applySyncFromHash();
     const bust = Date.now();
     const [bRes, cRes, wRes] = await Promise.all([
       fetch(`./data/briefings.json?t=${bust}`),
@@ -509,48 +740,81 @@
       fetch(`./data/weekly_insights.json?t=${bust}`).catch(() => null),
     ]);
 
-    if (bRes.ok) {
-      const bData = await bRes.json();
-      state.briefings = bData.briefings || [];
-    }
-    if (cRes && cRes.ok) {
-      const cData = await cRes.json();
-      state.concepts = cData.concepts || [];
-      state.levels = cData.levels || [];
-    }
-    if (wRes && wRes.ok) {
-      const wData = await wRes.json();
-      state.weekly = wData.weeks || [];
+    if (bRes.ok) state.briefings = (await bRes.json()).briefings || [];
+    if (cRes && cRes.ok) state.concepts = (await cRes.json()).concepts || [];
+    if (wRes && wRes.ok) state.weekly = (await wRes.json()).weeks || [];
+
+    const ordered = sortedConcepts();
+    if (ordered.length) state.selectedConceptId = ordered[0].id;
+    if (state.briefings.length) state.selectedDate = state.briefings[0].date;
+
+    // Route initial hash
+    const h = location.hash || "";
+    if (synced || h === "#glossary") {
+      switchTab("glossary", false);
+    } else if (h.startsWith("#concept/")) {
+      const cid = decodeURIComponent(h.slice(9));
+      if (getConcept(cid)) state.selectedConceptId = cid;
+      switchTab("glossary", false);
+    } else if (h === "#radar") {
+      switchTab("radar", false);
+    } else {
+      const rawDate = h.replace(/^#/, "");
+      if (rawDate && state.briefings.some((b) => b.date === rawDate)) {
+        state.selectedDate = rawDate;
+      }
+      switchTab("daily", false);
     }
 
-    const hashDate = location.hash.replace(/^#/, "");
-    if (hashDate && state.briefings.some((b) => b.date === hashDate)) {
-      state.selectedDate = hashDate;
-    } else if (state.briefings.length) {
-      state.selectedDate = state.briefings[0].date;
-    }
-
+    if (state.selectedDate) syncCalendarToDate(state.selectedDate);
     updateProgress();
+    renderMiniCalendar();
     renderDateList();
     renderDailyCenter();
-    renderConceptFilters();
-    renderConceptGrid();
     renderRadar();
+    renderGlossary();
+    renderProfileModal();
   }
 
   function bindEvents() {
     els.mainTabs.addEventListener("click", (e) => {
-      const btn = e.target.closest(".main-tab");
+      const btn = e.target.closest(".nav-tab");
       if (btn) switchTab(btn.dataset.tab);
     });
 
-    els.openAllConceptsBtn.addEventListener("click", () => switchTab("concepts"));
+    els.openGlossaryBtn.addEventListener("click", () => switchTab("glossary"));
+
+    els.calPrev.addEventListener("click", () => {
+      state.calMonth -= 1;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+      renderMiniCalendar();
+      renderDateList();
+    });
+
+    els.calNext.addEventListener("click", () => {
+      state.calMonth += 1;
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+      renderMiniCalendar();
+      renderDateList();
+    });
+
+    els.miniCal.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cal-date]");
+      if (!btn) return;
+      state.selectedDate = btn.dataset.calDate;
+      history.replaceState(null, "", `#${state.selectedDate}`);
+      renderMiniCalendar();
+      renderDateList();
+      renderDailyCenter();
+    });
 
     els.dateList.addEventListener("click", (e) => {
-      const btn = e.target.closest(".date-btn");
+      const btn = e.target.closest(".date-row");
       if (!btn) return;
       state.selectedDate = btn.dataset.date;
+      syncCalendarToDate(state.selectedDate);
       history.replaceState(null, "", `#${state.selectedDate}`);
+      renderMiniCalendar();
       renderDateList();
       renderDailyCenter();
     });
@@ -565,27 +829,20 @@
       renderDateList();
     });
 
-    els.modePng.addEventListener("click", () => {
-      state.viewMode = "png";
-      renderDailyCenter();
-    });
-
-    els.modeHtml.addEventListener("click", () => {
-      state.viewMode = "html";
-      renderDailyCenter();
-    });
+    els.modePng.addEventListener("click", () => { state.viewMode = "png"; renderDailyCenter(); });
+    els.modeHtml.addEventListener("click", () => { state.viewMode = "html"; renderDailyCenter(); });
 
     els.favBtn.addEventListener("click", () => {
       if (!state.selectedDate) return;
       if (state.favorites.has(state.selectedDate)) state.favorites.delete(state.selectedDate);
       else state.favorites.add(state.selectedDate);
-      saveState();
+      saveStorage();
       renderDateList();
       renderDailyCenter();
     });
 
     els.zoomBtn.addEventListener("click", () => {
-      const item = getSelected();
+      const item = getSelectedBriefing();
       if (item?.png) openLightbox(`./${item.png}`);
     });
 
@@ -595,13 +852,11 @@
         await navigator.clipboard.writeText(url);
         els.shareBtn.textContent = "복사됨 ✓";
         setTimeout(() => (els.shareBtn.textContent = "링크 복사"), 1400);
-      } catch {
-        // ignore
-      }
+      } catch { /* ignore */ }
     });
 
     els.copyNotesBtn.addEventListener("click", async () => {
-      const item = getSelected();
+      const item = getSelectedBriefing();
       if (!item) return;
       const text = [item.headline, ...(item.notes || []).map((n) => `• ${n}`), item.sources ? `출처: ${item.sources}` : ""]
         .filter(Boolean)
@@ -609,56 +864,60 @@
       try {
         await navigator.clipboard.writeText(text);
         els.copyNotesBtn.textContent = "복사됨 ✓";
-        setTimeout(() => (els.copyNotesBtn.textContent = "복사"), 1400);
-      } catch {
-        // ignore
-      }
+        setTimeout(() => (els.copyNotesBtn.textContent = "텍스트 복사"), 1400);
+      } catch { /* ignore */ }
     });
 
-    els.levelFilters.addEventListener("click", (e) => {
-      const btn = e.target.closest(".filter-pill");
+    els.periodBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".period-btn");
       if (!btn) return;
-      state.conceptLevel = btn.dataset.level;
-      renderConceptFilters();
-      renderConceptGrid();
-    });
-
-    els.conceptSearch.addEventListener("input", (e) => {
-      state.conceptQuery = e.target.value;
-      renderConceptGrid();
-    });
-
-    els.companyFilters.addEventListener("click", (e) => {
-      const btn = e.target.closest(".filter-pill");
-      if (!btn) return;
-      state.companyFilter = btn.dataset.company;
+      state.radarPeriod = btn.dataset.period;
+      els.periodBar.querySelectorAll(".period-btn").forEach((b) => b.classList.toggle("active", b === btn));
       renderRadar();
     });
 
-    document.body.addEventListener("click", (e) => {
-      const learnBtn = e.target.closest("[data-toggle-learned]");
-      if (learnBtn) {
-        const id = learnBtn.dataset.toggleLearned;
-        if (state.learned.has(id)) state.learned.delete(id);
-        else state.learned.add(id);
-        saveState();
-        updateProgress();
-        renderDailyCenter();
-        renderConceptGrid();
-        return;
-      }
+    els.weekSelect.addEventListener("change", (e) => {
+      state.selectedWeekIdx = Number(e.target.value) || 0;
+      renderRadar();
+    });
 
-      const jump = e.target.closest("[data-jump-date]");
-      if (jump) {
-        const d = jump.dataset.jumpDate;
-        if (state.briefings.some((b) => b.date === d)) {
-          state.selectedDate = d;
-          history.replaceState(null, "", `#${d}`);
-          switchTab("daily");
-          renderDateList();
-          renderDailyCenter();
-        }
-      }
+    els.glossSearch.addEventListener("input", (e) => {
+      state.glossQuery = e.target.value;
+      renderGlossary();
+    });
+
+    document.querySelectorAll(".gf-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.glossFilter = btn.dataset.gfilter;
+        document.querySelectorAll(".gf-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderGlossary();
+      });
+    });
+
+    els.profileBtn.addEventListener("click", () => {
+      renderProfileModal();
+      els.profileModal.hidden = false;
+    });
+
+    els.addProfileBtn.addEventListener("click", () => {
+      const name = els.newProfileInput.value.trim().slice(0, 16);
+      if (!name) return;
+      if (!state.profiles[name]) state.profiles[name] = [];
+      state.activeProfile = name;
+      els.newProfileInput.value = "";
+      saveStorage();
+      updateProgress();
+      renderDailyCenter();
+      renderGlossary();
+      renderProfileModal();
+    });
+
+    els.copySyncBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(els.syncLinkInput.value);
+        els.copySyncBtn.textContent = "복사됨 ✓";
+        setTimeout(() => (els.copySyncBtn.textContent = "링크 복사"), 1400);
+      } catch { /* ignore */ }
     });
 
     els.promptBtn.addEventListener("click", async () => {
@@ -671,21 +930,92 @@
       }
     });
 
-    document.querySelectorAll("[data-close]").forEach((el) => {
-      el.addEventListener("click", () => closeModal(el.getAttribute("data-close")));
+    document.body.addEventListener("click", async (e) => {
+      const openC = e.target.closest("[data-open-concept]");
+      if (openC) {
+        state.selectedConceptId = openC.dataset.openConcept;
+        state.collapsedLevels.delete(getConcept(state.selectedConceptId)?.level || "");
+        switchTab("glossary");
+        renderGlossary();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      const selC = e.target.closest("[data-select-concept]");
+      if (selC) {
+        state.selectedConceptId = selC.dataset.selectConcept;
+        history.replaceState(null, "", `#concept/${state.selectedConceptId}`);
+        renderGlossary();
+        els.studySheet.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      const tglLv = e.target.closest("[data-toggle-lv]");
+      if (tglLv) {
+        const lv = tglLv.dataset.toggleLv;
+        if (state.collapsedLevels.has(lv)) state.collapsedLevels.delete(lv);
+        else state.collapsedLevels.add(lv);
+        renderGlossary();
+        return;
+      }
+
+      const tglLearn = e.target.closest("[data-toggle-learn]");
+      if (tglLearn) {
+        toggleLearned(tglLearn.dataset.toggleLearn);
+        return;
+      }
+
+      const shareC = e.target.closest("#shareConceptBtn");
+      if (shareC) {
+        const url = `${location.origin}${location.pathname}#concept/${state.selectedConceptId || ""}`;
+        try {
+          await navigator.clipboard.writeText(url);
+          shareC.textContent = "링크 복사됨 ✓";
+          setTimeout(() => (shareC.textContent = "개념 링크 복사"), 1400);
+        } catch { /* ignore */ }
+        return;
+      }
+
+      const jumpD = e.target.closest("[data-jump-date]");
+      if (jumpD) {
+        const d = jumpD.dataset.jumpDate;
+        if (state.briefings.some((b) => b.date === d)) {
+          state.selectedDate = d;
+          syncCalendarToDate(d);
+          switchTab("daily");
+          renderMiniCalendar();
+          renderDateList();
+          renderDailyCenter();
+        }
+        return;
+      }
+
+      const swProf = e.target.closest("[data-switch-profile]");
+      if (swProf) {
+        state.activeProfile = swProf.dataset.switchProfile;
+        saveStorage();
+        updateProgress();
+        renderDailyCenter();
+        renderGlossary();
+        renderProfileModal();
+        return;
+      }
+
+      const closer = e.target.closest("[data-close]");
+      if (closer) closeModal(closer.getAttribute("data-close"));
     });
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeModal("lightbox");
         closeModal("promptModal");
+        closeModal("profileModal");
       }
     });
 
     window.addEventListener("resize", scaleHtmlFrame);
   }
 
-  initTheme();
   bindEvents();
   loadAll();
 })();
