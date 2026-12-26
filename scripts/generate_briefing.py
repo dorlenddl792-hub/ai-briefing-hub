@@ -23,6 +23,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from render_png import BRIEFINGS_DIR, DATA_DIR, KST, ROOT_DIR, rebuild_index, render_html_to_png, render_missing_pngs
 
@@ -172,6 +173,54 @@ def get_recent_titles(days: int = 5) -> list[str]:
         return titles
     except Exception:
         return []
+
+
+def is_article_permalink(url: str) -> bool:
+    """Return True only for concrete article/paper/post URLs (not root/section homepages)."""
+    if not url:
+        return False
+    p = urlparse(url.strip())
+    if p.scheme not in ("http", "https") or not p.netloc:
+        return False
+    path = p.path.strip("/")
+    if not path:
+        return False
+    shallow_sections = {
+        "tech", "news", "blog", "research", "articles", "ai",
+        "discover/blog", "data-studies", "en-us/security/blog", "list/cs.ai/recent",
+    }
+    if path.lower() in shallow_sections:
+        return False
+    # Accept if query identifies an item (e.g. HN ?id=...) or path has slug depth / length
+    if p.query and "id=" in p.query:
+        return True
+    segments = [seg for seg in path.split("/") if seg]
+    return len(segments) >= 2 or len(path) >= 12
+
+
+def match_candidate_permalink(
+    article: dict[str, Any],
+    card_title: str,
+    candidates: list[dict[str, str]],
+) -> str:
+    """Fallback matcher: pick the highest-overlap direct article URL from fetched feed candidates."""
+    query_text = f"{card_title} {article.get('source', '')} {article.get('evidence', '')}".lower()
+    tokens = set(re.findall(r"[a-z0-9]{3,}", query_text))
+    if not tokens:
+        return ""
+    best_url = ""
+    best_score = 0
+    for c in candidates:
+        u = (c.get("url") or "").strip()
+        if not is_article_permalink(u):
+            continue
+        hay = f"{c.get('source', '')} {c.get('title', '')} {c.get('summary', '')} {u}".lower()
+        cand_tokens = set(re.findall(r"[a-z0-9]{3,}", hay))
+        score = len(tokens & cand_tokens)
+        if score > best_score:
+            best_score = score
+            best_url = u
+    return best_url if best_score >= 2 else ""
 
 
 def extract_json_object(text: str) -> dict[str, Any]:
@@ -489,17 +538,25 @@ def generate_today_briefing(force: bool = False, test_preview: bool = False) -> 
                 {"concept_id": cid, "card_no": card_no_map.get(cid, (i % 4) + 1)}
                 for i, cid in enumerate(linked_ids[:3])
             ]
-            valid_candidate_urls = {c["url"].strip() for c in candidates if c.get("url")}
+            valid_candidate_urls = {c["url"].strip() for c in candidates if is_article_permalink(c.get("url", ""))}
+            raw_titles = [html_lib.unescape(t) for t in payload.get("titles", [])]
             raw_articles = payload.get("articles", []) if isinstance(payload.get("articles"), list) else []
             clean_articles = []
             for i, a in enumerate(raw_articles[:4]):
                 if not isinstance(a, dict):
                     continue
+                cno = int(a.get("card_no", i + 1))
                 u = str(a.get("url") or "").strip()
-                is_direct = u in valid_candidate_urls
+                is_direct = u in valid_candidate_urls and is_article_permalink(u)
+                if not is_direct:
+                    card_title = raw_titles[cno - 1] if 0 <= cno - 1 < len(raw_titles) else ""
+                    matched = match_candidate_permalink(a, card_title, candidates)
+                    if matched:
+                        u = matched
+                        is_direct = True
                 clean_articles.append(
                     {
-                        "card_no": int(a.get("card_no", i + 1)),
+                        "card_no": cno,
                         "source": html_lib.unescape(str(a.get("source") or "")),
                         "url": u if is_direct else "",
                         "is_direct_url": is_direct,
@@ -519,7 +576,7 @@ def generate_today_briefing(force: bool = False, test_preview: bool = False) -> 
                 "articles": clean_articles,
                 "themes": clean_themes[:4],
                 "players": payload.get("players", []) if isinstance(payload.get("players"), list) else [],
-                "titles": [html_lib.unescape(t) for t in payload.get("titles", [])],
+                "titles": raw_titles,
                 "notes": [html_lib.unescape(n) for n in payload.get("notes", [])],
                 "sources": html_lib.unescape(payload.get("sources", "")),
             }

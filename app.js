@@ -33,11 +33,13 @@
     onlyFav: false,
     radarPeriod: "7",
     selectedWeekIdx: 0,
-    glossaryView: "browse", // "browse" (spread-out cards) | "detail" (deep-dive sheet)
+    glossaryView: "browse", // "browse" (spread-out cards) | "detail" (2-col map + study sheet)
     selectedConceptId: null,
     glossLevelFilter: "all",
     glossFilter: "all",
     glossQuery: "",
+    detailMapQuery: "",
+    pendingHighlightCard: null,
     favorites: new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")),
     profiles: JSON.parse(localStorage.getItem(PROFILES_KEY) || '{"기본":[]}'),
     activeProfile: localStorage.getItem(ACTIVE_PROFILE_KEY) || "기본",
@@ -80,8 +82,10 @@
     artEvidence: document.getElementById("artEvidence"),
     artSourceName: document.getElementById("artSourceName"),
     artUrlPreview: document.getElementById("artUrlPreview"),
-    artSearchUrl: document.getElementById("artSearchUrl"),
-    artSourceUrl: document.getElementById("artSourceUrl"),
+    artPrimaryUrl: document.getElementById("artPrimaryUrl"),
+    artSecondaryUrl: document.getElementById("artSecondaryUrl"),
+    artStoryWrap: document.getElementById("artStoryWrap"),
+    artStoryList: document.getElementById("artStoryList"),
     artRelatedWrap: document.getElementById("artRelatedWrap"),
     artRelatedBtns: document.getElementById("artRelatedBtns"),
     notesBox: document.getElementById("notesBox"),
@@ -104,6 +108,11 @@
     glossaryBrowse: document.getElementById("glossaryBrowse"),
     glossaryDetailWrap: document.getElementById("glossaryDetailWrap"),
     backToGalleryBtn: document.getElementById("backToGalleryBtn"),
+    detailMapRail: document.getElementById("detailMapRail"),
+    detailMapProgress: document.getElementById("detailMapProgress"),
+    detailMapSearch: document.getElementById("detailMapSearch"),
+    detailMapList: document.getElementById("detailMapList"),
+    mobMapToggle: document.getElementById("mobMapToggle"),
     levelPills: document.getElementById("levelPills"),
     glossarySections: document.getElementById("glossarySections"),
     studySheet: document.getElementById("studySheet"),
@@ -201,6 +210,7 @@
     els.profileName.textContent = state.activeProfile;
     els.sideProgress.textContent = `${done} / ${total}`;
     els.sideProgressBar.style.width = `${pct}%`;
+    if (els.detailMapProgress) els.detailMapProgress.textContent = `${done} / ${total}`;
   }
 
   function sortedConcepts() {
@@ -325,6 +335,92 @@
     frame.style.transform = `scale(${scale})`;
   }
 
+  const STORY_KEYWORDS = [
+    ["anthropic", "앤스로픽", "claude", "클로드", "opus", "sonnet"],
+    ["google", "구글", "deepmind", "딥마인드", "gemini", "제미나이"],
+    ["openai", "오픈ai", "chatgpt", "챗gpt", "gpt"],
+    ["샌드박스", "sandbox", "daytona", "sysbox", "격리", "샤오다"],
+    ["보안", "해킹", "감시", "스캐너", "취약점", "프롬프트 주입", "metr"],
+    ["flash", "초저가", "경량", "moe", "단가", "토큰", "kimi", "hy4.1", "미스트랄"],
+    ["에이전트", "하네스", "루프", "멀티에이전트", "rsibench", "자가"],
+    ["벤치마크", "평가", "회계", "과적합", "dualentry", "terminal-bench"],
+    ["휴머노이드", "로봇", "피규어", "칩", "수출", "바이트댄스", "바이두"],
+  ];
+
+  function extractStoryGroups(text) {
+    const lower = (text || "").toLowerCase();
+    const matched = new Set();
+    STORY_KEYWORDS.forEach((group, idx) => {
+      if (group.some((kw) => lower.includes(kw))) matched.add(idx);
+    });
+    return matched;
+  }
+
+  function findRelatedStoryline(item, cardNo) {
+    const idx = cardNo - 1;
+    const curTitle = (item.titles && item.titles[idx]) || "";
+    const curArt = (item.articles || []).find((a) => Number(a.card_no) === cardNo) || {};
+    const curGroups = extractStoryGroups(`${curTitle} ${curArt.source || ""} ${curArt.evidence || ""}`);
+    const curConcepts = new Set(
+      (item.concept_links || []).filter((lk) => Number(lk.card_no) === cardNo).map((lk) => lk.concept_id)
+    );
+    const curTheme = (item.themes && item.themes[idx]) || "";
+
+    const candidates = [];
+    for (const other of state.briefings) {
+      if (other.date === item.date) continue;
+      (other.titles || []).forEach((otitle, oidx) => {
+        const oCardNo = oidx + 1;
+        const oArt = (other.articles || []).find((a) => Number(a.card_no) === oCardNo) || {};
+        const oGroups = extractStoryGroups(`${otitle} ${oArt.source || ""} ${oArt.evidence || ""}`);
+        const oConcepts = new Set(
+          (other.concept_links || []).filter((lk) => Number(lk.card_no) === oCardNo).map((lk) => lk.concept_id)
+        );
+        const oTheme = (other.themes && other.themes[oidx]) || "";
+
+        let score = 0;
+        let reason = "";
+        for (const g of curGroups) {
+          if (oGroups.has(g)) {
+            score += g <= 2 ? 3 : 2;
+            if (!reason) reason = g <= 2 ? "동일 기업" : "동일 이슈";
+          }
+        }
+        for (const cid of curConcepts) {
+          if (oConcepts.has(cid)) {
+            score += 2;
+            if (!reason) reason = "연계 기술";
+          }
+        }
+        if (curTheme && oTheme && curTheme === oTheme) {
+          score += 1;
+          if (!reason) reason = curTheme;
+        }
+        if (score >= 3) {
+          candidates.push({
+            date: other.date,
+            cardNo: oCardNo,
+            title: otitle.replace(/^\d+\.\s*/, ""),
+            reason: reason || "연관 흐름",
+            score,
+          });
+        }
+      });
+    }
+
+    candidates.sort((a, b) => b.score - a.score || b.date.localeCompare(a.date));
+    // Keep at most 1 best card per other date, top 3 total
+    const picked = [];
+    const usedDates = new Set();
+    for (const c of candidates) {
+      if (usedDates.has(c.date)) continue;
+      usedDates.add(c.date);
+      picked.push(c);
+      if (picked.length >= 3) break;
+    }
+    return picked;
+  }
+
   function openArticleModal(item, cardNo) {
     const idx = cardNo - 1;
     const title = (item.titles && item.titles[idx]) || `브리핑 ${cardNo}번`;
@@ -338,29 +434,40 @@
       "세부 근거 데이터가 등록되지 않았습니다.";
     els.artSourceName.textContent = art.source || item.sources || "공식 출처";
 
-    const cleanQuery = `${art.source || ""} ${title.replace(/^\d+\.\s*/, "")}`.trim();
-    const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(cleanQuery)}`;
-
-    if (art.is_direct_url && art.url) {
-      els.artUrlPreview.textContent = `검증된 직링크: ${art.url}`;
-      els.artSearchUrl.href = art.url;
-      els.artSearchUrl.textContent = "원문 기사 바로 열기 ↗";
-      els.artSourceUrl.href = googleUrl;
-      els.artSourceUrl.textContent = "구글 추가 검색 ↗";
-      els.artSourceUrl.hidden = false;
+    if (art.url) {
+      els.artUrlPreview.textContent = art.url;
+      els.artPrimaryUrl.href = art.url;
+      els.artPrimaryUrl.textContent = "원문 기사 바로 열기 ↗";
+      els.artPrimaryUrl.hidden = false;
     } else {
-      els.artUrlPreview.textContent = art.url
-        ? `※ 과거 제미나이 채팅 이관본은 개별 기사 URL이 없어 관련 기사 검색을 기본 연결합니다 (출처 도메인: ${art.url})`
-        : "※ 관련 기사 검색으로 정확한 원문 발표·보도를 바로 찾습니다";
-      els.artSearchUrl.href = googleUrl;
-      els.artSearchUrl.textContent = "관련 기사 정확 검색 ↗";
-      if (art.url) {
-        els.artSourceUrl.href = art.url;
-        els.artSourceUrl.textContent = "출처 홈페이지 ↗";
-        els.artSourceUrl.hidden = false;
-      } else {
-        els.artSourceUrl.hidden = true;
-      }
+      els.artUrlPreview.textContent = "개별 기사 직링크가 등록되지 않은 항목입니다.";
+      els.artPrimaryUrl.hidden = true;
+    }
+
+    if (art.secondary_url) {
+      els.artSecondaryUrl.href = art.secondary_url;
+      els.artSecondaryUrl.textContent = `${art.secondary_source || "보조 출처"} ↗`;
+      els.artSecondaryUrl.hidden = false;
+    } else {
+      els.artSecondaryUrl.hidden = true;
+    }
+
+    // Automatic cross-date storyline continuity ($0)
+    const stories = findRelatedStoryline(item, cardNo);
+    if (stories.length && els.artStoryWrap && els.artStoryList) {
+      els.artStoryWrap.hidden = false;
+      els.artStoryList.innerHTML = stories
+        .map(
+          (st) => `
+          <button class="story-btn" type="button" data-jump-date="${esc(st.date)}" data-jump-card="${st.cardNo}">
+            <span class="story-date">${esc(st.date.slice(5).replace("-", "."))}</span>
+            <span class="story-title">${esc(st.title)}</span>
+            <span class="story-tag">${esc(st.reason)} ↗</span>
+          </button>`
+        )
+        .join("");
+    } else if (els.artStoryWrap) {
+      els.artStoryWrap.hidden = true;
     }
 
     const linked = (item.concept_links || [])
@@ -450,6 +557,11 @@
       frame.dataset.nativeW = String(nativeW);
       frame.dataset.nativeH = String(nativeH);
       scaleHtmlFrame();
+      if (state.pendingHighlightCard) {
+        const cno = state.pendingHighlightCard;
+        state.pendingHighlightCard = null;
+        highlightCardInIframe(cno);
+      }
     } catch {
       // ignore if cross-origin
     }
@@ -793,6 +905,57 @@
 
     const c = getConcept(state.selectedConceptId) || ordered[0];
     if (!c) return;
+
+    // 3) Render Sticky Left Category Map (Lv.1 -> Lv.5) with Simultaneous Related-Concept Highlights!
+    if (els.detailMapList) {
+      const mq = (state.detailMapQuery || "").trim().toLowerCase();
+      const relatedIds = new Set(c.related || []);
+      ordered.forEach((other) => {
+        if ((other.related || []).includes(c.id)) relatedIds.add(other.id);
+      });
+      relatedIds.delete(c.id);
+
+      const mapHtml = [];
+      for (const lv of CANONICAL_LEVELS) {
+        const items = ordered.filter((x) => {
+          if (x.level !== lv) return false;
+          if (!mq) return true;
+          return [x.term, x.subtitle, x.analogy, x.level].join(" ").toLowerCase().includes(mq);
+        });
+        if (!items.length) continue;
+        const doneInLv = items.filter((x) => learned.has(x.id)).length;
+        mapHtml.push(`
+          <div class="dmap-group">
+            <div class="dmap-group-head">
+              <strong>${esc(lv)}</strong>
+              <span>${doneInLv}/${items.length}</span>
+            </div>
+            <div class="dmap-items">
+              ${items
+                .map((x) => {
+                  const isAct = x.id === c.id;
+                  const isRel = !isAct && relatedIds.has(x.id);
+                  const xDone = learned.has(x.id);
+                  const shortName = x.term.split(" (")[0];
+                  return `
+                    <button class="dmap-item${isAct ? " active" : ""}${isRel ? " is-related" : ""}" type="button" data-select-concept="${esc(x.id)}" title="${esc(x.term)}">
+                      <span class="dmap-item-left">
+                        <span class="dmap-title">${esc(shortName)}</span>
+                        ${isRel ? `<span class="dmap-rel-pill">연관</span>` : ""}
+                      </span>
+                      <span class="dmap-check${xDone ? " done" : ""}">${xDone ? "✓" : "○"}</span>
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+          </div>
+        `);
+      }
+      els.detailMapList.innerHTML = mapHtml.length
+        ? mapHtml.join("")
+        : `<div class="empty-msg">일치하는 개념이 없습니다.</div>`;
+    }
 
     const done = learned.has(c.id);
     const idx = ordered.findIndex((x) => x.id === c.id);
@@ -1164,6 +1327,16 @@
       renderGlossary();
     });
 
+    els.detailMapSearch?.addEventListener("input", (e) => {
+      state.detailMapQuery = e.target.value;
+      renderGlossary();
+    });
+
+    els.mobMapToggle?.addEventListener("click", () => {
+      const opened = els.detailMapRail?.classList.toggle("mob-open");
+      if (els.mobMapToggle) els.mobMapToggle.textContent = opened ? "맵 접기 ▴" : "맵 펼치기 ▾";
+    });
+
     document.querySelectorAll(".gf-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.glossFilter = btn.dataset.gfilter;
@@ -1230,6 +1403,8 @@
       if (selC) {
         state.selectedConceptId = selC.dataset.selectConcept;
         state.glossaryView = "detail";
+        els.detailMapRail?.classList.remove("mob-open");
+        if (els.mobMapToggle) els.mobMapToggle.textContent = "맵 펼치기 ▾";
         history.replaceState(null, "", `#concept/${state.selectedConceptId}`);
         renderGlossary();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1263,8 +1438,11 @@
       const jumpD = e.target.closest("[data-jump-date]");
       if (jumpD) {
         const d = jumpD.dataset.jumpDate;
+        const cardNo = Number(jumpD.dataset.jumpCard || 0);
         if (state.briefings.some((b) => b.date === d)) {
+          closeModal("articleModal");
           state.selectedDate = d;
+          state.pendingHighlightCard = cardNo || null;
           syncCalendarToDate(d);
           switchTab("daily");
           renderMiniCalendar();

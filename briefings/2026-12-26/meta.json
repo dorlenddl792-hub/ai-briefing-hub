@@ -67,27 +67,35 @@
   "articles": [
     {
       "card_no": 1,
-      "source": "OneLittleWeb AI Traffic Report",
-      "url": "https://onelittleweb.com/data-studies/",
-      "evidence": "OneLittleWeb 웹 트래픽 집계(12/4 수집 기준). 웹사이트 방문량만 포함하며 API 호출과 모바일 앱 사용량은 제외된 수치입니다. 전체 AI 방문 1,442억 회(+30.4%) 중 빅3가 증가분 336억의 86%(289억)를 흡수했습니다."
+      "source": "Android Authority (OneLittleWeb 집계)",
+      "url": "https://www.androidauthority.com/chatgpt-gemini-claude-web-traffic-share-3749805/",
+      "evidence": "OneLittleWeb 웹 트래픽 집계(12/4 수집 기준). 웹사이트 방문량만 포함하며 API 호출과 모바일 앱 사용량은 제외된 수치입니다. 전체 AI 방문 1,442억 회(+30.4%) 중 빅3가 증가분 336억의 86%(289억)를 흡수했습니다.",
+      "is_direct_url": true,
+      "secondary_source": "NDTV Profit 요약 보도",
+      "secondary_url": "https://www.ndtvprofit.com/technology/claudes-web-traffic-jumps-508-gemini-grows-353-as-chatgpt-loses-market-share-study-12509363"
     },
     {
       "card_no": 2,
-      "source": "RSIBench (UBC · CMU · Waterloo · Google)",
-      "url": "https://arxiv.org/list/cs.AI/recent",
-      "evidence": "저자 보고 기준 5라운드·100과제 실험(Pi 프레임워크 18개 모듈 자가 수정). 최첨단 모델 7종 평균 미공개 평가 +3.75%p(실행 모듈 +8.14%p vs 프롬프트 +1.87%p). 30라운드 확장 시 4라운드 이후 정체(26라운드 채택 0건) 및 GPT-5.5 미공개 평가 -8.33%p 과적합 관측."
+      "source": "arXiv:2612.41450 (RSIBench 논문 원문)",
+      "url": "https://arxiv.org/abs/2612.41450",
+      "evidence": "저자 보고 기준 5라운드·100과제 실험(Pi 프레임워크 18개 모듈 자가 수정). 최첨단 모델 7종 평균 미공개 평가 +3.75%p(실행 모듈 +8.14%p vs 프롬프트 +1.87%p). 30라운드 확장 시 4라운드 이후 정체(26라운드 채택 0건) 및 GPT-5.5 미공개 평가 -8.33%p 과적합 관측.",
+      "is_direct_url": true,
+      "secondary_source": "arXiv HTML 전문",
+      "secondary_url": "https://arxiv.org/html/2612.41450"
     },
     {
       "card_no": 3,
-      "source": "Baidu AI Cloud (Xiaoda / Dazi)",
-      "url": "https://cloud.baidu.com/",
-      "evidence": "바이두 사측 자체 발표치(절대 호출량·매출 규모 미공개). Dazi 7,000+ 기업(70개 산업) 도입, 최근 1년간 Qianfan 모델 호출 30배 vs 에이전트 실행용 클라우드 샌드박스 130배+ 증가."
+      "source": "TechNode (Baidu Xiaoda · Dazi 보도)",
+      "url": "https://technode.com/2026/12/25/baidu-unveils-proactive-ai-assistant-as-its-enterprise-agent-platform-reaches-7000-companies/",
+      "evidence": "바이두 사측 자체 발표치(절대 호출량·매출 규모 미공개). Dazi 7,000+ 기업(70개 산업) 도입, 최근 1년간 Qianfan 모델 호출 30배 vs 에이전트 실행용 클라우드 샌드박스 130배+ 증가.",
+      "is_direct_url": true
     },
     {
       "card_no": 4,
-      "source": "The Information / SCMP",
-      "url": "https://www.scmp.com/tech",
-      "evidence": "외신·현지 매체 보도 기준(바이트댄스 사측 공식 확인 전). 모델 연매출 500억 위안($7.5B+) 및 Seedance 2.6 영상 글로벌 2위 성과와 별개로, 최근 1년간 Seed 핵심 인력 약 70명 이탈 및 Seed 2.2 Turbo 웹개발 28위 부진 보도."
+      "source": "South China Morning Post (SCMP)",
+      "url": "https://www.scmp.com/tech/big-tech/article/3379354/bytedances-former-ai-chief-wu-yonghui-has-left-company-now-us-source",
+      "evidence": "외신·현지 매체 보도 기준(바이트댄스 사측 공식 확인 전). 모델 연매출 500억 위안($7.5B+) 및 Seedance 2.6 영상 글로벌 2위 성과와 별개로, 최근 1년간 Seed 핵심 인력 약 70명 이탈 및 Seed 2.2 Turbo 웹개발 28위 부진 보도.",
+      "is_direct_url": true
     }
   ]
 }

@@ -60,27 +60,33 @@
   "articles": [
     {
       "card_no": 1,
-      "source": "Anthropic — Claude Opus & Sonnet 5.6",
-      "url": "https://www.anthropic.com/news",
-      "evidence": "가격 동결 및 Claude 3D Builds 추가. Terminal-Bench 4.1에서 Opus 5.6은 69.2%→73% 상승했으나 Sonnet 5.6은 68.8%→67.9% 소폭 하락. 3D Builds는 일반 대화 대비 플랜 사용량 소모가 크며 12/21~1/3 유료 플랜 한도 최대 2배 확대."
+      "source": "Anthropic 공식 발표 (Claude Opus 5.6 & Sonnet 5.6)",
+      "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "evidence": "가격 동결 및 Claude 3D Builds 추가. Terminal-Bench 4.1에서 Opus 5.6은 69.2%→73% 상승했으나 Sonnet 5.6은 68.8%→67.9% 소폭 하락. 3D Builds는 일반 대화 대비 플랜 사용량 소모가 크며 12/21~1/3 유료 플랜 한도 최대 2배 확대.",
+      "is_direct_url": true
     },
     {
       "card_no": 2,
-      "source": "OpenAI — Voyager & GPT-Ada",
-      "url": "https://openai.com/news/",
-      "evidence": "올해 OpenAI의 51번째 공개 모델. 칩 설계·로보틱스·신약 연구 등 고위험·고난도 과학 영역 특성상 보안·안전성 리스크를 고려해 일부 검증된 기업·연구 파트너에게만 제한 제공."
+      "source": "Tom's Hardware (OpenAI Voyager & GPT-Ada 보도)",
+      "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/openai-voyager-debuts-for-ai-assisted-chip-design-and-the-next-generation-of-game-development-amd-and-epic-games-among-first-customers-using-new-gpt-ada-model",
+      "evidence": "올해 OpenAI의 51번째 공개 모델. 칩 설계·로보틱스·신약 연구 등 고위험·고난도 과학 영역 특성상 보안·안전성 리스크를 고려해 일부 검증된 기업·연구 파트너에게만 제한 제공.",
+      "is_direct_url": true,
+      "secondary_source": "OpenAI Community 공식 공지",
+      "secondary_url": "https://community.openai.com/t/introducing-openai-voyager-and-gpt-ada/1444596"
     },
     {
       "card_no": 3,
-      "source": "Anthropic Multi-Agent Research",
-      "url": "https://www.anthropic.com/research",
-      "evidence": "앤스로픽 자체 연구 기준. 다수 에이전트 팀에 가상 과금 인센티브를 부여해도 비효율이 해소되지 않았으며, 문맥 분산과 하위 오류 전파로 인해 단순 에이전트 증원이 오히려 성능을 떨어뜨리는 한계 규명."
+      "source": "Anthropic Research (Multi-Agent Governance)",
+      "url": "https://www.anthropic.com/research/multi-agent-governance",
+      "evidence": "앤스로픽 자체 연구 기준. 다수 에이전트 팀에 가상 과금 인센티브를 부여해도 비효율이 해소되지 않았으며, 문맥 분산과 하위 오류 전파로 인해 단순 에이전트 증원이 오히려 성능을 떨어뜨리는 한계 규명.",
+      "is_direct_url": true
     },
     {
       "card_no": 4,
-      "source": "Anthropic Open Source — Rattle",
-      "url": "https://github.com/anthropics",
-      "evidence": "앤스로픽 오픈소스 발표 기준. AI 생성 코드를 기계어 단계까지 수학적으로 형식 검증하는 언어 공개. 100ms 증분 빌드는 목표치이며 현재 12코어 기준 표준 라이브러리 초기 검증 약 5분·전체 테스트 약 90분 소요."
+      "source": "Anthropic GitHub 공식 저장소 (anthropics/rattle)",
+      "url": "https://github.com/anthropics/rattle",
+      "evidence": "앤스로픽 오픈소스 발표 기준. AI 생성 코드를 기계어 단계까지 수학적으로 형식 검증하는 언어 공개. 100ms 증분 빌드는 목표치이며 현재 12코어 기준 표준 라이브러리 초기 검증 약 5분·전체 테스트 약 90분 소요.",
+      "is_direct_url": true
     }
   ]
 }

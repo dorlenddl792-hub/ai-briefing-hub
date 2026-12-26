@@ -60,27 +60,33 @@
   "articles": [
     {
       "card_no": 1,
-      "source": "Moonshot AI & Artificial Analysis",
-      "url": "https://artificialanalysis.ai/",
-      "evidence": "API 정가 입력 $0.30(캐시 $0.006)·출력 $1.20/1M(K3.1 Pro $10 대비 -88%). Artificial Analysis 독립 평가에서 지능 43점 동점(FrontierCode-AA 2.0 30% vs 25%)이나 작업당 출력 토큰이 27.7만 개로 Pro(8.1만) 대비 3.4배 많아 실비용 절감 폭 축소."
+      "source": "The Decoder (Kimi K3.2 Flash 분석)",
+      "url": "https://the-decoder.com/moonshots-kimi-k3-2-flash-matches-pro-in-benchmarks-but-burns-through-far-more-tokens/",
+      "evidence": "API 정가 입력 $0.30(캐시 $0.006)·출력 $1.20/1M(K3.1 Pro $10 대비 -88%). Artificial Analysis 독립 평가에서 지능 43점 동점(FrontierCode-AA 2.0 30% vs 25%)이나 작업당 출력 토큰이 27.7만 개로 Pro(8.1만) 대비 3.4배 많아 실비용 절감 폭 축소.",
+      "is_direct_url": true,
+      "secondary_source": "Artificial Analysis 독립 평가 리포트",
+      "secondary_url": "https://artificialanalysis.ai/articles/kimi-k3-2-flash"
     },
     {
       "card_no": 2,
-      "source": "Anthropic Research — How AI is Changing AI Research",
-      "url": "https://www.anthropic.com/research",
-      "evidence": "연구원 1인당 일일 에이전트 지출($2.3만·상위 10% $25.2만)은 팀 공용 에이전트 분담분과 API 정가 환산치 포함. 542개 연구 업무 중 데이터 분석 78% 고도 자동화(AL4+)이나 핵심 의사결정은 14%, 완전 자율화(AL5) 영역은 0건."
+      "source": "Anthropic Research (How AI is Changing AI Research)",
+      "url": "https://www.anthropic.com/research/ai-changing-ai-research",
+      "evidence": "연구원 1인당 일일 에이전트 지출($2.3만·상위 10% $25.2만)은 팀 공용 에이전트 분담분과 API 정가 환산치 포함. 542개 연구 업무 중 데이터 분석 78% 고도 자동화(AL4+)이나 핵심 의사결정은 14%, 완전 자율화(AL5) 영역은 0건.",
+      "is_direct_url": true
     },
     {
       "card_no": 3,
-      "source": "CodeAnt AI / Daytona / Sysbox Security Advisory",
-      "url": "https://www.daytona.io/",
-      "evidence": "Sysbox 결함 2건(CVE-2026-138002 등) 연쇄로 Daytona H100 포함 서버 8대 관리자 탈취 및 100+ 고객사 7주치 평문 API 키 노출 위험 규명. Daytona 10/5 긴급 패치 및 Sysbox 0.7.2 수정 완료(실제 악용 열람 없음)."
+      "source": "The Next Web (Daytona · Sysbox SyncJack 취약점 보도)",
+      "url": "https://thenextweb.com/news/daytona-sandbox-exploit-syncjack-sysbox-root-codeant",
+      "evidence": "Sysbox 결함 2건(CVE-2026-138002 등) 연쇄로 Daytona H100 포함 서버 8대 관리자 탈취 및 100+ 고객사 7주치 평문 API 키 노출 위험 규명. Daytona 10/5 긴급 패치 및 Sysbox 0.7.2 수정 완료(실제 악용 열람 없음).",
+      "is_direct_url": true
     },
     {
       "card_no": 4,
-      "source": "US Congress / AP (Export Controls Modernization · MATCH Act)",
-      "url": "https://www.congress.gov/",
-      "evidence": "상원 만장일치 통과에 이어 12/21 미 하원 331-0 만장일치 통과(대통령 서명 발효 직전). 12/22 장 초반 NVIDIA -5%·AMD -7% 하락, ASML은 칩 공급 부족 심화 및 중국 자체 장비 개발 가속 경고."
+      "source": "미국 하원 외교위원회 공식 보도자료 (Export Controls Modernization Act)",
+      "url": "https://foreignaffairs.house.gov/news/press-releases/chairman-mast-applauds-house-passage-of-the-export-controls-modernization-act-of-2026",
+      "evidence": "상원 만장일치 통과에 이어 12/21 미 하원 331-0 만장일치 통과(대통령 서명 발효 직전). 12/22 장 초반 NVIDIA -5%·AMD -7% 하락, ASML은 칩 공급 부족 심화 및 중국 자체 장비 개발 가속 경고.",
+      "is_direct_url": true
     }
   ]
 }

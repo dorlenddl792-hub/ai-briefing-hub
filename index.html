@@ -215,13 +215,28 @@
         <div id="glossarySections" class="glossary-sections"></div>
       </div>
 
-      <!-- Deep-Dive Detail View (Shown When a Card Is Clicked, with Back Button) -->
+      <!-- Deep-Dive Detail View (2-Column: Sticky Left Category Map + Full-Width Study Sheet) -->
       <div id="glossaryDetailWrap" hidden>
-        <div class="detail-topbar">
-          <button id="backToGalleryBtn" class="btn-subtle" type="button">← 도감 전체 목록으로</button>
-          <span class="muted-meta">카테고리별 한눈에 보기로 돌아가기</span>
+        <div class="glossary-detail-grid">
+          <aside class="detail-map-rail" id="detailMapRail">
+            <div class="detail-map-head">
+              <button id="backToGalleryBtn" class="btn-subtle" type="button">⊞ 전체 갤러리 보기</button>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span id="detailMapProgress" class="accent-num">0 / 0</span>
+                <button id="mobMapToggle" class="btn-subtle mob-map-toggle" type="button">맵 펼치기 ▾</button>
+              </div>
+            </div>
+            <div class="detail-map-body" id="detailMapBody">
+              <input id="detailMapSearch" class="gloss-search" type="search" placeholder="맵에서 개념 빠른 찾기…" aria-label="맵 개념 검색" />
+              <div class="map-legend">
+                <span class="map-dot-rel"></span>
+                <span>현재 개념과 연관된 기본기 동시 표시</span>
+              </div>
+              <div id="detailMapList" class="detail-map-list"></div>
+            </div>
+          </aside>
+          <article id="studySheet" class="study-sheet"></article>
         </div>
-        <article id="studySheet" class="study-sheet"></article>
       </div>
     </section>
   </div>
@@ -273,17 +288,21 @@
         <p id="artEvidence" class="art-evidence"></p>
       </div>
       <div class="modal-block sync-block">
-        <div class="modal-label">공식 출처 / 원문 확인</div>
+        <div class="modal-label">원문 출처 (개별 기사·공식 발표 직링크)</div>
         <div class="art-source-row">
-          <div>
+          <div style="min-width:0;flex:1;">
             <strong id="artSourceName"></strong>
             <div id="artUrlPreview" class="muted-meta" style="word-break:break-all;margin-top:2px;"></div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <a id="artSearchUrl" class="btn-accent" href="#" target="_blank" rel="noopener noreferrer">관련 원문 검색 ↗</a>
-            <a id="artSourceUrl" class="btn-subtle" href="#" target="_blank" rel="noopener noreferrer">출처 사이트 ↗</a>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;">
+            <a id="artPrimaryUrl" class="btn-accent" href="#" target="_blank" rel="noopener noreferrer">원문 기사 바로 열기 ↗</a>
+            <a id="artSecondaryUrl" class="btn-subtle" href="#" target="_blank" rel="noopener noreferrer" hidden>보조 출처 ↗</a>
           </div>
         </div>
+      </div>
+      <div id="artStoryWrap" class="modal-block" hidden>
+        <div class="modal-label">이 이슈의 이전·연결 흐름</div>
+        <div id="artStoryList" class="story-list"></div>
       </div>
       <div id="artRelatedWrap" class="modal-block" hidden>
         <div class="modal-label">이 항목과 연계된 AI 기본기</div>

@@ -63,27 +63,35 @@
   "articles": [
     {
       "card_no": 1,
-      "source": "Tencent Hunyuan (Hy4.1 Flash)",
-      "url": "https://huggingface.co/tencent",
-      "evidence": "텐센트 자체 발표치(독립 평가 등록 전). 전체 220B(Engram 63.5B 포함) 중 토큰당 12B(5.5%) 활성, 1M 컨텍스트·INT4 공개(로컬 구동 시 약 100GB RAM 필요). OSWorld 2.1 점수 68.1% → 74.9%(+6.8%p)."
+      "source": "Hugging Face — tencent/Hy4.1-flash 공식 모델 카드",
+      "url": "https://huggingface.co/tencent/Hy4.1-flash",
+      "evidence": "텐센트 자체 발표치(독립 평가 등록 전). 전체 220B(Engram 63.5B 포함) 중 토큰당 12B(5.5%) 활성, 1M 컨텍스트·INT4 공개(로컬 구동 시 약 100GB RAM 필요). OSWorld 2.1 점수 68.1% → 74.9%(+6.8%p).",
+      "is_direct_url": true
     },
     {
       "card_no": 2,
-      "source": "METR Independent Audit",
-      "url": "https://metr.org/",
-      "evidence": "독립 평가기관 METR이 고객용 Claude가 아닌 앤스로픽 사내 개발 에이전트 감시망을 대상으로 모의 일탈 861건(현실적 490종)을 투입한 평가. 자동 사전 차단 15%(126건), 사람 검토 도달 2%(17건), 최종 위험 경보 0건 기록."
+      "source": "METR 공식 감사 보고서 (Anthropic Control Assessment)",
+      "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/",
+      "evidence": "독립 평가기관 METR이 고객용 Claude가 아닌 앤스로픽 사내 개발 에이전트 감시망을 대상으로 모의 일탈 861건(현실적 490종)을 투입한 평가. 자동 사전 차단 15%(126건), 사람 검토 도달 2%(17건), 최종 위험 경보 0건 기록.",
+      "is_direct_url": true
     },
     {
       "card_no": 3,
-      "source": "Microsoft Security & Cloudflare REACT",
-      "url": "https://www.microsoft.com/en-us/security/blog/",
-      "evidence": "MS 추정 $30 추론비는 단일 공격 서버(CyberStrikeAI)의 5일간 프롬프트 캐싱 95% 적용 모델 호출비 추정치(1.7만 회·16억 토큰). 표적 금융기관 25곳은 침해 확정 수가 아니며 테스트 서버 집중 표적. Cloudflare는 12월 3주 새 긴급 대응 요청 +3,000% 발표."
+      "source": "Microsoft Security Blog (CyberStrikeAI 분석)",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike/",
+      "evidence": "MS 추정 $30 추론비는 단일 공격 서버(CyberStrikeAI)의 5일간 프롬프트 캐싱 95% 적용 모델 호출비 추정치(1.7만 회·16억 토큰). 표적 금융기관 25곳은 침해 확정 수가 아니며 테스트 서버 집중 표적. Cloudflare는 12월 3주 새 긴급 대응 요청 +3,000% 발표.",
+      "is_direct_url": true,
+      "secondary_source": "Cloudflare Blog (AI 사이버 공격 대응)",
+      "secondary_url": "https://blog.cloudflare.com/defending-against-ai-powered-cyber-attacks/"
     },
     {
       "card_no": 4,
-      "source": "DualEntry Accounting AI Benchmark",
-      "url": "https://www.dualentry.com/",
-      "evidence": "39개 모델 대상 101개 시뮬레이션 회계 과제를 3회 반복(총 303회) 측정한 독립 벤치마크. Claude Opus 5.6이 92.1%(고난도 28과제 89.3%, 3회 일관성 91.1%, 실행오류 0건, 작업당 $0.651·9.9초)로 Gemini 4(91.1%) 추월."
+      "source": "Business Wire (DualEntry 회계 AI 벤치마크 공식 발표)",
+      "url": "https://www.businesswire.com/news/home/20261223980871/en/Anthropics-Claude-Opus-5.6-Takes-First-Place-on-the-DualEntry-Accounting-AI-Benchmark-Overtaking-Googles-Gemini-Models",
+      "evidence": "39개 모델 대상 101개 시뮬레이션 회계 과제를 3회 반복(총 303회) 측정한 독립 벤치마크. Claude Opus 5.6이 92.1%(고난도 28과제 89.3%, 3회 일관성 91.1%, 실행오류 0건, 작업당 $0.651·9.9초)로 Gemini 4(91.1%) 추월.",
+      "is_direct_url": true,
+      "secondary_source": "DualEntry 벤치마크 리더보드",
+      "secondary_url": "https://www.dualentry.com/benchmark"
     }
   ]
 }
