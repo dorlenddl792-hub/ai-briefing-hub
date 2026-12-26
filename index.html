@@ -34,9 +34,25 @@
   <div class="container">
     <!-- ==================== 01. DAILY BRIEFING ==================== -->
     <section id="tab-daily" class="tab-view">
-      <div class="daily-grid">
-        <!-- Left: Scalable Monthly Mini Calendar + Slim Month List -->
-        <aside class="frame frame-dates">
+      <!-- Mobile-Only 1-Line Date Bar & Sub-Toggle (Hides Calendar Above Fold!) -->
+      <div class="mobile-bar">
+        <div class="mobile-date-bar">
+          <button id="mobPrevDate" class="mob-arrow" type="button" aria-label="이전 날짜">◀</button>
+          <button id="mobCalToggle" class="mob-date-btn" type="button">
+            <span id="mobDateLabel">2026. 12. 26 (토)</span>
+            <span class="mob-caret">▾ 달력</span>
+          </button>
+          <button id="mobNextDate" class="mob-arrow" type="button" aria-label="다음 날짜">▶</button>
+        </div>
+        <div class="mobile-subtabs">
+          <button data-mob-pane="brief" class="mob-subtab active" type="button">오늘 브리핑 4선</button>
+          <button data-mob-pane="terms" class="mob-subtab" type="button">연계 핵심 용어 (3)</button>
+        </div>
+      </div>
+
+      <div class="daily-grid" id="dailyGrid" data-mob-pane="brief">
+        <!-- Left: Scalable Monthly Mini Calendar + Slim Month List (Drawer on Mobile) -->
+        <aside class="frame frame-dates" id="datesDrawer">
           <div class="cal-box">
             <div class="cal-head">
               <strong id="calMonthLabel">2026년 12월</strong>
@@ -86,12 +102,16 @@
             </div>
 
             <div id="notesBox" class="notes-box" hidden>
-              <div class="notes-head">
-                <strong>출처 및 보충 검증 조건</strong>
-                <button id="copyNotesBtn" class="btn-text" type="button">텍스트 복사</button>
-              </div>
-              <ul id="notesList" class="notes-list"></ul>
-              <div id="sourcesLine" class="sources-line"></div>
+              <details id="notesDetails" class="notes-details">
+                <summary class="notes-summary">
+                  <span>출처 및 보충 검증 조건</span>
+                  <span id="sourcesLine" class="sources-inline"></span>
+                </summary>
+                <div class="notes-expanded">
+                  <ul id="notesList" class="notes-list"></ul>
+                  <button id="copyNotesBtn" class="btn-text" type="button">검증 내용 복사</button>
+                </div>
+              </details>
             </div>
           </div>
         </main>
@@ -241,10 +261,16 @@
         <p id="artEvidence" class="art-evidence"></p>
       </div>
       <div class="modal-block sync-block">
-        <div class="modal-label">공식 출처 / 메인 기사</div>
+        <div class="modal-label">공식 출처 / 원문 확인</div>
         <div class="art-source-row">
-          <strong id="artSourceName"></strong>
-          <a id="artSourceUrl" class="btn-accent" href="#" target="_blank" rel="noopener noreferrer">원문 기사 열기 ↗</a>
+          <div>
+            <strong id="artSourceName"></strong>
+            <div id="artUrlPreview" class="muted-meta" style="word-break:break-all;margin-top:2px;"></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <a id="artSearchUrl" class="btn-accent" href="#" target="_blank" rel="noopener noreferrer">관련 원문 검색 ↗</a>
+            <a id="artSourceUrl" class="btn-subtle" href="#" target="_blank" rel="noopener noreferrer">출처 사이트 ↗</a>
+          </div>
         </div>
       </div>
       <div id="artRelatedWrap" class="modal-block" hidden>
@@ -274,6 +300,13 @@
       <pre id="promptText" class="prompt-pre">불러오는 중…</pre>
     </div>
   </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="모바일 하단 메뉴">
+    <button class="mob-nav-btn active" data-tab="daily" type="button">01 브리핑</button>
+    <button class="mob-nav-btn" data-tab="radar" type="button">02 레이더</button>
+    <button class="mob-nav-btn" data-tab="glossary" type="button">03 기본기 도감</button>
+  </nav>
 
   <script src="./app.js" defer></script>
 </body>

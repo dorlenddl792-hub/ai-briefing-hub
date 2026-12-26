@@ -489,17 +489,23 @@ def generate_today_briefing(force: bool = False, test_preview: bool = False) -> 
                 {"concept_id": cid, "card_no": card_no_map.get(cid, (i % 4) + 1)}
                 for i, cid in enumerate(linked_ids[:3])
             ]
+            valid_candidate_urls = {c["url"].strip() for c in candidates if c.get("url")}
             raw_articles = payload.get("articles", []) if isinstance(payload.get("articles"), list) else []
-            clean_articles = [
-                {
-                    "card_no": int(a.get("card_no", i + 1)),
-                    "source": html_lib.unescape(str(a.get("source") or "")),
-                    "url": str(a.get("url") or "").strip(),
-                    "evidence": html_lib.unescape(str(a.get("evidence") or "")),
-                }
-                for i, a in enumerate(raw_articles[:4])
-                if isinstance(a, dict)
-            ]
+            clean_articles = []
+            for i, a in enumerate(raw_articles[:4]):
+                if not isinstance(a, dict):
+                    continue
+                u = str(a.get("url") or "").strip()
+                is_direct = u in valid_candidate_urls
+                clean_articles.append(
+                    {
+                        "card_no": int(a.get("card_no", i + 1)),
+                        "source": html_lib.unescape(str(a.get("source") or "")),
+                        "url": u if is_direct else "",
+                        "is_direct_url": is_direct,
+                        "evidence": html_lib.unescape(str(a.get("evidence") or "")),
+                    }
+                )
             meta = {
                 "date": date_iso,
                 "date_label": (payload.get("date_label") or now_kst.strftime(f"%Y. %m. %d ({weekday_ko})")) + suffix,

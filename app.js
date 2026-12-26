@@ -66,11 +66,20 @@
     zoomBtn: document.getElementById("zoomBtn"),
     downloadBtn: document.getElementById("downloadBtn"),
     stageWrap: document.getElementById("stageWrap"),
+    dailyGrid: document.getElementById("dailyGrid"),
+    datesDrawer: document.getElementById("datesDrawer"),
+    mobDateLabel: document.getElementById("mobDateLabel"),
+    mobPrevDate: document.getElementById("mobPrevDate"),
+    mobNextDate: document.getElementById("mobNextDate"),
+    mobCalToggle: document.getElementById("mobCalToggle"),
+    mobileBottomNav: document.getElementById("mobileBottomNav"),
     articleModal: document.getElementById("articleModal"),
     artBadge: document.getElementById("artBadge"),
     artTitle: document.getElementById("artTitle"),
     artEvidence: document.getElementById("artEvidence"),
     artSourceName: document.getElementById("artSourceName"),
+    artUrlPreview: document.getElementById("artUrlPreview"),
+    artSearchUrl: document.getElementById("artSearchUrl"),
     artSourceUrl: document.getElementById("artSourceUrl"),
     artRelatedWrap: document.getElementById("artRelatedWrap"),
     artRelatedBtns: document.getElementById("artRelatedBtns"),
@@ -162,6 +171,9 @@
       v.hidden = v.id !== `tab-${tab}`;
     });
     els.mainTabs.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === tab);
+    });
+    els.mobileBottomNav?.querySelectorAll(".mob-nav-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.tab === tab);
     });
     if (updateHash) {
@@ -280,7 +292,30 @@
     const shell = els.stageWrap.querySelector(".html-frame-shell");
     const frame = els.stageWrap.querySelector(".html-frame");
     if (!shell || !frame) return;
-    frame.style.transform = `scale(${shell.clientWidth / 720})`;
+
+    const isMobile = window.innerWidth <= 860;
+    const nativeW = Number(frame.dataset.nativeW || 720);
+    const nativeH = Number(frame.dataset.nativeH || 1280);
+    const availW = Math.max(280, els.stageWrap.clientWidth - 2);
+
+    if (isMobile) {
+      const scale = availW / nativeW;
+      shell.style.width = `${Math.floor(nativeW * scale)}px`;
+      shell.style.height = `${Math.ceil(nativeH * scale)}px`;
+      frame.style.width = `${nativeW}px`;
+      frame.style.height = `${nativeH}px`;
+      frame.style.transform = `scale(${scale})`;
+      return;
+    }
+
+    // PC Desktop: Fit BOTH width AND height cleanly into 1 screen (ZERO vertical scrollbar!)
+    const availH = Math.max(460, els.stageWrap.clientHeight - 2);
+    const scale = Math.min(availW / nativeW, availH / nativeH, 1.15);
+    shell.style.width = `${Math.floor(nativeW * scale)}px`;
+    shell.style.height = `${Math.floor(nativeH * scale)}px`;
+    frame.style.width = `${nativeW}px`;
+    frame.style.height = `${nativeH}px`;
+    frame.style.transform = `scale(${scale})`;
   }
 
   function openArticleModal(item, cardNo) {
@@ -296,11 +331,29 @@
       "세부 근거 데이터가 등록되지 않았습니다.";
     els.artSourceName.textContent = art.source || item.sources || "공식 출처";
 
-    if (art.url) {
-      els.artSourceUrl.href = art.url;
+    const cleanQuery = `${art.source || ""} ${title.replace(/^\d+\.\s*/, "")}`.trim();
+    const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(cleanQuery)}`;
+
+    if (art.is_direct_url && art.url) {
+      els.artUrlPreview.textContent = `검증된 직링크: ${art.url}`;
+      els.artSearchUrl.href = art.url;
+      els.artSearchUrl.textContent = "원문 기사 바로 열기 ↗";
+      els.artSourceUrl.href = googleUrl;
+      els.artSourceUrl.textContent = "구글 추가 검색 ↗";
       els.artSourceUrl.hidden = false;
     } else {
-      els.artSourceUrl.hidden = true;
+      els.artUrlPreview.textContent = art.url
+        ? `※ 과거 제미나이 채팅 이관본은 개별 기사 URL이 없어 관련 기사 검색을 기본 연결합니다 (출처 도메인: ${art.url})`
+        : "※ 관련 기사 검색으로 정확한 원문 발표·보도를 바로 찾습니다";
+      els.artSearchUrl.href = googleUrl;
+      els.artSearchUrl.textContent = "관련 기사 정확 검색 ↗";
+      if (art.url) {
+        els.artSourceUrl.href = art.url;
+        els.artSourceUrl.textContent = "출처 홈페이지 ↗";
+        els.artSourceUrl.hidden = false;
+      } else {
+        els.artSourceUrl.hidden = true;
+      }
     }
 
     const linked = (item.concept_links || [])
@@ -327,12 +380,6 @@
     if (!card) return;
     card.style.transition = "box-shadow 0.25s ease";
     card.style.boxShadow = "0 0 0 3px #1D4ED8";
-    const shell = els.stageWrap.querySelector(".html-frame-shell");
-    const scrollBox = els.stageWrap.closest(".center-scroll");
-    if (shell && scrollBox) {
-      const scale = shell.clientWidth / 720;
-      scrollBox.scrollTo({ top: Math.max(0, card.offsetTop * scale - 16), behavior: "smooth" });
-    }
     setTimeout(() => {
       card.style.boxShadow = "";
     }, 1500);
@@ -342,8 +389,31 @@
     try {
       const doc = frame.contentDocument;
       if (!doc) return;
+      const isMobile = window.innerWidth <= 860;
       const style = doc.createElement("style");
+      // Remove dead bottom whitespace & widen cleanly on PC so ALL 4 vertical cards fit 1 screen at crisp readable size!
+      const pcCompactCss = !isMobile
+        ? `
+          html, body { width: 820px !important; height: auto !important; overflow: hidden !important; }
+          .page { width: 820px !important; height: auto !important; padding: 16px 22px 14px 22px !important; }
+          .header { width: 776px !important; padding-bottom: 9px !important; margin-bottom: 10px !important; }
+          .title { font-size: 23px !important; }
+          .subtitle { margin-top: 2px !important; font-size: 13px !important; }
+          .card { width: 776px !important; padding: 11px 16px !important; margin-bottom: 9px !important; }
+          .card-4 { margin-bottom: 0 !important; }
+          .card-title { font-size: 16.2px !important; margin-bottom: 7px !important; }
+          .graphic-box { width: 738px !important; padding: 7px 10px !important; margin-bottom: 7px !important; display: flex; justify-content: center; }
+          .desc { font-size: 13.2px !important; line-height: 1.46 !important; }
+          .desc br { display: none; }
+          .footer { position: static !important; margin-top: 10px !important; padding-top: 7px !important; }
+        `
+        : `
+          html, body { width: 720px !important; height: auto !important; overflow: hidden !important; }
+          .page { height: auto !important; padding-bottom: 18px !important; }
+          .footer { position: static !important; margin-top: 14px !important; }
+        `;
       style.textContent = `
+        ${pcCompactCss}
         .card-title { cursor: pointer; transition: color 0.14s ease; }
         .card-title:hover { color: #1D4ED8 !important; text-decoration: underline; text-underline-offset: 3px; }
         .card-ref-hint {
@@ -366,6 +436,13 @@
         titleEl.title = "클릭하여 세부 근거 및 원문 기사 보기";
         titleEl.addEventListener("click", () => openArticleModal(item, cardNo));
       });
+
+      const nativeW = isMobile ? 720 : 820;
+      const pageEl = doc.querySelector(".page") || doc.body;
+      const nativeH = Math.ceil(pageEl.scrollHeight || 1100);
+      frame.dataset.nativeW = String(nativeW);
+      frame.dataset.nativeH = String(nativeH);
+      scaleHtmlFrame();
     } catch {
       // ignore if cross-origin
     }
@@ -380,8 +457,10 @@
     }
 
     els.viewDate.textContent = item.date_label || item.date;
+    if (els.mobDateLabel) els.mobDateLabel.textContent = item.date_label || item.date;
     els.viewOrigin.textContent = "각 카드 제목을 클릭하면 세부 근거·원문 기사를 볼 수 있습니다";
     els.favBtn.textContent = state.favorites.has(item.date) ? "★" : "☆";
+    els.datesDrawer?.classList.remove("mob-open");
 
     const canPng = Boolean(item.has_png && item.png);
     const canHtml = Boolean(item.has_html && item.html);
@@ -891,6 +970,49 @@
     els.mainTabs.addEventListener("click", (e) => {
       const btn = e.target.closest(".nav-tab");
       if (btn) switchTab(btn.dataset.tab);
+    });
+
+    els.mobileBottomNav?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".mob-nav-btn");
+      if (btn) switchTab(btn.dataset.tab);
+    });
+
+    els.mobCalToggle?.addEventListener("click", () => {
+      els.datesDrawer?.classList.toggle("mob-open");
+    });
+
+    els.mobPrevDate?.addEventListener("click", () => {
+      const idx = state.briefings.findIndex((b) => b.date === state.selectedDate);
+      if (idx >= 0 && idx < state.briefings.length - 1) {
+        state.selectedDate = state.briefings[idx + 1].date;
+        syncCalendarToDate(state.selectedDate);
+        history.replaceState(null, "", `#${state.selectedDate}`);
+        renderMiniCalendar();
+        renderDateList();
+        renderDailyCenter();
+      }
+    });
+
+    els.mobNextDate?.addEventListener("click", () => {
+      const idx = state.briefings.findIndex((b) => b.date === state.selectedDate);
+      if (idx > 0) {
+        state.selectedDate = state.briefings[idx - 1].date;
+        syncCalendarToDate(state.selectedDate);
+        history.replaceState(null, "", `#${state.selectedDate}`);
+        renderMiniCalendar();
+        renderDateList();
+        renderDailyCenter();
+      }
+    });
+
+    document.querySelectorAll("[data-mob-pane]").forEach((btn) => {
+      if (!btn.classList.contains("mob-subtab")) return;
+      btn.addEventListener("click", () => {
+        const pane = btn.dataset.mobPane;
+        els.dailyGrid?.setAttribute("data-mob-pane", pane);
+        document.querySelectorAll(".mob-subtab").forEach((b) => b.classList.toggle("active", b === btn));
+        if (pane === "brief") requestAnimationFrame(scaleHtmlFrame);
+      });
     });
 
     els.openGlossaryBtn.addEventListener("click", () => switchTab("glossary"));
