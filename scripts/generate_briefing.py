@@ -381,6 +381,8 @@ def build_generation_prompt(
 - `themes`: 오늘 선정된 4개 카드 각각에 해당하는 테마 4개 (반드시 다음 5개 중 선택: {", ".join(RADAR_THEMES)})
 - `players`: 오늘 브리핑에 등장한 주요 플레이어 요약 2~4건 (`company`는 Google / Anthropic / OpenAI / 중국·오픈소스 중 선택)
 - `concept_ids`: 오늘 뉴스 이해에 가장 도움 되는 기존 도감 개념 ID (없으면 빈 배열)
+- `concept_links`: 오늘 브리핑의 몇 번 카드(1~4)가 어떤 기본기 개념과 연계되는지 정확히 3건 매핑 (`[{"concept_id": "...", "card_no": 1..4}]`)
+- `articles`: 1~4번 카드 각각의 세부 근거·검증 조건과 수집 후보 목록에 있는 실제 원문 URL (`[{"card_no": 1..4, "source": "...", "url": "https://...", "evidence": "2~3문장 세부 근거"}]`)
 - `new_concepts`: 기존 도감에 아직 없는 새 핵심 AI 개념 최대 1개 (5단 미니 교과서 포맷: `subtitle`, `analogy`, `definition`, `mini_svg`(300x44), `big_svg`(640x140), `compare`(3행 [구분, 기존방식, 새방식]), `pitfalls`(2개), `self_check`({q, a}), `related`, `why_news`)
 {{
   "date_label": "{date_dot}",
@@ -391,6 +393,13 @@ def build_generation_prompt(
     {{"company": "Google", "summary": "한 줄 핵심 요약"}}
   ],
   "concept_ids": ["sandbox", "moe"],
+  "concept_links": [
+    {{"concept_id": "sandbox", "card_no": 1}},
+    {{"concept_id": "moe", "card_no": 2}}
+  ],
+  "articles": [
+    {{"card_no": 1, "source": "출처명", "url": "https://실제_후보_원문_URL", "evidence": "핵심 수치·표본·검증 조건 등 세부 근거 2~3문장"}}
+  ],
   "new_concepts": [
     {{
       "id": "snake_case_id",
@@ -470,6 +479,27 @@ def generate_today_briefing(force: bool = False, test_preview: bool = False) -> 
             )
             raw_themes = payload.get("themes", []) if isinstance(payload.get("themes"), list) else []
             clean_themes = [t for t in raw_themes if t in RADAR_THEMES] or ["프론티어·평가", "자율 에이전트", "에이전트 보안", "초저가·경량화"]
+            raw_links = payload.get("concept_links", []) if isinstance(payload.get("concept_links"), list) else []
+            card_no_map = {
+                str(x.get("concept_id")): int(x.get("card_no", 1))
+                for x in raw_links
+                if isinstance(x, dict) and x.get("concept_id")
+            }
+            concept_links = [
+                {"concept_id": cid, "card_no": card_no_map.get(cid, (i % 4) + 1)}
+                for i, cid in enumerate(linked_ids[:3])
+            ]
+            raw_articles = payload.get("articles", []) if isinstance(payload.get("articles"), list) else []
+            clean_articles = [
+                {
+                    "card_no": int(a.get("card_no", i + 1)),
+                    "source": html_lib.unescape(str(a.get("source") or "")),
+                    "url": str(a.get("url") or "").strip(),
+                    "evidence": html_lib.unescape(str(a.get("evidence") or "")),
+                }
+                for i, a in enumerate(raw_articles[:4])
+                if isinstance(a, dict)
+            ]
             meta = {
                 "date": date_iso,
                 "date_label": (payload.get("date_label") or now_kst.strftime(f"%Y. %m. %d ({weekday_ko})")) + suffix,
@@ -479,6 +509,8 @@ def generate_today_briefing(force: bool = False, test_preview: bool = False) -> 
                 "html": f"briefings/{date_iso}/briefing.html",
                 "tags": (payload.get("tags") or [])[:3],
                 "concept_ids": linked_ids,
+                "concept_links": concept_links,
+                "articles": clean_articles,
                 "themes": clean_themes[:4],
                 "players": payload.get("players", []) if isinstance(payload.get("players"), list) else [],
                 "titles": [html_lib.unescape(t) for t in payload.get("titles", [])],

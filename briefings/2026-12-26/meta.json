@@ -49,5 +49,45 @@
       "company": "중국·오픈소스",
       "summary": "바이두 무인 에이전트 '샤오다'·샌드박스 130배 폭증 / 바이트댄스 우융후이 퇴사"
     }
+  ],
+  "concept_links": [
+    {
+      "concept_id": "sandbox",
+      "card_no": 3
+    },
+    {
+      "concept_id": "agent_loop",
+      "card_no": 2
+    },
+    {
+      "concept_id": "overfitting",
+      "card_no": 2
+    }
+  ],
+  "articles": [
+    {
+      "card_no": 1,
+      "source": "OneLittleWeb AI Traffic Report",
+      "url": "https://onelittleweb.com/data-studies/",
+      "evidence": "OneLittleWeb 웹 트래픽 집계(12/4 수집 기준). 웹사이트 방문량만 포함하며 API 호출과 모바일 앱 사용량은 제외된 수치입니다. 전체 AI 방문 1,442억 회(+30.4%) 중 빅3가 증가분 336억의 86%(289억)를 흡수했습니다."
+    },
+    {
+      "card_no": 2,
+      "source": "RSIBench (UBC · CMU · Waterloo · Google)",
+      "url": "https://arxiv.org/list/cs.AI/recent",
+      "evidence": "저자 보고 기준 5라운드·100과제 실험(Pi 프레임워크 18개 모듈 자가 수정). 최첨단 모델 7종 평균 미공개 평가 +3.75%p(실행 모듈 +8.14%p vs 프롬프트 +1.87%p). 30라운드 확장 시 4라운드 이후 정체(26라운드 채택 0건) 및 GPT-5.5 미공개 평가 -8.33%p 과적합 관측."
+    },
+    {
+      "card_no": 3,
+      "source": "Baidu AI Cloud (Xiaoda / Dazi)",
+      "url": "https://cloud.baidu.com/",
+      "evidence": "바이두 사측 자체 발표치(절대 호출량·매출 규모 미공개). Dazi 7,000+ 기업(70개 산업) 도입, 최근 1년간 Qianfan 모델 호출 30배 vs 에이전트 실행용 클라우드 샌드박스 130배+ 증가."
+    },
+    {
+      "card_no": 4,
+      "source": "The Information / SCMP",
+      "url": "https://www.scmp.com/tech",
+      "evidence": "외신·현지 매체 보도 기준(바이트댄스 사측 공식 확인 전). 모델 연매출 500억 위안($7.5B+) 및 Seedance 2.6 영상 글로벌 2위 성과와 별개로, 최근 1년간 Seed 핵심 인력 약 70명 이탈 및 Seed 2.2 Turbo 웹개발 28위 부진 보도."
+    }
   ]
 }

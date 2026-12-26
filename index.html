@@ -66,21 +66,16 @@
           </div>
         </aside>
 
-        <!-- Center: Clean 1080x1920 PNG Showcase -->
+        <!-- Center: Full-Size Interactive HTML Briefing (PNG Download for Sharing) -->
         <main class="frame frame-center">
           <div class="frame-toolbar">
             <div>
               <div id="viewDate" class="center-date">로딩 중…</div>
-              <div id="viewOrigin" class="center-sub">1080×1920 세로 1장 브리핑 · 클릭 시 확대</div>
+              <div id="viewOrigin" class="center-sub">제목 클릭 시 세부 근거·원문 기사 확인 · 공유용 PNG 저장 지원</div>
             </div>
             <div class="toolbar-btns">
-              <div class="seg-group">
-                <button id="modePng" class="seg-btn active" type="button">PNG</button>
-                <button id="modeHtml" class="seg-btn" type="button">HTML</button>
-              </div>
               <button id="favBtn" class="btn-icon" type="button" title="즐겨찾기">☆</button>
-              <button id="zoomBtn" class="btn-subtle" type="button">확대</button>
-              <button id="shareBtn" class="btn-subtle" type="button">링크 복사</button>
+              <button id="zoomBtn" class="btn-subtle" type="button">PNG 원본 확대</button>
               <a id="downloadBtn" class="btn-accent" href="#" download>PNG 저장</a>
             </div>
           </div>
@@ -226,6 +221,35 @@
           <input id="syncLinkInput" type="text" readonly />
           <button id="copySyncBtn" class="btn-accent" type="button">링크 복사</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Article Evidence & Source Modal (Opened on clicking briefing card title 1~4) -->
+  <div id="articleModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="articleModal"></div>
+    <div class="modal-box modal-article">
+      <div class="modal-head">
+        <div>
+          <span id="artBadge" class="kicker">브리핑 1번</span>
+          <h3 id="artTitle" style="margin-top:4px;">제목</h3>
+        </div>
+        <button class="btn-subtle" type="button" data-close="articleModal">닫기</button>
+      </div>
+      <div class="modal-block">
+        <div class="modal-label">세부 근거 및 검증 조건</div>
+        <p id="artEvidence" class="art-evidence"></p>
+      </div>
+      <div class="modal-block sync-block">
+        <div class="modal-label">공식 출처 / 메인 기사</div>
+        <div class="art-source-row">
+          <strong id="artSourceName"></strong>
+          <a id="artSourceUrl" class="btn-accent" href="#" target="_blank" rel="noopener noreferrer">원문 기사 열기 ↗</a>
+        </div>
+      </div>
+      <div id="artRelatedWrap" class="modal-block" hidden>
+        <div class="modal-label">이 항목과 연계된 AI 기본기</div>
+        <div id="artRelatedBtns" class="related-chips"></div>
       </div>
     </div>
   </div>

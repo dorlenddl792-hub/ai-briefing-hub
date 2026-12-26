@@ -45,5 +45,45 @@
       "company": "중국·오픈소스",
       "summary": "미스트랄 과학팀 출범 · Mistral 5 Flash 1달러 미만 IMO 42/42 발표"
     }
+  ],
+  "concept_links": [
+    {
+      "concept_id": "prompt_injection",
+      "card_no": 2
+    },
+    {
+      "concept_id": "rl_loop",
+      "card_no": 4
+    },
+    {
+      "concept_id": "eval_independent",
+      "card_no": 3
+    }
+  ],
+  "articles": [
+    {
+      "card_no": 1,
+      "source": "Anthropic Security Research",
+      "url": "https://www.anthropic.com/news",
+      "evidence": "10/8~12/15 11주간 자발 참여 594개 오픈소스 프로젝트 대상. 총 8.5만 건 보고 중 21,337건(25%), 고위험군 4,378건(36%) 실제 패치. 고위험 표본 100건 중 99건 외부 전문가 기준 통과, 중앙 패치 기간 6.6일(고위험 4.7일). 단, 83%는 사람이 수정·재작성."
+    },
+    {
+      "card_no": 2,
+      "source": "Google DeepMind Security",
+      "url": "https://deepmind.google/discover/blog/",
+      "evidence": "Gemini 3.8 Flash 기반 초기 평가 및 Gray Swan 제3자 모의 해킹 기준. 실행 직전 실시간 감시 에이전트 적용 시 프롬프트 주입 공격 성공률 약 3배 감소(순수 AI 감시 모델 대비 적대적 공격 4배 더 차단), 정상 작업 약 99% 통과."
+    },
+    {
+      "card_no": 3,
+      "source": "Mistral AI (Discovery / Mistral 5 Flash)",
+      "url": "https://mistral.ai/news/",
+      "evidence": "미스트랄 자체 발표 기준. CERN·ASML·삼성과 협력하는 과학팀 출범과 함께 422B 모델로 2026 IMO 42/42 만점을 $1 미만 비용(비교군 $51 대비 50배↓), CritPt v2 56.5%(+4%p)·Riemann-bench 74.4%(+3.2%p) 달성 발표."
+    },
+    {
+      "card_no": 4,
+      "source": "Figure AI — The Loop",
+      "url": "https://www.figure.ai/",
+      "evidence": "3세대 휴머노이드 F.03 400대가 24시간 주방 식기세척기 정리를 자율 실습하고 약 5분 주기로 전체 기체에 OTA 강화학습 정책을 배포하는 시설 공개 단계. 구체적 시간당 처리량·정량 작업 성공률 지표는 아직 미공개."
+    }
   ]
 }

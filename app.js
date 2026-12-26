@@ -29,7 +29,6 @@
     selectedDate: null,
     calYear: 2026,
     calMonth: 11, // 0-indexed (11 = Dec)
-    viewMode: "png",
     dateQuery: "",
     onlyFav: false,
     radarPeriod: "7",
@@ -63,13 +62,18 @@
     dateList: document.getElementById("dateList"),
     viewDate: document.getElementById("viewDate"),
     viewOrigin: document.getElementById("viewOrigin"),
-    modePng: document.getElementById("modePng"),
-    modeHtml: document.getElementById("modeHtml"),
     favBtn: document.getElementById("favBtn"),
     zoomBtn: document.getElementById("zoomBtn"),
-    shareBtn: document.getElementById("shareBtn"),
     downloadBtn: document.getElementById("downloadBtn"),
     stageWrap: document.getElementById("stageWrap"),
+    articleModal: document.getElementById("articleModal"),
+    artBadge: document.getElementById("artBadge"),
+    artTitle: document.getElementById("artTitle"),
+    artEvidence: document.getElementById("artEvidence"),
+    artSourceName: document.getElementById("artSourceName"),
+    artSourceUrl: document.getElementById("artSourceUrl"),
+    artRelatedWrap: document.getElementById("artRelatedWrap"),
+    artRelatedBtns: document.getElementById("artRelatedBtns"),
     notesBox: document.getElementById("notesBox"),
     notesList: document.getElementById("notesList"),
     sourcesLine: document.getElementById("sourcesLine"),
@@ -279,6 +283,94 @@
     frame.style.transform = `scale(${shell.clientWidth / 720})`;
   }
 
+  function openArticleModal(item, cardNo) {
+    const idx = cardNo - 1;
+    const title = (item.titles && item.titles[idx]) || `브리핑 ${cardNo}번`;
+    const art = (item.articles || []).find((a) => Number(a.card_no) === cardNo) || {};
+
+    els.artBadge.textContent = `${item.date_label || item.date} · 브리핑 ${cardNo}번`;
+    els.artTitle.textContent = title;
+    els.artEvidence.textContent =
+      art.evidence ||
+      (item.notes || []).join(" ") ||
+      "세부 근거 데이터가 등록되지 않았습니다.";
+    els.artSourceName.textContent = art.source || item.sources || "공식 출처";
+
+    if (art.url) {
+      els.artSourceUrl.href = art.url;
+      els.artSourceUrl.hidden = false;
+    } else {
+      els.artSourceUrl.hidden = true;
+    }
+
+    const linked = (item.concept_links || [])
+      .filter((lk) => Number(lk.card_no) === cardNo)
+      .map((lk) => getConcept(lk.concept_id))
+      .filter(Boolean);
+
+    if (linked.length) {
+      els.artRelatedWrap.hidden = false;
+      els.artRelatedBtns.innerHTML = linked
+        .map((c) => `<button class="rel-chip" type="button" data-open-concept="${esc(c.id)}">${esc(c.term.split(" (")[0])} 깊이 공부 →</button>`)
+        .join("");
+    } else {
+      els.artRelatedWrap.hidden = true;
+    }
+    els.articleModal.hidden = false;
+  }
+
+  function highlightCardInIframe(cardNo) {
+    const frame = els.stageWrap.querySelector(".html-frame");
+    const doc = frame?.contentDocument;
+    if (!doc) return;
+    const card = doc.querySelector(`.card-${cardNo}`) || doc.querySelectorAll(".card")[cardNo - 1];
+    if (!card) return;
+    card.style.transition = "box-shadow 0.25s ease";
+    card.style.boxShadow = "0 0 0 3px #1D4ED8";
+    const shell = els.stageWrap.querySelector(".html-frame-shell");
+    const scrollBox = els.stageWrap.closest(".center-scroll");
+    if (shell && scrollBox) {
+      const scale = shell.clientWidth / 720;
+      scrollBox.scrollTo({ top: Math.max(0, card.offsetTop * scale - 16), behavior: "smooth" });
+    }
+    setTimeout(() => {
+      card.style.boxShadow = "";
+    }, 1500);
+  }
+
+  function enhanceBriefingIframe(frame, item) {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      const style = doc.createElement("style");
+      style.textContent = `
+        .card-title { cursor: pointer; transition: color 0.14s ease; }
+        .card-title:hover { color: #1D4ED8 !important; text-decoration: underline; text-underline-offset: 3px; }
+        .card-ref-hint {
+          display: inline-block; margin-left: 7px; font-size: 11px; font-weight: 700;
+          color: #1D4ED8; background: #EFF6FF; border: 1px solid #BFDBFE;
+          padding: 1px 6px; border-radius: 4px; vertical-align: middle;
+        }
+      `;
+      doc.head.appendChild(style);
+      doc.querySelectorAll(".card").forEach((cardEl, idx) => {
+        const titleEl = cardEl.querySelector(".card-title");
+        if (!titleEl) return;
+        const cardNo = idx + 1;
+        if (!titleEl.querySelector(".card-ref-hint")) {
+          const hint = doc.createElement("span");
+          hint.className = "card-ref-hint";
+          hint.textContent = "근거·원문 ↗";
+          titleEl.appendChild(hint);
+        }
+        titleEl.title = "클릭하여 세부 근거 및 원문 기사 보기";
+        titleEl.addEventListener("click", () => openArticleModal(item, cardNo));
+      });
+    } catch {
+      // ignore if cross-origin
+    }
+  }
+
   function renderDailyCenter() {
     const item = getSelectedBriefing();
     if (!item) {
@@ -288,39 +380,37 @@
     }
 
     els.viewDate.textContent = item.date_label || item.date;
-    els.viewOrigin.textContent = `${item.origin || "AI Briefing Hub"} · 1080×1920 세로 1장`;
+    els.viewOrigin.textContent = "각 카드 제목을 클릭하면 세부 근거·원문 기사를 볼 수 있습니다";
     els.favBtn.textContent = state.favorites.has(item.date) ? "★" : "☆";
 
     const canPng = Boolean(item.has_png && item.png);
     const canHtml = Boolean(item.has_html && item.html);
-    if (state.viewMode === "png" && !canPng && canHtml) state.viewMode = "html";
-
-    els.modePng.classList.toggle("active", state.viewMode === "png");
-    els.modeHtml.classList.toggle("active", state.viewMode === "html");
-    els.modePng.disabled = !canPng;
-    els.modeHtml.disabled = !canHtml;
 
     if (canPng) {
       els.downloadBtn.href = `./${item.png}`;
       els.downloadBtn.setAttribute("download", item.png.split("/").pop());
       els.downloadBtn.hidden = false;
-      els.zoomBtn.hidden = state.viewMode !== "png";
+      els.zoomBtn.hidden = false;
     } else {
       els.downloadBtn.hidden = true;
       els.zoomBtn.hidden = true;
     }
 
-    if (state.viewMode === "png" && canPng) {
+    if (canHtml) {
+      els.stageWrap.innerHTML = `
+        <div class="html-frame-shell">
+          <iframe id="briefingIframe" class="html-frame" src="./${esc(item.html)}?t=${encodeURIComponent(item.date)}" title="${esc(item.headline || item.date)}"></iframe>
+        </div>
+      `;
+      const frame = document.getElementById("briefingIframe");
+      if (frame) {
+        frame.addEventListener("load", () => enhanceBriefingIframe(frame, item));
+      }
+      requestAnimationFrame(scaleHtmlFrame);
+    } else if (canPng) {
       const url = `./${item.png}?t=${encodeURIComponent(item.date)}`;
       els.stageWrap.innerHTML = `<img id="activePng" class="briefing-png" src="${esc(url)}" alt="${esc(item.headline || item.date)}" />`;
       document.getElementById("activePng")?.addEventListener("click", () => openLightbox(url));
-    } else if (canHtml) {
-      els.stageWrap.innerHTML = `
-        <div class="html-frame-shell">
-          <iframe class="html-frame" src="./${esc(item.html)}" title="${esc(item.headline || item.date)}"></iframe>
-        </div>
-      `;
-      requestAnimationFrame(scaleHtmlFrame);
     }
 
     const notes = item.notes || [];
@@ -337,23 +427,44 @@
 
   function renderSideMiniCards(item) {
     const learned = currentLearnedSet();
-    const ids = (item.concept_ids || []).slice(0, 3);
     const ordered = sortedConcepts();
-    const cards = ids.map(getConcept).filter(Boolean);
-    if (cards.length < 3) {
+
+    // Build exact 3-slot list preserving briefing card_no link!
+    const rawLinks =
+      Array.isArray(item.concept_links) && item.concept_links.length
+        ? item.concept_links
+        : (item.concept_ids || []).map((cid, i) => ({ concept_id: cid, card_no: (i % 4) + 1 }));
+
+    const entries = [];
+    for (const lk of rawLinks) {
+      const c = getConcept(lk.concept_id);
+      if (c && !entries.some((e) => e.concept.id === c.id)) {
+        entries.push({ concept: c, cardNo: Number(lk.card_no) || 1 });
+      }
+      if (entries.length >= 3) break;
+    }
+    if (entries.length < 3) {
       for (const c of ordered) {
-        if (!cards.some((x) => x.id === c.id)) cards.push(c);
-        if (cards.length >= 3) break;
+        if (!entries.some((e) => e.concept.id === c.id)) {
+          entries.push({ concept: c, cardNo: null });
+        }
+        if (entries.length >= 3) break;
       }
     }
 
-    els.sideMiniCards.innerHTML = cards
-      .map((c) => {
+    els.sideMiniCards.innerHTML = entries
+      .map(({ concept: c, cardNo }) => {
         const done = learned.has(c.id);
+        const cardBadge = cardNo
+          ? `<button class="card-link-badge" type="button" data-highlight-card="${cardNo}" title="좌측 브리핑 ${cardNo}번 카드 위치 강조">브리핑 ${cardNo}번 연계</button>`
+          : "";
         return `
           <article class="mini-term-card">
             <div class="mini-term-top">
-              <span class="lv-tag">${esc(c.level)}</span>
+              <div class="mini-term-badges">
+                ${cardBadge}
+                <span class="lv-tag">${esc(c.level)}</span>
+              </div>
               <span class="status-tag${done ? " done" : ""}">${done ? "✓ 학습 완료" : "미학습"}</span>
             </div>
             <h3>${esc(c.term)}</h3>
@@ -829,9 +940,6 @@
       renderDateList();
     });
 
-    els.modePng.addEventListener("click", () => { state.viewMode = "png"; renderDailyCenter(); });
-    els.modeHtml.addEventListener("click", () => { state.viewMode = "html"; renderDailyCenter(); });
-
     els.favBtn.addEventListener("click", () => {
       if (!state.selectedDate) return;
       if (state.favorites.has(state.selectedDate)) state.favorites.delete(state.selectedDate);
@@ -844,15 +952,6 @@
     els.zoomBtn.addEventListener("click", () => {
       const item = getSelectedBriefing();
       if (item?.png) openLightbox(`./${item.png}`);
-    });
-
-    els.shareBtn.addEventListener("click", async () => {
-      const url = `${location.origin}${location.pathname}#${state.selectedDate || ""}`;
-      try {
-        await navigator.clipboard.writeText(url);
-        els.shareBtn.textContent = "복사됨 ✓";
-        setTimeout(() => (els.shareBtn.textContent = "링크 복사"), 1400);
-      } catch { /* ignore */ }
     });
 
     els.copyNotesBtn.addEventListener("click", async () => {
@@ -931,8 +1030,15 @@
     });
 
     document.body.addEventListener("click", async (e) => {
+      const hlCard = e.target.closest("[data-highlight-card]");
+      if (hlCard) {
+        highlightCardInIframe(Number(hlCard.dataset.highlightCard));
+        return;
+      }
+
       const openC = e.target.closest("[data-open-concept]");
       if (openC) {
+        closeModal("articleModal");
         state.selectedConceptId = openC.dataset.openConcept;
         state.collapsedLevels.delete(getConcept(state.selectedConceptId)?.level || "");
         switchTab("glossary");
@@ -1010,6 +1116,7 @@
         closeModal("lightbox");
         closeModal("promptModal");
         closeModal("profileModal");
+        closeModal("articleModal");
       }
     });
 

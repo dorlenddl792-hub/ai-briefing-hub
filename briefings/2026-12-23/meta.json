@@ -42,5 +42,45 @@
       "company": "Anthropic",
       "summary": "사내 AI 연구 실태 공개 — 연구원당 에이전트 지출 100배($2.3만/일), 분석 78% 자동화"
     }
+  ],
+  "concept_links": [
+    {
+      "concept_id": "token_economics",
+      "card_no": 1
+    },
+    {
+      "concept_id": "sandbox",
+      "card_no": 3
+    },
+    {
+      "concept_id": "eval_independent",
+      "card_no": 1
+    }
+  ],
+  "articles": [
+    {
+      "card_no": 1,
+      "source": "Moonshot AI & Artificial Analysis",
+      "url": "https://artificialanalysis.ai/",
+      "evidence": "API 정가 입력 $0.30(캐시 $0.006)·출력 $1.20/1M(K3.1 Pro $10 대비 -88%). Artificial Analysis 독립 평가에서 지능 43점 동점(FrontierCode-AA 2.0 30% vs 25%)이나 작업당 출력 토큰이 27.7만 개로 Pro(8.1만) 대비 3.4배 많아 실비용 절감 폭 축소."
+    },
+    {
+      "card_no": 2,
+      "source": "Anthropic Research — How AI is Changing AI Research",
+      "url": "https://www.anthropic.com/research",
+      "evidence": "연구원 1인당 일일 에이전트 지출($2.3만·상위 10% $25.2만)은 팀 공용 에이전트 분담분과 API 정가 환산치 포함. 542개 연구 업무 중 데이터 분석 78% 고도 자동화(AL4+)이나 핵심 의사결정은 14%, 완전 자율화(AL5) 영역은 0건."
+    },
+    {
+      "card_no": 3,
+      "source": "CodeAnt AI / Daytona / Sysbox Security Advisory",
+      "url": "https://www.daytona.io/",
+      "evidence": "Sysbox 결함 2건(CVE-2026-138002 등) 연쇄로 Daytona H100 포함 서버 8대 관리자 탈취 및 100+ 고객사 7주치 평문 API 키 노출 위험 규명. Daytona 10/5 긴급 패치 및 Sysbox 0.7.2 수정 완료(실제 악용 열람 없음)."
+    },
+    {
+      "card_no": 4,
+      "source": "US Congress / AP (Export Controls Modernization · MATCH Act)",
+      "url": "https://www.congress.gov/",
+      "evidence": "상원 만장일치 통과에 이어 12/21 미 하원 331-0 만장일치 통과(대통령 서명 발효 직전). 12/22 장 초반 NVIDIA -5%·AMD -7% 하락, ASML은 칩 공급 부족 심화 및 중국 자체 장비 개발 가속 경고."
+    }
   ]
 }
