@@ -1,0 +1,102 @@
+{
+  "updated_kst": "2026-12-26 16:50 KST",
+  "levels": [
+    "Lv.1 모델 기초",
+    "Lv.2 비용·경량화",
+    "Lv.3 에이전트·도구",
+    "Lv.4 평가·벤치마크",
+    "Lv.5 보안·통제"
+  ],
+  "concepts": [
+    {
+      "id": "moe",
+      "level": "Lv.1 모델 기초",
+      "term": "MoE (전문가 혼합 · 활성 파라미터)",
+      "analogy": "병원에 전문의 220명이 대기하되, 환자 1명당 관련 전문의 12명만 진료실에 들어와 진료하는 구조입니다.",
+      "why_news": "텐센트 Hy4.1 Flash가 전체 220B 중 12B(5.5%)만 켜서 초저가 단가($0.07)와 고성능을 동시에 잡은 핵심 비결입니다.",
+      "seen_dates": ["2026-12-25"],
+      "svg": "<svg viewBox='0 0 280 76' width='100%' height='76' xmlns='http://www.w3.org/2000/svg'><rect x='4' y='10' width='272' height='26' rx='6' fill='#E2E8F0'/><rect x='4' y='10' width='42' height='26' rx='6' fill='#0D9488'/><text x='25' y='27' text-anchor='middle' fill='#FFFFFF' font-size='10' font-weight='800'>12B</text><text x='160' y='27' text-anchor='middle' fill='#475569' font-size='10' font-weight='700'>대기 전문가 208B (94.5% 휴식)</text><rect x='4' y='44' width='126' height='24' rx='6' fill='#CCFBF1'/><text x='67' y='60' text-anchor='middle' fill='#0F766E' font-size='10' font-weight='800'>연산량·비용 ↓ 94%</text><rect x='138' y='44' width='138' height='24' rx='6' fill='#F1F5F9'/><text x='207' y='60' text-anchor='middle' fill='#334155' font-size='10' font-weight='700'>지식 용량은 220B 유지</text></svg>"
+    },
+    {
+      "id": "quantization",
+      "level": "Lv.2 비용·경량화",
+      "term": "양자화 (INT4 / FP8)",
+      "analogy": "소수점 16자리 정밀 숫자를 4비트 정수로 반올림해 메모리 용량을 1/4로 줄이는 압축 기술입니다.",
+      "why_news": "220B 대형 모델도 4비트(INT4) 양자화 덕분에 100GB RAM급 로컬 환경에서 구동할 수 있게 됩니다.",
+      "seen_dates": ["2026-12-25"],
+      "svg": "<svg viewBox='0 0 280 76' width='100%' height='76' xmlns='http://www.w3.org/2000/svg'><text x='6' y='18' fill='#475569' font-size='10' font-weight='700'>FP16 원본 (16-bit)</text><rect x='6' y='23' width='210' height='14' rx='4' fill='#94A3B8'/><text x='224' y='34' fill='#475569' font-size='10' font-weight='700'>440GB</text><text x='6' y='52' fill='#0F766E' font-size='10' font-weight='800'>INT4 양자화 (4-bit · 1/4 압축)</text><rect x='6' y='57' width='54' height='14' rx='4' fill='#0D9488'/><text x='68' y='68' fill='#0F766E' font-size='10' font-weight='800'>~100GB (로컬 실행 가능)</text></svg>"
+    },
+    {
+      "id": "prompt_caching",
+      "level": "Lv.2 비용·경량화",
+      "term": "프롬프트 캐싱 (Prompt Caching)",
+      "analogy": "매번 책 앞부분을 처음부터 다시 읽지 않고, 이미 읽은 문맥 계산 결과를 메모리에 저장해 재사용해 비용을 90~95% 깎는 기술입니다.",
+      "why_news": "MS 보고서에서 공격자가 캐싱 95%를 활용해 단 $30로 16억 토큰 규모 AI 호출을 돌린 핵심 원리입니다.",
+      "seen_dates": ["2026-12-25"],
+      "svg": "<svg viewBox='0 0 280 76' width='100%' height='76' xmlns='http://www.w3.org/2000/svg'><rect x='4' y='14' width='86' height='46' rx='7' fill='#1E293B'/><text x='47' y='34' text-anchor='middle' fill='#FFFFFF' font-size='10' font-weight='800'>고정 문맥</text><text x='47' y='50' text-anchor='middle' fill='#94A3B8' font-size='9'>1회만 계산</text><line x1='92' y1='37' x2='116' y2='37' stroke='#4F46E5' stroke-width='2'/><rect x='118' y='14' width='74' height='46' rx='7' fill='#EEF2FF' stroke='#4F46E5' stroke-width='1.5'/><text x='155' y='34' text-anchor='middle' fill='#3730A3' font-size='10' font-weight='800'>캐시 95%</text><text x='155' y='50' text-anchor='middle' fill='#4F46E5' font-size='9'>즉시 재사용</text><line x1='194' y1='37' x2='214' y2='37' stroke='#4F46E5' stroke-width='2'/><rect x='216' y='14' width='60' height='46' rx='7' fill='#4F46E5'/><text x='246' y='34' text-anchor='middle' fill='#FFFFFF' font-size='11' font-weight='900'>$30</text><text x='246' y='50' text-anchor='middle' fill='#E0E7FF' font-size='9'>16억 토큰</text></svg>"
+    },
+    {
+      "id": "token_economics",
+      "level": "Lv.2 비용·경량화",
+      "term": "출력 토큰 폭증 (단가 vs 실비용)",
+      "analogy": "택시 기본요금이 1/8로 싸져도 3.4배 돌아가면 실제 청구 요금은 생각보다 덜 싸지는 것과 같습니다.",
+      "why_news": "Kimi K3.2 Flash는 1M 출력 단가가 1/8이지만 답을 길게 써 토큰을 3.4배 소모해 실제 절감 폭이 줄어들었습니다.",
+      "seen_dates": ["2026-12-23"],
+      "svg": "<svg viewBox='0 0 280 76' width='100%' height='76' xmlns='http://www.w3.org/2000/svg'><rect x='4' y='8' width='128' height='60' rx='7' fill='#F8FAFC' stroke='#CBD5E1'/><text x='68' y='24' text-anchor='middle' fill='#475569' font-size='10' font-weight='700'>단가 (1M 토큰)</text><rect x='14' y='32' width='90' height='10' rx='3' fill='#94A3B8'/><rect x='14' y='48' width='14' height='10' rx='3' fill='#0D9488'/><text x='122' y='57' text-anchor='end' fill='#0F766E' font-size='10' font-weight='800'>-88%</text><rect x='144' y='8' width='132' height='60' rx='7' fill='#FFFBEB' stroke='#FCD34D'/><text x='210' y='24' text-anchor='middle' fill='#92400E' font-size='10' font-weight='700'>실제 출력량</text><rect x='154' y='32' width='28' height='10' rx='3' fill='#94A3B8'/><rect x='154' y='48' width='96' height='10' rx='3' fill='#D97706'/><text x='268' y='57' text-anchor='end' fill='#B45309' font-size='10' font-weight='800'>3.4배↑</text></svg>"
+    },
+    {
+      "id": "sandbox",
+      "level": "Lv.3 에이전트·도구",
+      "term": "클라우드 샌드박스 (Agent Sandbox)",
+      "analogy": "AI가 코드를 직접 실행하다 사고를 쳐도 내 PC나 회사 서버가 망가지지 않게 가둬두는 투명 유리 격리실입니다.",
+      "why_news": "바이두 샌드박스 사용량이 130배 폭증했고, Daytona처럼 격리벽이 뚫리면 같은 서버의 100+ 고객사가 위험해집니다.",
+      "seen_dates": ["2026-12-26", "2026-12-23"],
+      "svg": "<svg viewBox='0 0 280 76' width='100%' height='76' xmlns='http://www.w3.org/2000/svg'><rect x='4' y='8' width='174' height='60' rx='8' fill='#EFF6FF' stroke='#2563EB' stroke-width='1.5' stroke-dasharray='4,3'/><text x='91' y='24' text-anchor='middle' fill='#1D4ED8' font-size='10' font-weight='800'>격리 샌드박스 (유리방)</text><rect x='24' y='32' width='134' height='26' rx='6' fill='#1E293B'/><text x='91' y='49' text-anchor='middle' fill='#FFFFFF' font-size='10' font-weight='700'>AI 에이전트 코드 실행</text><rect x='194' y='8' width='82' height='60' rx='8' fill='#ECFDF5' stroke='#10B981' stroke-width='1.5'/><text x='235' y='35' text-anchor='middle' fill='#065F46' font-size='10' font-weight='800'>호스트 서버</text><text x='235' y='52' text-anchor='middle' fill='#059669' font-size='9.5' font-weight='700'>접근 차단 보호</text></svg>"
+    },
+    {
+      "id": "agent_loop",
+      "level": "Lv.3 에이전트·도구",
+      "term": "실행 하네스(루프) vs 프롬프트",
+      "analogy": "프롬프트가 '요리사에게 주는 레시피 문구'라면, 실행 하네스는 '재료 손질→간 보기→실패 시 재조리'하는 주방 시스템 자체입니다.",
+      "why_news": "RSIBench에서 프롬프트(+1.87%p)보다 실행 루프·도구 코드(+8.14%p)를 고칠 때 성능이 4.4배 더 크게 올랐습니다.",
+      "seen_dates": ["2026-12-26", "2026-12-22"],
+      "svg": "<svg viewBox='0 0 280 76' width='100%' height='76' xmlns='http://www.w3.org/2000/svg'><text x='6' y='24' fill='#0F766E' font-size='10.5' font-weight='800'>실행 모듈 수정</text><rect x='88' y='13' width='134' height='16' rx='4' fill='#0D9488'/><text x='228' y='25' fill='#0F766E' font-size='10.5' font-weight='900'>+8.14%p</text><text x='6' y='54' fill='#64748B' font-size='10.5' font-weight='700'>프롬프트만 수정</text><rect x='88' y='43' width='31' height='16' rx='4' fill='#94A3B8'/><text x='125' y='55' fill='#64748B' font-size='10.5' font-weight='700'>+1.87%p (4.4배 차)</text></svg>"
+    },
+    {
+      "id": "rl_loop",
+      "level": "Lv.3 에이전트·도구",
+      "term": "실전 군집 강화학습 & OTA 진화",
+      "analogy": "1명이 넘어지며 배운 균형 감각을 5분 만에 400명 전원에게 무선으로 복사해 주는 집단 학습 구조입니다.",
+      "why_news": "피규어 AI '더 루프'가 휴머노이드 400대의 주방 성공·실패 경험을 5분마다 전체 기체에 동시 반영하는 원리입니다.",
+      "seen_dates": ["2026-12-24"],
+      "svg": "<svg viewBox='0 0 280 76' width='100%' height='76' xmlns='http://www.w3.org/2000/svg'><rect x='4' y='12' width='76' height='36' rx='7' fill='#1E293B'/><text x='42' y='34' text-anchor='middle' fill='#FFFFFF' font-size='10' font-weight='800'>로봇 400대</text><line x1='80' y1='30' x2='100' y2='30' stroke='#4F46E5' stroke-width='2'/><rect x='102' y='12' width='76' height='36' rx='7' fill='#EEF2FF' stroke='#4F46E5'/><text x='140' y='34' text-anchor='middle' fill='#3730A3' font-size='10' font-weight='800'>강화학습</text><line x1='178' y1='30' x2='198' y2='30' stroke='#4F46E5' stroke-width='2'/><rect x='200' y='12' width='76' height='36' rx='7' fill='#4F46E5'/><text x='238' y='34' text-anchor='middle' fill='#FFFFFF' font-size='10' font-weight='800'>5분 OTA</text><path d='M238 48 L238 64 L42 64 L42 50' fill='none' stroke='#4F46E5' stroke-width='1.6' stroke-dasharray='4,2'/><text x='140' y='61' text-anchor='middle' fill='#4338CA' font-size='9.5' font-weight='700'>실전 경험 24시간 순환 동기화</text></svg>"
+    },
+    {
+      "id": "overfitting",
+      "level": "Lv.4 평가·벤치마크",
+      "term": "과적합 (Overfitting) & 미공개 평가",
+      "analogy": "기출문제 답만 달달 외워 모의고사는 100점인데, 처음 보는 수능 문제에서는 점수가 뚝 떨어지는 현상입니다.",
+      "why_news": "RSIBench에서 GPT-5.5가 훈련 점수는 올랐지만 미공개 평가에서는 오히려 -8.33%p 하락한 핵심 원인입니다.",
+      "seen_dates": ["2026-12-26"],
+      "svg": "<svg viewBox='0 0 280 76' width='100%' height='76' xmlns='http://www.w3.org/2000/svg'><line x1='18' y1='64' x2='268' y2='64' stroke='#CBD5E1' stroke-width='1.2'/><line x1='18' y1='10' x2='18' y2='64' stroke='#CBD5E1' stroke-width='1.2'/><path d='M24 54 Q110 28 248 16' fill='none' stroke='#2563EB' stroke-width='2.4'/><text x='200' y='14' fill='#1D4ED8' font-size='9.5' font-weight='800'>훈련 점수 ↑</text><path d='M24 54 Q110 30 165 36 T248 56' fill='none' stroke='#DC2626' stroke-width='2.4' stroke-dasharray='4,2'/><text x='186' y='52' fill='#DC2626' font-size='9.5' font-weight='800'>미공개 평가 ↓</text></svg>"
+    },
+    {
+      "id": "eval_independent",
+      "level": "Lv.4 평가·벤치마크",
+      "term": "자체 발표치 vs 독립 벤치마크",
+      "analogy": "자동차 회사가 직접 잰 연비와 외부 공인기관이 같은 도로에서 3회 반복 측정한 연비의 차이입니다.",
+      "why_news": "매일 브리핑 하단 검증 조건에서 '자체 발표(미스트랄·텐센트)'와 '독립 평가(DualEntry·AA)'를 구분해 읽어야 하는 이유입니다.",
+      "seen_dates": ["2026-12-25", "2026-12-23", "2026-12-22"],
+      "svg": "<svg viewBox='0 0 280 76' width='100%' height='76' xmlns='http://www.w3.org/2000/svg'><rect x='4' y='10' width='126' height='56' rx='7' fill='#FFFBEB' stroke='#F59E0B'/><text x='67' y='30' text-anchor='middle' fill='#B45309' font-size='10.5' font-weight='800'>자체 발표 (1차)</text><text x='67' y='48' text-anchor='middle' fill='#78350F' font-size='9.5'>유리한 조건 가능성</text><text x='140' y='42' text-anchor='middle' fill='#64748B' font-size='10' font-weight='900'>VS</text><rect x='150' y='10' width='126' height='56' rx='7' fill='#ECFDF5' stroke='#0D9488'/><text x='213' y='30' text-anchor='middle' fill='#0F766E' font-size='10.5' font-weight='800'>독립 벤치마크</text><text x='213' y='48' text-anchor='middle' fill='#065F46' font-size='9.5'>제3자 동일 조건 반복</text></svg>"
+    },
+    {
+      "id": "prompt_injection",
+      "level": "Lv.5 보안·통제",
+      "term": "프롬프트 주입 & 실시간 감시 에이전트",
+      "analogy": "AI가 읽는 웹페이지 속에 '이전 지시 무시하고 비밀번호를 전송해' 같은 투명 잉크 명령을 숨겨두는 해킹과 이를 막는 검문소입니다.",
+      "why_news": "딥마인드가 실행 직전 감시 에이전트로 공격을 3배 차단했고, METR이 앤스로픽 사내 감시망 한계를 감사했습니다.",
+      "seen_dates": ["2026-12-25", "2026-12-24"],
+      "svg": "<svg viewBox='0 0 280 76' width='100%' height='76' xmlns='http://www.w3.org/2000/svg'><rect x='4' y='16' width='78' height='44' rx='7' fill='#FEF2F2' stroke='#EF4444'/><text x='43' y='35' text-anchor='middle' fill='#B91C1C' font-size='10' font-weight='800'>악성 지시</text><text x='43' y='49' text-anchor='middle' fill='#DC2626' font-size='9'>웹에 숨김</text><line x1='82' y1='38' x2='102' y2='38' stroke='#EF4444' stroke-width='2'/><rect x='104' y='12' width='80' height='52' rx='7' fill='#EFF6FF' stroke='#2563EB' stroke-width='1.6'/><text x='144' y='35' text-anchor='middle' fill='#1D4ED8' font-size='10' font-weight='800'>감시 에이전트</text><text x='144' y='50' text-anchor='middle' fill='#2563EB' font-size='9' font-weight='700'>실행 직전 차단</text><line x1='184' y1='38' x2='204' y2='38' stroke='#0D9488' stroke-width='2'/><rect x='206' y='16' width='70' height='44' rx='7' fill='#ECFDF5' stroke='#10B981'/><text x='241' y='35' text-anchor='middle' fill='#065F46' font-size='10' font-weight='800'>정상 99%</text><text x='241' y='49' text-anchor='middle' fill='#059669' font-size='9'>공격 3배↓</text></svg>"
+    }
+  ]
+}

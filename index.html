@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>일일 AI 연구·기술 PNG 브리핑 아카이브</title>
+  <title>AI 트렌드 &amp; 기본기 허브</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
@@ -13,61 +13,165 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="pill">DAILY BRIEF · 1080×1920 PNG</span>
-        <h1>일일 AI 연구·기술 브리핑 아카이브</h1>
+        <span class="pill">AI TREND HUB</span>
+        <h1>AI 트렌드 &amp; 기본기 허브</h1>
       </div>
+
+      <nav class="main-tabs" id="mainTabs" role="tablist">
+        <button class="main-tab active" data-tab="daily" type="button">📰 데일리 브리핑</button>
+        <button class="main-tab" data-tab="concepts" type="button">🎓 AI 기본기 도감 <span id="conceptCountBadge" class="tab-badge">0</span></button>
+        <button class="main-tab" data-tab="radar" type="button">📈 트렌드 레이더</button>
+      </nav>
+
       <div class="topbar-actions">
-        <span id="metaStats" class="meta-stats">아카이브 로딩 중…</span>
-        <button id="promptBtn" class="btn-outline" type="button">예약 프롬프트 양식</button>
-        <button id="themeToggle" class="btn-outline" type="button" title="테마 전환">☀️ / 🌙</button>
+        <span id="progressBadge" class="progress-badge" title="학습 완료한 기본기 개념">✓ 0 / 0 학습</span>
+        <button id="promptBtn" class="btn-outline" type="button">프롬프트</button>
+        <button id="themeToggle" class="btn-outline" type="button" title="라이트/다크 전환">☀️ / 🌙</button>
       </div>
     </div>
   </header>
 
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="sidebar-head">
-        <input id="searchInput" type="search" placeholder="날짜·제목·키워드 검색…" aria-label="브리핑 검색" />
-        <label class="fav-filter">
-          <input id="onlyFav" type="checkbox" />
-          <span>즐겨찾기만</span>
-        </label>
-      </div>
-      <div id="archiveList" class="archive-list" role="list">
-        <div class="empty-msg">목록을 불러오는 중입니다…</div>
-      </div>
-    </aside>
-
-    <main class="viewer">
-      <div id="viewerToolbar" class="viewer-toolbar" hidden>
-        <div>
-          <div id="viewDate" class="view-date"></div>
-          <div id="viewOrigin" class="view-origin"></div>
-        </div>
-        <div class="toolbar-btns">
-          <div class="segmented" role="group" aria-label="보기 형식">
-            <button id="modePng" class="seg-btn active" type="button">PNG 1장</button>
-            <button id="modeHtml" class="seg-btn" type="button">HTML 원본</button>
+  <div class="page-wrap">
+    <!-- ==================== TAB 1: DAILY BRIEFING (FIXED 3-COL GEOMETRY) ==================== -->
+    <section id="tab-daily" class="tab-view active">
+      <div class="daily-grid">
+        <!-- COL 1: Ultra-Slim Date Picker -->
+        <aside class="panel panel-dates">
+          <div class="panel-head">
+            <h2 class="panel-title">📅 날짜 선택</h2>
+            <span id="briefingCountMeta" class="panel-sub">0일치</span>
           </div>
-          <button id="favBtn" class="btn-outline" type="button">☆ 즐겨찾기</button>
-          <button id="zoomBtn" class="btn-outline" type="button">확대 보기</button>
-          <a id="downloadBtn" class="btn-primary" href="#" download>PNG 저장</a>
+          <div class="date-controls">
+            <input id="dateSearch" type="search" placeholder="날짜·키워드 검색…" aria-label="브리핑 검색" />
+            <label class="fav-toggle">
+              <input id="onlyFav" type="checkbox" />
+              <span>즐겨찾기만</span>
+            </label>
+          </div>
+          <div id="dateList" class="date-list" role="list">
+            <div class="empty-msg">목록을 불러오는 중…</div>
+          </div>
+        </aside>
+
+        <!-- COL 2: Fixed Center 1080x1920 PNG Showcase -->
+        <main class="panel panel-center">
+          <div class="center-toolbar">
+            <div class="center-meta">
+              <div id="viewDate" class="center-title">로딩 중…</div>
+              <div id="viewOrigin" class="center-sub">1080×1920 세로 1장 브리핑</div>
+            </div>
+            <div class="toolbar-actions">
+              <div class="segmented">
+                <button id="modePng" class="seg-btn active" type="button">PNG</button>
+                <button id="modeHtml" class="seg-btn" type="button">HTML</button>
+              </div>
+              <button id="favBtn" class="btn-icon" type="button" title="즐겨찾기">☆</button>
+              <button id="zoomBtn" class="btn-outline" type="button">확대</button>
+              <button id="shareBtn" class="btn-outline" type="button">링크 복사</button>
+              <a id="downloadBtn" class="btn-primary" href="#" download>PNG 저장</a>
+            </div>
+          </div>
+
+          <div class="center-body">
+            <div id="stageWrap" class="stage-wrap">
+              <div class="empty-msg">브리핑 이미지를 불러오는 중…</div>
+            </div>
+            <div id="notesBox" class="notes-box" hidden>
+              <div class="notes-head">
+                <span>출처 및 보충 검증 조건</span>
+                <button id="copyNotesBtn" class="btn-mini" type="button">복사</button>
+              </div>
+              <ul id="notesList" class="notes-list"></ul>
+              <div id="sourcesLine" class="sources-line"></div>
+            </div>
+          </div>
+        </main>
+
+        <!-- COL 3: Fixed-Height Visual AI Fundamentals Linked to Selected Date -->
+        <aside class="panel panel-concepts-side">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">🧠 오늘 뉴스 속 AI 기본기</h2>
+              <div class="panel-sub">도식으로 10초 이해 · 도감에 자동 누적</div>
+            </div>
+            <button id="openAllConceptsBtn" class="btn-mini" type="button">도감 전체 →</button>
+          </div>
+          <div id="linkedConcepts" class="linked-concepts-list">
+            <div class="empty-msg">연결된 기본기 카드를 불러오는 중…</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ACCUMULATIVE AI FUNDAMENTALS GLOSSARY ==================== -->
+    <section id="tab-concepts" class="tab-view" hidden>
+      <div class="concepts-hero">
+        <div class="concepts-hero-left">
+          <span class="hero-tag">자동 누적 도감 · 매일 새 개념 확장</span>
+          <h2>트렌드를 읽기 위한 AI 기본기 도감</h2>
+          <p>어려운 수식 대신 <strong>직관적인 도식 + 비유 + 실제 브리핑 뉴스 사례</strong>로 익힙니다. 매일 브리핑에 새로운 핵심 개념이 등장하면 도감에 자동 누적됩니다.</p>
+        </div>
+        <div class="concepts-hero-right">
+          <div class="progress-row">
+            <span>내 학습 완료율</span>
+            <strong id="curriculumPct">0% (0/0)</strong>
+          </div>
+          <div class="progress-track">
+            <div id="curriculumBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <input id="conceptSearch" class="concept-search" type="search" placeholder="개념·비유·뉴스 키워드 검색…" />
         </div>
       </div>
 
-      <section id="stageWrap" class="stage-wrap">
-        <div class="empty-msg">브리핑을 불러오는 중입니다…</div>
-      </section>
+      <div id="levelFilters" class="filter-bar"></div>
+      <div id="conceptGrid" class="concept-grid"></div>
+    </section>
 
-      <section id="notesCard" class="notes-card" hidden>
-        <div class="notes-head">
-          <h2>핵심 출처 및 보충 검증 조건</h2>
-          <button id="copyNotesBtn" class="btn-ghost" type="button">텍스트 복사</button>
+    <!-- ==================== TAB 3: VISUAL AI TREND RADAR ==================== -->
+    <section id="tab-radar" class="tab-view" hidden>
+      <div class="radar-top-grid">
+        <!-- Visual 5-Axis SVG Radar Chart -->
+        <div class="radar-card">
+          <div class="radar-card-head">
+            <div>
+              <h2>📡 AI 트렌드 5축 레이더</h2>
+              <p class="radar-sub">누적 브리핑 이슈가 어느 분야로 쏠리고 있는지 한눈에 파악합니다.</p>
+            </div>
+            <span id="radarTotalBadge" class="pill">0건 분석</span>
+          </div>
+          <div class="radar-visual-split">
+            <div id="radarSvgWrap" class="radar-svg-wrap"></div>
+            <div id="themeBars" class="theme-bars"></div>
+          </div>
         </div>
-        <ul id="notesList" class="notes-list"></ul>
-        <div id="sourcesLine" class="sources-line"></div>
-      </section>
-    </main>
+
+        <!-- Heatmap + Weekly Megatrend Synthesis -->
+        <div class="radar-card">
+          <div class="radar-card-head">
+            <div>
+              <h2>🗓️ 일자별 테마 히트맵 &amp; 주간 핵심 흐름</h2>
+              <p class="radar-sub">최근 날짜별 이슈 분포와 주간 메가트렌드 요약</p>
+            </div>
+            <span id="weekBadge" class="pill">WEEKLY</span>
+          </div>
+          <div id="heatmapWrap" class="heatmap-wrap"></div>
+          <div id="weeklyWrap" class="weekly-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Big Tech Player Share + Timeline -->
+      <div class="radar-card radar-bottom">
+        <div class="radar-card-head">
+          <div>
+            <h2>🏢 주요 플레이어별 비중 &amp; 행보 타임라인</h2>
+            <p class="radar-sub">Google · Anthropic · OpenAI · 중국·오픈소스의 최근 핵심 움직임을 비교합니다.</p>
+          </div>
+          <div id="companyFilters" class="filter-bar compact"></div>
+        </div>
+        <div id="companyShareBar" class="company-share-wrap"></div>
+        <div id="timelineGrid" class="timeline-grid"></div>
+      </div>
+    </section>
   </div>
 
   <!-- Lightbox Modal -->
@@ -84,8 +188,8 @@
     <div class="modal-backdrop" data-close="promptModal"></div>
     <div class="modal-card">
       <div class="modal-head">
-        <h3>제미나이 예약 브리핑 원본 프롬프트 (매일 오전 07:00 KST)</h3>
-        <button class="modal-close-inline" type="button" data-close="promptModal">닫기</button>
+        <h3>자동 브리핑 원본 프롬프트 (매일 05:30 KST 자동 실행)</h3>
+        <button class="btn-mini" type="button" data-close="promptModal">닫기</button>
       </div>
       <pre id="promptText" class="prompt-pre">불러오는 중…</pre>
     </div>

@@ -16,5 +16,31 @@
     "앤스로픽 AI 연구 실태: 연구원 1인당 일일 지출($2.3만·상위 10% $25.2만)은 팀 공용 에이전트 분담분과 API 정가 환산치를 포함한 수치로 실제 내부 원가와는 차이가 있으며, 542개 연구 업무 중 완전 자율화(AL5)된 영역은 아직 없습니다.",
     "Daytona 탈출 & 美 하원 칩 통제법: Daytona·Sysbox 결함(CVE-2026-138002 등)은 10월 5일 긴급 패치 및 Sysbox 0.7.2로 수정 완료됐고, 미 하원 331-0 통과 법안(Export Controls Modernization·MATCH Act)은 대통령 서명 절차만 남겨둔 상태입니다."
   ],
-  "sources": "Moonshot AI · Artificial Analysis · Anthropic · CodeAnt AI · AP/AraGeek"
+  "sources": "Moonshot AI · Artificial Analysis · Anthropic · CodeAnt AI · AP/AraGeek",
+  "tags": [
+    "Kimi Flash",
+    "샌드박스 탈출",
+    "칩 통제법"
+  ],
+  "concept_ids": [
+    "token_economics",
+    "sandbox",
+    "eval_independent"
+  ],
+  "themes": [
+    "초저가·경량화",
+    "자율 에이전트",
+    "에이전트 보안",
+    "피지컬·인프라"
+  ],
+  "players": [
+    {
+      "company": "중국·오픈소스",
+      "summary": "문샷 AI Kimi K3.2 Flash 출시(출력 단가 1/8, 단 출력량 3.4배)"
+    },
+    {
+      "company": "Anthropic",
+      "summary": "사내 AI 연구 실태 공개 — 연구원당 에이전트 지출 100배($2.3만/일), 분석 78% 자동화"
+    }
+  ]
 }

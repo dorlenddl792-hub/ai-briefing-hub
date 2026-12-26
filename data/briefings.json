@@ -1,6 +1,6 @@
 {
   "hub_title": "일일 AI 연구·기술 PNG 브리핑",
-  "updated_kst": "2026-12-26 16:32 KST",
+  "updated_kst": "2026-12-26 16:53 KST",
   "total_briefings": 5,
   "briefings": [
     {
@@ -21,6 +21,40 @@
         "바이두 샤오다 & 바이트댄스: 바이두의 Dazi 7,000개사 및 모델(30배)·샌드박스(130배) 증가 배수는 사측 자체 발표치(절대 규모 미공개)이며, 우융후이 퇴사 및 70명 이탈은 외신·현지 매체 보도 기준(사측 공식 확인 전)입니다."
       ],
       "sources": "OneLittleWeb · RSIBench(UBC/CMU/Google) · Baidu · The Information/SCMP",
+      "tags": [
+        "빅3 트래픽",
+        "자가개선",
+        "샌드박스"
+      ],
+      "concept_ids": [
+        "sandbox",
+        "agent_loop",
+        "overfitting"
+      ],
+      "themes": [
+        "프론티어·평가",
+        "자율 에이전트",
+        "에이전트 보안",
+        "피지컬·인프라"
+      ],
+      "players": [
+        {
+          "company": "Google",
+          "summary": "Gemini 연간 웹 방문 116.8억(+353%) 2위 도약 · RSIBench 공동 발표"
+        },
+        {
+          "company": "Anthropic",
+          "summary": "Claude 연간 웹 방문 70.9억(+508%) 급성장 · RSIBench 1위(+8.33%p)"
+        },
+        {
+          "company": "OpenAI",
+          "summary": "ChatGPT 챗봇 웹 점유율 77% → 63.8% 하락 · GPT-5.5 미공개 평가 과적합(-8.33%p)"
+        },
+        {
+          "company": "중국·오픈소스",
+          "summary": "바이두 무인 에이전트 '샤오다'·샌드박스 130배 폭증 / 바이트댄스 우융후이 퇴사"
+        }
+      ],
       "has_png": true,
       "has_html": true
     },
@@ -42,6 +76,36 @@
         "MS·클라우드플레어 & DualEntry: MS의 $30 추론 비용은 단일 공격 서버의 5일간 모델 호출비 추정치이며 표적 25곳은 침해 확정 수가 아니고, DualEntry 회계 평가는 101개 시뮬레이션 과제를 3회 반복(총 303회) 측정한 독립 벤치마크입니다."
       ],
       "sources": "Tencent Hunyuan · METR · Microsoft Security · Cloudflare · DualEntry",
+      "tags": [
+        "MoE 초저가",
+        "METR 감사",
+        "회계 1위"
+      ],
+      "concept_ids": [
+        "moe",
+        "prompt_caching",
+        "quantization"
+      ],
+      "themes": [
+        "초저가·경량화",
+        "에이전트 보안",
+        "에이전트 보안",
+        "프론티어·평가"
+      ],
+      "players": [
+        {
+          "company": "중국·오픈소스",
+          "summary": "텐센트 Hy4.1 Flash(220B 중 12B 활성·5.5%) 오픈 가중치 공개"
+        },
+        {
+          "company": "Anthropic",
+          "summary": "METR 사내 감시망 감사(사전 차단 15%) / Claude Opus 5.6 회계 AI 평가 1위(92.1%)"
+        },
+        {
+          "company": "Google",
+          "summary": "Gemini 4 Neon·Argon, DualEntry 독립 회계 평가 91.1% 2위"
+        }
+      ],
       "has_png": true,
       "has_html": true
     },
@@ -63,6 +127,36 @@
         "미스트랄 과학팀 & 피규어 AI '더 루프': 미스트랄의 2026 IMO 42/42($1 미만) 및 CritPt v2·Riemann-bench 수치는 자체 발표 기준이며, 피규어 AI '더 루프'는 400대 실전 강화학습 시설 공개 단계로 구체적 작업 성공률 지표는 아직 공개되지 않았습니다."
       ],
       "sources": "Anthropic · Google DeepMind · Mistral AI · Figure AI (12/22~23 발표)",
+      "tags": [
+        "보안 스캐너",
+        "감시 에이전트",
+        "휴머노이드"
+      ],
+      "concept_ids": [
+        "prompt_injection",
+        "rl_loop",
+        "eval_independent"
+      ],
+      "themes": [
+        "에이전트 보안",
+        "에이전트 보안",
+        "초저가·경량화",
+        "피지컬·인프라"
+      ],
+      "players": [
+        {
+          "company": "Anthropic",
+          "summary": "무료 AI 보안 스캐너로 11주간 오픈소스 취약점 21,337건 패치"
+        },
+        {
+          "company": "Google",
+          "summary": "딥마인드 실시간 보안 감시 에이전트 공개 — 프롬프트 주입 3배 차단"
+        },
+        {
+          "company": "중국·오픈소스",
+          "summary": "미스트랄 과학팀 출범 · Mistral 5 Flash 1달러 미만 IMO 42/42 발표"
+        }
+      ],
       "has_png": true,
       "has_html": true
     },
@@ -85,6 +179,32 @@
         "Daytona 탈출 & 美 하원 칩 통제법: Daytona·Sysbox 결함(CVE-2026-138002 등)은 10월 5일 긴급 패치 및 Sysbox 0.7.2로 수정 완료됐고, 미 하원 331-0 통과 법안(Export Controls Modernization·MATCH Act)은 대통령 서명 절차만 남겨둔 상태입니다."
       ],
       "sources": "Moonshot AI · Artificial Analysis · Anthropic · CodeAnt AI · AP/AraGeek",
+      "tags": [
+        "Kimi Flash",
+        "샌드박스 탈출",
+        "칩 통제법"
+      ],
+      "concept_ids": [
+        "token_economics",
+        "sandbox",
+        "eval_independent"
+      ],
+      "themes": [
+        "초저가·경량화",
+        "자율 에이전트",
+        "에이전트 보안",
+        "피지컬·인프라"
+      ],
+      "players": [
+        {
+          "company": "중국·오픈소스",
+          "summary": "문샷 AI Kimi K3.2 Flash 출시(출력 단가 1/8, 단 출력량 3.4배)"
+        },
+        {
+          "company": "Anthropic",
+          "summary": "사내 AI 연구 실태 공개 — 연구원당 에이전트 지출 100배($2.3만/일), 분석 78% 자동화"
+        }
+      ],
       "has_png": true,
       "has_html": true
     },
@@ -97,7 +217,7 @@
       "html": "briefings/2026-12-22/briefing.html",
       "titles": [
         "1. 앤스로픽 Claude Opus·Sonnet 5.6 출시 — 가격 동결·3D 제작",
-        "2. 오픈AI Voyager &amp; GPT-Ada 공개 — 칩·로봇 설계 연구 모델",
+        "2. 오픈AI Voyager & GPT-Ada 공개 — 칩·로봇 설계 연구 모델",
         "3. AI 에이전트 팀 운영 실패 연구 — 가상 과금 무효, 문서 규칙 필수",
         "4. AI 코딩 검증 언어 Rattle 공개 — 기계어까지 수학으로 검증"
       ],
@@ -107,6 +227,32 @@
         "멀티에이전트 연구 & Rattle: 두 결과 모두 앤스로픽 자체 연구·오픈소스 발표 기준이며, Rattle의 100ms 증분 빌드는 목표치이고 현재는 12코어 기준 표준 라이브러리 초기 검증 약 5분·전체 테스트 약 90분이 소요됩니다."
       ],
       "sources": "Anthropic 공식 발표·논문·GitHub · OpenAI Voyager 발표 (12/21)",
+      "tags": [
+        "Opus 5.6",
+        "Voyager",
+        "멀티에이전트"
+      ],
+      "concept_ids": [
+        "agent_loop",
+        "eval_independent",
+        "moe"
+      ],
+      "themes": [
+        "프론티어·평가",
+        "프론티어·평가",
+        "자율 에이전트",
+        "에이전트 보안"
+      ],
+      "players": [
+        {
+          "company": "Anthropic",
+          "summary": "Claude Opus·Sonnet 5.6 출시(가격 동결·3D Builds) / 멀티에이전트 연구·Rattle 공개"
+        },
+        {
+          "company": "OpenAI",
+          "summary": "Voyager & GPT-Ada(올해 51번째 공개 모델) 기업·연구 파트너 한정 공개"
+        }
+      ],
       "has_png": true,
       "has_html": true
     }

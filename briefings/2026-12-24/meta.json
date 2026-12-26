@@ -15,5 +15,35 @@
     "앤스로픽 OSS 스캐너 & 딥마인드 감시 에이전트: 앤스로픽 스캐너의 고위험군 표본 100건 중 99건이 외부 전문가 기준을 통과했고 패치 중앙 소요 기간은 6.6일(고위험 4.7일)이었으며, 딥마인드 실시간 감시 에이전트는 순수 AI 감시 모델 대비 적대적 공격을 4배 더 차단했습니다.",
     "미스트랄 과학팀 & 피규어 AI '더 루프': 미스트랄의 2026 IMO 42/42($1 미만) 및 CritPt v2·Riemann-bench 수치는 자체 발표 기준이며, 피규어 AI '더 루프'는 400대 실전 강화학습 시설 공개 단계로 구체적 작업 성공률 지표는 아직 공개되지 않았습니다."
   ],
-  "sources": "Anthropic · Google DeepMind · Mistral AI · Figure AI (12/22~23 발표)"
+  "sources": "Anthropic · Google DeepMind · Mistral AI · Figure AI (12/22~23 발표)",
+  "tags": [
+    "보안 스캐너",
+    "감시 에이전트",
+    "휴머노이드"
+  ],
+  "concept_ids": [
+    "prompt_injection",
+    "rl_loop",
+    "eval_independent"
+  ],
+  "themes": [
+    "에이전트 보안",
+    "에이전트 보안",
+    "초저가·경량화",
+    "피지컬·인프라"
+  ],
+  "players": [
+    {
+      "company": "Anthropic",
+      "summary": "무료 AI 보안 스캐너로 11주간 오픈소스 취약점 21,337건 패치"
+    },
+    {
+      "company": "Google",
+      "summary": "딥마인드 실시간 보안 감시 에이전트 공개 — 프롬프트 주입 3배 차단"
+    },
+    {
+      "company": "중국·오픈소스",
+      "summary": "미스트랄 과학팀 출범 · Mistral 5 Flash 1달러 미만 IMO 42/42 발표"
+    }
+  ]
 }

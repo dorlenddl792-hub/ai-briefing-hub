@@ -28,6 +28,9 @@ from render_png import BRIEFINGS_DIR, DATA_DIR, KST, ROOT_DIR, rebuild_index, re
 
 PROMPT_PATH = ROOT_DIR / "prompts" / "daily_briefing_prompt.txt"
 REFERENCE_HTML_PATH = BRIEFINGS_DIR / "2026-12-25" / "briefing.html"
+CONCEPTS_PATH = DATA_DIR / "concepts.json"
+RADAR_THEMES = ["에이전트 보안", "초저가·경량화", "프론티어·평가", "자율 에이전트", "피지컬·인프라"]
+CONCEPT_LEVELS = ["Lv.1 모델 기초", "Lv.2 비용·경량화", "Lv.3 에이전트·도구", "Lv.4 평가·벤치마크", "Lv.5 보안·통제"]
 
 WEEKDAYS_KO = ["월", "화", "수", "목", "금", "토", "일"]
 USER_AGENT = "AI-Briefing-Hub/2.0 (+https://github.com/dorlenddl792-hub/ai-briefing-hub)"
@@ -211,6 +214,78 @@ def call_gemini_free(prompt: str, model: str, use_google_search: bool = False) -
     return output_text
 
 
+def load_concepts_db() -> dict[str, Any]:
+    if CONCEPTS_PATH.exists():
+        try:
+            return json.loads(CONCEPTS_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {"updated_kst": "", "levels": CONCEPT_LEVELS, "concepts": []}
+
+
+def merge_concepts_into_db(date_iso: str, linked_ids: list[str], new_concepts: list[dict[str, Any]]) -> list[str]:
+    db = load_concepts_db()
+    concepts = db.get("concepts", [])
+    by_id = {c["id"]: c for c in concepts if c.get("id")}
+    final_ids: list[str] = []
+
+    for cid in linked_ids:
+        if cid in by_id:
+            seen = by_id[cid].setdefault("seen_dates", [])
+            if date_iso not in seen:
+                seen.insert(0, date_iso)
+            if cid not in final_ids:
+                final_ids.append(cid)
+
+    for nc in new_concepts or []:
+        cid = re.sub(r"[^a-z0-9_]+", "_", str(nc.get("id", "")).lower()).strip("_")
+        if not cid or not nc.get("term") or not nc.get("analogy"):
+            continue
+        if cid in by_id:
+            seen = by_id[cid].setdefault("seen_dates", [])
+            if date_iso not in seen:
+                seen.insert(0, date_iso)
+        else:
+            lvl = nc.get("level") if nc.get("level") in CONCEPT_LEVELS else CONCEPT_LEVELS[0]
+            svg = str(nc.get("svg") or "").strip()
+            if not svg.startswith("<svg"):
+                svg = (
+                    "<svg viewBox='0 0 280 76' width='100%' height='76' xmlns='http://www.w3.org/2000/svg'>"
+                    "<rect x='8' y='12' width='264' height='52' rx='8' fill='#EFF6FF' stroke='#2563EB'/>"
+                    f"<text x='140' y='43' text-anchor='middle' fill='#1D4ED8' font-size='11' font-weight='800'>{html_lib.escape(str(nc['term'])[:22])}</text>"
+                    "</svg>"
+                )
+            entry = {
+                "id": cid,
+                "level": lvl,
+                "term": str(nc["term"]),
+                "analogy": str(nc["analogy"]),
+                "why_news": str(nc.get("why_news") or ""),
+                "seen_dates": [date_iso],
+                "svg": svg,
+            }
+            concepts.append(entry)
+            by_id[cid] = entry
+        if cid not in final_ids:
+            final_ids.append(cid)
+
+    # Ensure exactly up to 3 linked concepts per briefing for uniform UI height
+    if len(final_ids) < 3:
+        for c in concepts:
+            if c["id"] not in final_ids:
+                final_ids.append(c["id"])
+            if len(final_ids) >= 3:
+                break
+
+    db["updated_kst"] = datetime.now(timezone.utc).astimezone(KST).strftime("%Y-%m-%d %H:%M KST")
+    db["levels"] = CONCEPT_LEVELS
+    db["concepts"] = concepts
+    CONCEPTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    CONCEPTS_PATH.write_text(json.dumps(db, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"[CONCEPTS] Total concepts in knowledge base: {len(concepts)} (linked for {date_iso}: {final_ids[:3]})")
+    return final_ids[:3]
+
+
 def build_generation_prompt(
     today_kst: datetime,
     candidates: list[dict[str, str]],
@@ -219,6 +294,10 @@ def build_generation_prompt(
 ) -> str:
     user_prompt = PROMPT_PATH.read_text(encoding="utf-8").strip()
     ref_html = REFERENCE_HTML_PATH.read_text(encoding="utf-8") if REFERENCE_HTML_PATH.exists() else ""
+    concepts_db = load_concepts_db()
+    existing_concepts_str = ", ".join(
+        f"{c['id']}({c['term']})" for c in concepts_db.get("concepts", [])
+    )
 
     weekday_ko = WEEKDAYS_KO[today_kst.weekday()]
     date_dot = today_kst.strftime(f"%Y. %m. %d ({weekday_ko})")
@@ -246,6 +325,9 @@ def build_generation_prompt(
 [직전 브리핑 기출 목록 — 중복 제외 필수]
 {recent_block}
 
+[기존 AI 기본기 도감 개념 ID 목록]
+{existing_concepts_str}
+
 [최근 24~72시간 실시간 수집 후보 기사·논문 목록 — 반드시 실제 사실과 수치만 사용]
 {cand_lines}
 
@@ -258,9 +340,30 @@ def build_generation_prompt(
 {feedback_block}
 
 [출력 형식 — 오직 순수 JSON 객체 1개만 반환]
+- `tags`: 오늘 브리핑을 대표하는 짧은 한글 키워드 3개 (각 2~7자)
+- `themes`: 오늘 선정된 4개 카드 각각에 해당하는 테마 4개 (반드시 다음 5개 중 선택: {", ".join(RADAR_THEMES)})
+- `players`: 오늘 브리핑에 등장한 주요 플레이어 요약 2~4건 (`company`는 Google / Anthropic / OpenAI / 중국·오픈소스 중 선택)
+- `concept_ids`: 오늘 뉴스 이해에 가장 도움 되는 기존 도감 개념 ID (없으면 빈 배열)
+- `new_concepts`: 기존 도감에 아직 없는 새 핵심 AI 개념 1~2개 (비유 중심 1~2문장 + viewBox='0 0 280 76' 미니 SVG 도식 포함, 기존 도감 개념과 합쳐 오늘 총 3개 연동되도록)
 {{
   "date_label": "{date_dot}",
   "headline": "{date_ko} AI 연구·기술 데일리 브리핑",
+  "tags": ["태그1", "태그2", "태그3"],
+  "themes": ["에이전트 보안", "초저가·경량화", "프론티어·평가", "자율 에이전트"],
+  "players": [
+    {{"company": "Google", "summary": "한 줄 핵심 요약"}}
+  ],
+  "concept_ids": ["sandbox"],
+  "new_concepts": [
+    {{
+      "id": "snake_case_id",
+      "level": "Lv.3 에이전트·도구",
+      "term": "개념명 (영문)",
+      "analogy": "비개발자도 10초 만에 이해하는 비유 설명 1~2문장",
+      "why_news": "오늘 브리핑 뉴스에서 이 개념이 왜 핵심인지 1문장",
+      "svg": "<svg viewBox='0 0 280 76' width='100%' height='76' xmlns='http://www.w3.org/2000/svg'>...</svg>"
+    }}
+  ],
   "titles": ["1. ...", "2. ...", "3. ...", "4. ..."],
   "notes": [
     "핵심 출처 및 보충 검증 조건 1줄",
@@ -316,6 +419,13 @@ def generate_today_briefing(force: bool = False, test_preview: bool = False) -> 
 
             weekday_ko = WEEKDAYS_KO[now_kst.weekday()]
             suffix = " · API 테스트" if test_preview else ""
+            linked_ids = merge_concepts_into_db(
+                date_iso,
+                payload.get("concept_ids", []) if isinstance(payload.get("concept_ids"), list) else [],
+                payload.get("new_concepts", []) if isinstance(payload.get("new_concepts"), list) else [],
+            )
+            raw_themes = payload.get("themes", []) if isinstance(payload.get("themes"), list) else []
+            clean_themes = [t for t in raw_themes if t in RADAR_THEMES] or ["프론티어·평가", "자율 에이전트", "에이전트 보안", "초저가·경량화"]
             meta = {
                 "date": date_iso,
                 "date_label": (payload.get("date_label") or now_kst.strftime(f"%Y. %m. %d ({weekday_ko})")) + suffix,
@@ -323,9 +433,13 @@ def generate_today_briefing(force: bool = False, test_preview: bool = False) -> 
                 "origin": f"GitHub Actions 무료 API ({model})",
                 "png": f"briefings/{date_iso}/{png_path.name}",
                 "html": f"briefings/{date_iso}/briefing.html",
-                "titles": payload.get("titles", []),
-                "notes": payload.get("notes", []),
-                "sources": payload.get("sources", ""),
+                "tags": (payload.get("tags") or [])[:3],
+                "concept_ids": linked_ids,
+                "themes": clean_themes[:4],
+                "players": payload.get("players", []) if isinstance(payload.get("players"), list) else [],
+                "titles": [html_lib.unescape(t) for t in payload.get("titles", [])],
+                "notes": [html_lib.unescape(n) for n in payload.get("notes", [])],
+                "sources": html_lib.unescape(payload.get("sources", "")),
             }
             meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
             return

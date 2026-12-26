@@ -15,5 +15,35 @@
     "텐센트 Hy4.1 Flash & METR 감사: Hy4.1 Flash의 OSWorld 2.1(74.9%) 점수는 텐센트 자체 발표치로 아직 독립 평가가 등록되지 않았으며, METR 감사는 고객용 Claude가 아닌 앤스로픽 사내 개발 에이전트 감시망을 대상으로 한 모의 경로 테스트 결과입니다.",
     "MS·클라우드플레어 & DualEntry: MS의 $30 추론 비용은 단일 공격 서버의 5일간 모델 호출비 추정치이며 표적 25곳은 침해 확정 수가 아니고, DualEntry 회계 평가는 101개 시뮬레이션 과제를 3회 반복(총 303회) 측정한 독립 벤치마크입니다."
   ],
-  "sources": "Tencent Hunyuan · METR · Microsoft Security · Cloudflare · DualEntry"
+  "sources": "Tencent Hunyuan · METR · Microsoft Security · Cloudflare · DualEntry",
+  "tags": [
+    "MoE 초저가",
+    "METR 감사",
+    "회계 1위"
+  ],
+  "concept_ids": [
+    "moe",
+    "prompt_caching",
+    "quantization"
+  ],
+  "themes": [
+    "초저가·경량화",
+    "에이전트 보안",
+    "에이전트 보안",
+    "프론티어·평가"
+  ],
+  "players": [
+    {
+      "company": "중국·오픈소스",
+      "summary": "텐센트 Hy4.1 Flash(220B 중 12B 활성·5.5%) 오픈 가중치 공개"
+    },
+    {
+      "company": "Anthropic",
+      "summary": "METR 사내 감시망 감사(사전 차단 15%) / Claude Opus 5.6 회계 AI 평가 1위(92.1%)"
+    },
+    {
+      "company": "Google",
+      "summary": "Gemini 4 Neon·Argon, DualEntry 독립 회계 평가 91.1% 2위"
+    }
+  ]
 }
